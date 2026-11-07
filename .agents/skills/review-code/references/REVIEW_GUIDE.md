@@ -126,6 +126,10 @@ alone is not done.
 - **Errors carry the right status.** Route code uses `errorUtils` and `HTTP_STATUS`;
   a `500` where a `404`/`403`/`409` belongs is a bug, and a swallowed error that turns
   into a silent `200` is a worse one.
+- **Error messages are constants.** Every message passed to `errorUtils.get*` comes from
+  `API_ERROR` (or `SUPPORT_ERRORS` / `APP_ERROR`) in `@verdaccio/core`, never a string
+  literal in the route or package. A new message means a new constant, and tests assert
+  the constant, not the text, so the same wording cannot drift between packages.
 - **Streams.** Tarball reads and writes are pipelines; check ordering of headers and
   data, back-pressure, error propagation on both ends, and that a failed upload leaves
   neither a half-written file nor a manifest entry pointing at it.
@@ -312,8 +316,8 @@ For each PR, in order:
    voice; no exploit detail. (§8)
 10. **Release-line coverage.** Bug fixes ported or scheduled for every affected line.
     (§9)
-11. **Conventions.** `errorUtils` and `HTTP_STATUS`, no swallowed errors, logger not
-    console, `import.meta.dirname`, oxfmt-clean, dependency in the right package.
+11. **Conventions.** `errorUtils` and `HTTP_STATUS`, every error message an `API_ERROR`
+    constant, no swallowed errors, logger not console, `import.meta.dirname`, oxfmt-clean, dependency in the right package.
     (`AGENTS.md`)
 
 A change is mergeable when it is the **smallest correct, secure, client-compatible
