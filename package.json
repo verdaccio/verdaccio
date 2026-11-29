@@ -111,7 +111,7 @@
     "@verdaccio/test-helper": "5.0.0-next-9.48",
     "@verdaccio/types": "14.0.0-next-9.20",
     "@verdaccio/web": "9.0.0-next-9.47",
-    "@vitest/coverage-v8": "5.0.5",
+    "@vitest/coverage-v8": "5.1.1",
     "cross-env": "10.1.0",
     "cypress": "16.2.0",
     "fs-extra": "11.4.1",
@@ -128,7 +128,7 @@
     "verdaccio-auth-memory": "14.0.0-next-9.47",
     "verdaccio-memory": "14.0.0-next-9.47",
     "vite": "8.3.8",
-    "vitest": "5.0.5"
+    "vitest": "5.1.1"
   },
   "preferGlobal": true,
   "engines": {
