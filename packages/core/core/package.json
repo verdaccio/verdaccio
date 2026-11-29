@@ -62,7 +62,7 @@
     "lodash": "4.18.1",
     "minimatch": "10.2.6",
     "process-warning": "1.0.0",
-    "semver": "7.8.5"
+    "semver": "7.8.6"
   },
   "devDependencies": {
     "@verdaccio/types": "workspace:13.1.0",
