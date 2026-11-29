@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest';
 import {
   bumpedPackages,
   entriesBetween,
+  humanLogin,
+  loginFromNoreplyEmail,
   mergeEntries,
   parseChangelog,
   renderChangeset,
@@ -109,6 +111,7 @@ describe('dependency-update-changeset', () => {
       },
     ]);
     entries[0].pr = '6450';
+    entries[0].author = 'octocat';
     expect(
       renderChangeset({
         bumps: [{ name: '@verdaccio/core', from: '8.3.3', to: '8.4.0' }],
@@ -126,12 +129,28 @@ describe('dependency-update-changeset', () => {
         '',
         '**Minor changes**',
         '',
-        '- `@verdaccio/core`: Add signatures. ([#6450](https://github.com/verdaccio/verdaccio/pull/6450))',
+        '- `@verdaccio/core`: Add signatures. ([#6450](https://github.com/verdaccio/verdaccio/pull/6450) by [@octocat](https://github.com/octocat))',
         '',
         '  More.',
         '',
       ].join('\n')
     );
+  });
+
+  test('loginFromNoreplyEmail reads the login from a GitHub noreply address only', () => {
+    expect(loginFromNoreplyEmail('131572354+octocat@users.noreply.github.com\n')).toBe('octocat');
+    expect(loginFromNoreplyEmail('octocat@users.noreply.github.com')).toBe('octocat');
+    expect(loginFromNoreplyEmail('someone@example.com')).toBeUndefined();
+  });
+
+  test('humanLogin drops bot accounts such as renovate and dependabot', () => {
+    expect(humanLogin('octocat')).toBe('octocat');
+    expect(humanLogin('renovate[bot]')).toBeUndefined();
+    expect(humanLogin('dependabot[bot]')).toBeUndefined();
+    expect(
+      humanLogin(loginFromNoreplyEmail('29139614+renovate[bot]@users.noreply.github.com'))
+    ).toBeUndefined();
+    expect(humanLogin(undefined)).toBeUndefined();
   });
 
   test('renderChangeset explains a bump without authored entries', () => {

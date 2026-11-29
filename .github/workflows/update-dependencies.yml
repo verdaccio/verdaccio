@@ -92,6 +92,9 @@ jobs:
         # The bumped modules are developed on 8.x and @verdaccio/ui-theme on
         # master: their CHANGELOG.md entries between the old and new versions
         # become the changeset body. Stable filename so re-runs overwrite it.
+        # GH_TOKEN lets the script credit each entry to its PR author.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git fetch --no-tags origin 8.x master
           node scripts/dependency-update-changeset.mjs \
