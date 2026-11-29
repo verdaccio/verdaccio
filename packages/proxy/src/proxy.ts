@@ -576,14 +576,16 @@ class ProxyStorage implements IProxy {
     });
   }
 
-  // circuit-breaker bookkeeping shared by every uplink request: a 2xx closes it, retries open it
+  // circuit-breaker bookkeeping shared by every uplink request: an answer closes it, retries open it
   private breakerHooks(method: string, uri: string): Partial<Hooks> {
     return {
       afterResponse: [
         (afterResponse) => {
           const code = afterResponse.statusCode;
           debug('after response code is %s', code);
-          if (code >= HTTP_STATUS.OK && code < HTTP_STATUS.MULTIPLE_CHOICES) {
+          // any answer that is neither a server error nor a status got retries proves the uplink is up
+          const retried = afterResponse.request.options.retry.statusCodes ?? [];
+          if (code < HTTP_STATUS.INTERNAL_ERROR && !retried.includes(code)) {
             if (this.failed_requests >= this.max_fails) {
               this.failed_requests = 0;
               this.logger.warn(
