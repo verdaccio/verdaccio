@@ -43,6 +43,7 @@ describe('search', () => {
       nock(domain).get(url).reply(200, response);
       const config = new Config({
         ...getDefaultConfig(),
+        publish: { allow_offline: true },
         storage: await fileUtils.createTempStorageFolder('fix-1'),
       });
       const storage = new Storage(config, logger);
@@ -83,6 +84,7 @@ describe('search', () => {
       const config = new Config({
         ...getDefaultConfig(),
         storage: await fileUtils.createTempStorageFolder('search-cached'),
+        publish: { allow_offline: true },
       });
       const storage = new Storage(config, logger);
       await storage.init(config);

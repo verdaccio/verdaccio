@@ -161,5 +161,9 @@ export function createLibConfig(dirname, options = {}) {
             ],
       },
     },
+    test: {
+      // blocks non-local http/https requests through nock; native fetch is not covered
+      setupFiles: [path.resolve(import.meta.dirname, 'vitest.setup.mjs')],
+    },
   });
 }
