@@ -624,6 +624,7 @@ describe('storage', () => {
         test('refuses the publish of a local package when the uplink times out', async () => {
           nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
           const storage = await getStorage();
+          const warn = vi.spyOn((storage as any).logger, 'warn');
           await publish(storage, '1.1.0');
 
           nock('https://fake.verdaccio.org')
@@ -633,6 +634,10 @@ describe('storage', () => {
           await expect(publish(storage, '1.2.0')).rejects.toMatchObject({
             statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE,
           });
+          expect(warn).toHaveBeenCalledWith(
+            expect.objectContaining({ uplink: 'ver', reason: 'timeout' }),
+            expect.any(String)
+          );
           const manifest = await storage.getPackageLocalMetadata(pkgName);
           expect(Object.keys(manifest.versions)).toEqual(['1.1.0']);
         });
@@ -643,17 +648,26 @@ describe('storage', () => {
             .times(3)
             .replyWithError({ message: 'connect ECONNREFUSED', code: 'ECONNREFUSED' });
           const storage = await getStorage();
+          const warn = vi.spyOn((storage as any).logger, 'warn');
 
           await expect(publish(storage, '1.0.0')).rejects.toMatchObject({
             statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE,
             message: API_ERROR.UPLINK_OFFLINE_PUBLISH,
           });
+          expect(warn).toHaveBeenCalledWith(
+            expect.objectContaining({
+              uplink: 'ver',
+              reason: expect.stringContaining('ECONNREFUSED'),
+            }),
+            expect.any(String)
+          );
           await expect(storage.getPackageLocalMetadata(pkgName)).rejects.toThrow();
         });
 
         test('refuses the publish of a local package when the uplink answers an error', async () => {
           nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
           const storage = await getStorage();
+          const warn = vi.spyOn((storage as any).logger, 'warn');
           await publish(storage, '1.1.0');
 
           nock('https://fake.verdaccio.org').get(`/${pkgName}`).times(3).reply(500);
@@ -661,6 +675,10 @@ describe('storage', () => {
             statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE,
             message: API_ERROR.UPLINK_OFFLINE_PUBLISH,
           });
+          expect(warn).toHaveBeenCalledWith(
+            expect.objectContaining({ uplink: 'ver', reason: 'http status 500' }),
+            expect.any(String)
+          );
           const manifest = await storage.getPackageLocalMetadata(pkgName);
           expect(Object.keys(manifest.versions)).toEqual(['1.1.0']);
         });

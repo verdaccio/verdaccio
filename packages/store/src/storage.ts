@@ -98,6 +98,19 @@ export const noSuchFile = 'ENOENT';
 export const resourceNotAvailable = 'EAGAIN';
 export const PROTO_NAME = '__proto__';
 
+type UplinkFailure = { uplink: string; error: any };
+
+/** Why an uplink request failed, for the log: a timeout, the status it answered, or the raw error. */
+function describeUplinkFailure(error: any): string {
+  if (typeof error?.remoteStatus === 'number') {
+    return `http status ${error.remoteStatus}`;
+  }
+  if (error?.code === HTTP_STATUS.SERVICE_UNAVAILABLE) {
+    return 'timeout';
+  }
+  return error?.message ?? 'unknown error';
+}
+
 class Storage {
   public localStorage: LocalStorage;
   public filters: Filters | null;
@@ -1957,16 +1970,26 @@ class Storage {
   ): Promise<void> {
     // merge over the local manifest so its dist-tags and time survive; drop `_uplinks` to skip maxage
     const cached = localManifest === null ? null : { ...localManifest, _uplinks: {} };
-    const { errors } = await this.syncUplinks(name, cached, { uplinksLook });
+    debug('checking the uplinks before publishing %o', name);
+    const { failures } = await this.syncUplinks(name, cached, { uplinksLook });
     // a 404 says the package is not there; any other failure leaves the version unconfirmed
-    const failure = errors.find((err) => err?.status !== HTTP_STATUS.NOT_FOUND);
-    if (failure) {
-      this.logger.warn(
-        { name, error: failure.message },
-        'publish of @{name} refused, an uplink could not be checked: @{error}'
-      );
+    const unchecked = failures.filter(({ error }) => error?.status !== HTTP_STATUS.NOT_FOUND);
+    if (unchecked.length > 0) {
+      for (const { uplink, error } of unchecked) {
+        debug(
+          'publish of %o refused, uplink %o failed: %o',
+          name,
+          uplink,
+          describeUplinkFailure(error)
+        );
+        this.logger.warn(
+          { name, uplink, reason: describeUplinkFailure(error) },
+          'publish of @{name} refused, uplink @{uplink} could not be checked: @{reason}'
+        );
+      }
       throw errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE_PUBLISH);
     }
+    debug('uplinks checked for %o, %o answered not found', name, failures.length);
   }
 
   private setDefaultRevision(json: Manifest): Manifest {
@@ -2110,7 +2133,8 @@ class Storage {
     localManifest: Manifest | null,
     options: Partial<ISyncUplinksOptions> = {}
   ): Promise<[Manifest | null, any]> {
-    const { manifest, errors, hasUplinks } = await this.syncUplinks(name, localManifest, options);
+    const { manifest, failures, hasUplinks } = await this.syncUplinks(name, localManifest, options);
+    const errors = failures.map((failure) => failure.error);
     if (manifest !== null) {
       // the manifest is cached unfiltered, filters only shape what is returned
       const [filteredManifest, filtersErrors] = await this.applyFilters(manifest);
@@ -2143,7 +2167,7 @@ class Storage {
     name: string,
     localManifest: Manifest | null,
     options: Partial<ISyncUplinksOptions>
-  ): Promise<{ manifest: Manifest | null; errors: any[]; hasUplinks: boolean }> {
+  ): Promise<{ manifest: Manifest | null; failures: UplinkFailure[]; hasUplinks: boolean }> {
     let found = localManifest !== null;
     let syncManifest: Manifest | null = null;
     let upLinks: string[] = [];
@@ -2158,10 +2182,10 @@ class Storage {
     //  if no uplinks match we return the local manifest
     if (upLinks.length === 0) {
       debug('no uplinks found for %o, upstream update aborted', name);
-      return { manifest: localManifest, errors: [], hasUplinks: false };
+      return { manifest: localManifest, failures: [], hasUplinks: false };
     }
 
-    const uplinksErrors: any[] = [];
+    const failures: UplinkFailure[] = [];
     let syncedUplinkName: string | undefined;
     // we resolve uplinks async in series, first come first serve
     for (const uplink of upLinks) {
@@ -2197,8 +2221,8 @@ class Storage {
           syncedUplinkName = uplinkName;
           continue;
         }
-        debug('error captured on uplink %o', err.message);
-        uplinksErrors.push(err);
+        debug('uplink %o failed for %o: %o', uplinkName, name, describeUplinkFailure(err));
+        failures.push({ uplink: uplinkName, error: err });
         // enforce use next uplink on the list
         continue;
       }
@@ -2207,9 +2231,9 @@ class Storage {
     if (found && syncManifest !== null) {
       // updates the local cache manifest with fresh data
       const manifest = await this.updateVersionsNext(name, syncManifest, syncedUplinkName);
-      return { manifest, errors: uplinksErrors, hasUplinks: true };
+      return { manifest, failures, hasUplinks: true };
     }
-    return { manifest: found ? localManifest : null, errors: uplinksErrors, hasUplinks: true };
+    return { manifest: found ? localManifest : null, failures, hasUplinks: true };
   }
 
   /**
