@@ -161,5 +161,9 @@ export function createLibConfig(dirname, options = {}) {
             ],
       },
     },
+    test: {
+      // blocks every non-local connection, so no test can reach the internet
+      setupFiles: [path.resolve(import.meta.dirname, 'vitest.setup.mjs')],
+    },
   });
 }

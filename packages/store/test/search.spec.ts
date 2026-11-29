@@ -83,6 +83,7 @@ describe('search', () => {
       const config = new Config({
         ...getDefaultConfig(),
         storage: await fileUtils.createTempStorageFolder('search-cached'),
+        publish: { allow_offline: true },
       });
       const storage = new Storage(config, logger);
       await storage.init(config);

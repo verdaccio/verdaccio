@@ -239,6 +239,7 @@ describe('storage', () => {
             {
               ...getDefaultConfig(),
               storage: storagePath,
+              publish: { allow_offline: true },
             },
             './fixtures/config/updateManifest-1.yaml',
             import.meta.dirname
@@ -479,6 +480,7 @@ describe('storage', () => {
           configExample(
             {
               storage: generateRandomStorage(),
+              publish: { allow_offline: true },
             },
             './fixtures/config/getTarball-getupstream.yaml',
             import.meta.dirname
@@ -2049,6 +2051,7 @@ describe('storage', () => {
         configExample({
           ...getDefaultConfig(),
           storage: storageDir,
+          publish: { allow_offline: true },
         })
       );
       const storage = new Storage(config, logger);
@@ -2290,6 +2293,7 @@ describe('storage', () => {
           configExample(
             {
               storage: generateRandomStorage(),
+              publish: { allow_offline: true },
             },
             './fixtures/config/getTarball-getupstream.yaml',
             import.meta.dirname
