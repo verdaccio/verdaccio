@@ -1551,8 +1551,8 @@ class Storage {
       }
       // allow_offline defaults to false, so an unset value still looks into the uplinks
       const uplinksLook = this.config?.publish?.allow_offline !== true;
-      // if execution get here, package does not exist locally, we search upstream
-      const remoteManifest = await this.checkPackageRemote(name, uplinksLook);
+      // the version is not local, only that same version upstream is a conflict
+      const remoteManifest = await this.checkPackageRemote(name, localManifest, uplinksLook);
       if (remoteManifest?.versions[versionToPublish] != null) {
         debug('%s version %s already exists (upstream)', name, versionToPublish);
         throw errorUtils.getConflict();
@@ -1563,7 +1563,9 @@ class Storage {
         await this.createNewLocalCachePackage(name, username);
         successResponseMessage = API_MESSAGE.PKG_CREATED;
       } else {
-        await this.checkAllowedToChangePackage(localManifest as Manifest, username);
+        // the uplink lookup may have just cached the package
+        const storedManifest = localManifest ?? (await this.getPackageLocalMetadata(name));
+        await this.checkAllowedToChangePackage(storedManifest, username);
         successResponseMessage = API_MESSAGE.PKG_CHANGED;
       }
     } catch (err: any) {
@@ -1948,38 +1950,17 @@ class Storage {
     }
   }
 
-  /**
-   *
-   * @param name package name
-   * @param uplinksLook
-   * @returns
-   */
-  private async checkPackageRemote(name: string, uplinksLook: boolean): Promise<Manifest | null> {
+  /** Manifest merged with the uplinks, or null when the package is unknown everywhere. */
+  private async checkPackageRemote(
+    name: string,
+    localManifest: Manifest | null,
+    uplinksLook: boolean
+  ): Promise<Manifest | null> {
     try {
-      // we provide a null manifest, thus the manifest returned will be the remote one
-      const [remoteManifest, upLinksErrors] = await this.syncUplinksMetadata(name, null, {
-        uplinksLook,
-      });
-
-      // checking package exist already
-      if (isNil(remoteManifest) === false) {
-        throw errorUtils.getConflict(API_ERROR.PACKAGE_EXIST);
-      }
-
-      for (let errorItem = 0; errorItem < upLinksErrors.length; errorItem++) {
-        // checking error
-        // if uplink fails with a status other than 404, we report failure
-        if (isNil(upLinksErrors[errorItem][0]) === false) {
-          if (upLinksErrors[errorItem][0].status !== HTTP_STATUS.NOT_FOUND) {
-            if (upLinksErrors) {
-              return null;
-            }
-
-            throw errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE_PUBLISH);
-          }
-        }
-      }
-      return remoteManifest;
+      // merge over the local manifest so its dist-tags and time survive; drop `_uplinks` to skip maxage
+      const cached = localManifest === null ? null : { ...localManifest, _uplinks: {} };
+      const [manifest] = await this.syncUplinksMetadata(name, cached, { uplinksLook });
+      return manifest;
     } catch (err: any) {
       if (err && err.status !== HTTP_STATUS.NOT_FOUND) {
         throw err;

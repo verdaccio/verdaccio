@@ -18,6 +18,7 @@ import {
   DIST_TAGS,
   HEADERS,
   HEADER_TYPE,
+  HTTP_STATUS,
   errorUtils,
   fileUtils,
 } from '@verdaccio/core';
@@ -558,6 +559,64 @@ describe('storage', () => {
             })
           ).resolves.toEqual(API_MESSAGE.PKG_CREATED);
           expect(scope.isDone()).toBe(false);
+        });
+
+        const publish = (storage: Storage, version: string) =>
+          storage.updateManifest(generatePackageMetadata(pkgName, version), {
+            signal: new AbortController().signal,
+            name: pkgName,
+            ...settings,
+          });
+        const mockUpstream = (version: string) =>
+          nock('https://fake.verdaccio.org')
+            .get(`/${pkgName}`)
+            .reply(200, generateRemotePackageMetadata(pkgName, version));
+
+        test('publishes a version the uplink does not have when the package exists upstream', async () => {
+          mockUpstream('1.0.0');
+          const storage = await getStorage();
+
+          await publish(storage, '2.0.0');
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(Object.keys(manifest.versions).sort()).toEqual(['1.0.0', '2.0.0']);
+          expect(manifest[DIST_TAGS].latest).toEqual('2.0.0');
+        });
+
+        test('publishes a new version of a local package that also exists upstream', async () => {
+          nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
+          const storage = await getStorage();
+          await publish(storage, '1.1.0');
+
+          mockUpstream('1.0.0');
+          await expect(publish(storage, '1.2.0')).resolves.toEqual(API_MESSAGE.PKG_CHANGED);
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(manifest[DIST_TAGS].latest).toEqual('1.2.0');
+        });
+
+        test('keeps the local dist-tags and time when the upstream version is refused', async () => {
+          nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
+          const storage = await getStorage();
+          await publish(storage, '1.1.0');
+
+          mockUpstream('1.0.0');
+          await expect(publish(storage, '1.0.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.CONFLICT,
+          });
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(manifest[DIST_TAGS].latest).toEqual('1.1.0');
+          expect(manifest.time).toHaveProperty(['1.1.0']);
+        });
+
+        test('asks the uplink again for a package cached within maxage', async () => {
+          mockUpstream('1.0.0');
+          const storage = await getStorage();
+          await publish(storage, '2.0.0');
+
+          const scope = mockUpstream('3.0.0');
+          await expect(publish(storage, '3.0.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.CONFLICT,
+          });
+          expect(scope.isDone()).toBe(true);
         });
       });
 
