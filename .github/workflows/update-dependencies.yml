@@ -75,11 +75,13 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         id: changeset
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DIST_TAG: ${{ github.event.inputs.dist_tag || 'next-9' }}
           ALLOW_MAJOR: ${{ github.event.inputs.allow_major == 'true' && '--allow-major' || '' }}
         # The bumped @verdaccio/* packages are developed on master; their
         # CHANGELOG.md entries between the old and new versions become the
         # changeset body and decide the bump (minor when any package gained a feature).
+        # GH_TOKEN lets the script credit each entry to its PR author.
         run: |
           git fetch --no-tags origin master
           CHANGESET=".changeset/update-verdaccio-dependencies-${GITHUB_RUN_ID}.md"

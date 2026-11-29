@@ -7,7 +7,10 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import semver from 'semver';
 
-const REPO_URL = 'https://github.com/verdaccio/verdaccio';
+const REPO = 'verdaccio/verdaccio';
+const GITHUB_URL = 'https://github.com';
+const REPO_URL = `${GITHUB_URL}/${REPO}`;
+const NOREPLY_EMAIL = /^(?:\d+\+)?([^@\s]+)@users\.noreply\.github\.com$/;
 const LOCK_KEY = /^ {2}'?(@verdaccio\/[^@'/\s]+|verdaccio(?:-[^@'\s]+)?)@([^'(:\s]+)'?:/;
 const LEVELS = { major: 3, minor: 2, patch: 1 };
 const HEADINGS = {
@@ -178,8 +181,9 @@ export function renderChangeset({ distTag, entries, bump }) {
         .map((name) => `\`${name}\``)
         .join(', ');
       const link = row.pr ? `[#${row.pr}](${REPO_URL}/pull/${row.pr})` : `\`${row.hash}\``;
+      const author = row.author ? ` by [@${row.author}](${GITHUB_URL}/${row.author})` : '';
       const [first, ...rest] = row.text.split('\n');
-      lines.push(`- ${packages}: ${first} (${link})`);
+      lines.push(`- ${packages}: ${first} (${link}${author})`);
       for (const line of rest) lines.push(line ? `  ${line}` : '');
     }
   }
@@ -206,6 +210,39 @@ function pullRequestOf(hash) {
   try {
     const subject = git(['log', '-1', '--format=%s', hash]);
     return /\(#(\d+)\)\s*$/.exec(subject)?.[1];
+  } catch {
+    return undefined;
+  }
+}
+
+export function loginFromNoreplyEmail(email) {
+  return NOREPLY_EMAIL.exec(email.trim())?.[1];
+}
+
+// Apps such as renovate[bot] or dependabot[bot] get no credit.
+export function humanLogin(login) {
+  return login && !login.endsWith('[bot]') ? login : undefined;
+}
+
+function pullRequestAuthor(pr) {
+  if (!pr || !(process.env.GH_TOKEN || process.env.GITHUB_TOKEN)) return undefined;
+  try {
+    return execFileSync('gh', ['api', `repos/${REPO}/pulls/${pr}`, '--jq', '.user.login'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+  } catch (error) {
+    console.error(`author of #${pr} not available from the GitHub API: ${error.message}`);
+    return undefined;
+  }
+}
+
+// GitHub login of the PR author; without a token only a noreply commit email reveals it.
+function authorOf(hash, pr) {
+  const login = pullRequestAuthor(pr);
+  if (login) return humanLogin(login);
+  try {
+    return humanLogin(loginFromNoreplyEmail(git(['log', '-1', '--format=%ae', hash])));
   } catch {
     return undefined;
   }
@@ -243,7 +280,10 @@ export function buildChangeset({ base, head, master, distTag, allowMajor }) {
     perPackage.push({ name: bump.name, entries });
   }
   const entries = mergeEntries(perPackage);
-  for (const entry of entries) entry.pr = pullRequestOf(entry.hash);
+  for (const entry of entries) {
+    entry.pr = pullRequestOf(entry.hash);
+    entry.author = authorOf(entry.hash, entry.pr);
+  }
   const bump = highestLevel(entries);
   if (bump === 'major' && !allowMajor) {
     const breaking = entries
