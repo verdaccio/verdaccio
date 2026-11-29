@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/signature",
-  "version": "8.1.7",
+  "version": "8.1.8",
   "description": "Verdaccio Signature Utilities",
   "keywords": [
     "enterprise",
@@ -55,13 +55,13 @@
     "build": "vite build && tsc --emitDeclarationOnly -p tsconfig.build.json"
   },
   "dependencies": {
-    "@verdaccio/config": "workspace:8.4.0",
-    "@verdaccio/core": "workspace:8.4.0",
+    "@verdaccio/config": "workspace:8.4.1",
+    "@verdaccio/core": "workspace:8.4.1",
     "debug": "4.4.3",
     "jsonwebtoken": "9.0.3"
   },
   "devDependencies": {
-    "@verdaccio/types": "workspace:13.1.0",
+    "@verdaccio/types": "workspace:13.1.1",
     "vite": "8.3.8",
     "vitest": "5.1.1"
   },

@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/streams",
-  "version": "10.3.0",
+  "version": "10.3.1",
   "description": "Stream extension for Verdaccio",
   "keywords": [
     "streams",

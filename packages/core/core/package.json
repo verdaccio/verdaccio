@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/core",
-  "version": "8.4.0",
+  "version": "8.4.1",
   "description": "Verdaccio Core Components",
   "keywords": [
     "enterprise",
@@ -65,7 +65,7 @@
     "semver": "7.8.6"
   },
   "devDependencies": {
-    "@verdaccio/types": "workspace:13.1.0",
+    "@verdaccio/types": "workspace:13.1.1",
     "express": "4.22.3",
     "typedoc": "0.28.20",
     "vite": "8.3.8",

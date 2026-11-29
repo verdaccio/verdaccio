@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/tarball",
-  "version": "13.1.7",
+  "version": "13.1.8",
   "description": "Verdaccio Tarball Utilities",
   "keywords": [
     "enterprise",
@@ -55,14 +55,14 @@
     "build": "vite build && tsc --emitDeclarationOnly -p tsconfig.build.json"
   },
   "dependencies": {
-    "@verdaccio/core": "workspace:8.4.0",
-    "@verdaccio/url": "workspace:13.1.7",
+    "@verdaccio/core": "workspace:8.4.1",
+    "@verdaccio/url": "workspace:13.1.8",
     "debug": "4.4.3",
     "gunzip-maybe": "1.4.2",
     "tar-stream": "3.2.2"
   },
   "devDependencies": {
-    "@verdaccio/types": "workspace:13.1.0",
+    "@verdaccio/types": "workspace:13.1.1",
     "node-mocks-http": "1.18.1",
     "vite": "8.3.8",
     "vitest": "5.1.1"
