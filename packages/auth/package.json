@@ -69,7 +69,7 @@
     "@verdaccio/types": "workspace:13.1.0",
     "express": "4.22.3",
     "supertest": "7.3.1",
-    "vite": "8.3.4",
+    "vite": "8.3.8",
     "vitest": "5.0.5"
   },
   "engines": {

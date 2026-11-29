@@ -68,7 +68,7 @@
     "@verdaccio/config": "workspace:8.4.0",
     "@verdaccio/types": "workspace:13.1.0",
     "mockdate": "3.0.5",
-    "vite": "8.3.4",
+    "vite": "8.3.8",
     "vitest": "5.0.5"
   },
   "engines": {

@@ -66,7 +66,7 @@
     "@verdaccio/test-helper": "workspace:*",
     "@verdaccio/types": "workspace:13.1.0",
     "nock": "14.0.17",
-    "vite": "8.3.4",
+    "vite": "8.3.8",
     "vitest": "5.0.5"
   },
   "engines": {
