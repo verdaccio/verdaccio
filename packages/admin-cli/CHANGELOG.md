@@ -1,5 +1,20 @@
 # @verdaccio/admin-cli
 
+## 9.0.0-next-9.47
+
+### Patch Changes
+
+- Updated dependencies [f062e3d]
+- Updated dependencies [58d039c]
+- Updated dependencies [b949b45]
+- Updated dependencies [f45b135]
+- Updated dependencies [f1673b5]
+  - @verdaccio/store@9.0.0-next-9.47
+  - @verdaccio/config@9.0.0-next-9.47
+  - @verdaccio/core@9.0.0-next-9.47
+  - @verdaccio/auth@9.0.0-next-9.47
+  - @verdaccio/logger@9.0.0-next-9.47
+
 ## 9.0.0-next-9.46
 
 ### Patch Changes
