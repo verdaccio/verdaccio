@@ -67,20 +67,27 @@ export function tagVersion(data: Manifest, version: string, tag: StringValue): b
  * @return {String} return the semantic version of a package
  */
 export function getVersion(pkg: Manifest, version: any): Version | void {
+  if (_.isNil(pkg?.versions)) {
+    return undefined;
+  }
+
   // this condition must allow cast
   if (Object.hasOwn(pkg.versions, version) && _.isNil(pkg.versions[version]) === false) {
     return pkg.versions[version];
   }
 
-  try {
-    version = semver.parse(version, true);
-    for (const versionItem in pkg.versions) {
-      if (version.compare(semver.parse(versionItem, true)) === 0) {
+  const parsedVersion = semver.parse(version, true);
+  if (parsedVersion === null) {
+    return undefined;
+  }
+
+  for (const versionItem in pkg.versions) {
+    if (Object.hasOwn(pkg.versions, versionItem) && _.isNil(pkg.versions[versionItem]) === false) {
+      const itemSemver = semver.parse(versionItem, true);
+      if (itemSemver !== null && parsedVersion.compare(itemSemver) === 0) {
         return pkg.versions[versionItem];
       }
     }
-  } catch {
-    return undefined;
   }
 }
 
