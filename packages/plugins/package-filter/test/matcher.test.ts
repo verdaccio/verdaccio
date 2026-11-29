@@ -51,6 +51,19 @@ describe('matchRules', () => {
     expect(result).toMatchObject({ scope: '@ba*', versions: ['1.0.0', '2.0.0'] });
   });
 
+  test.each([[''], [undefined]])(
+    'does not match a manifest without a name (%s) against a catch-all rule',
+    (name) => {
+      const manifest = { ...createManifest('placeholder'), name } as unknown as Manifest;
+      const rules = new Map<string, ParsedRule>([
+        ['*', 'package'],
+        ['@*', 'scope'],
+      ]);
+
+      expect(matchRules(manifest, rules)).toBeUndefined();
+    }
+  );
+
   test('matches package glob patterns', () => {
     const result = matchRules(createManifest('@babel/test'), new Map([['@babel/*', 'package']]));
 
