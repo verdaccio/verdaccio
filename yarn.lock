@@ -602,6 +602,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@isaacs/nonrecursive-glob-match@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.0"
+  checksum: 10c0/89f8535f3d8147649360de992f58fba2b0e97b687e18cdc16c5b34a6c52afff4f474d05c5a0b6411708614f368cf19c41b037d3a1c6c6821e02aee967d888e98
+  languageName: node
+  linkType: hard
+
 "@jridgewell/resolve-uri@npm:^3.0.3, @jridgewell/resolve-uri@npm:^3.1.0":
   version: 3.1.2
   resolution: "@jridgewell/resolve-uri@npm:3.1.2"
@@ -1840,6 +1847,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@verdaccio/auth@npm:8.1.8":
+  version: 8.1.8
+  resolution: "@verdaccio/auth@npm:8.1.8"
+  dependencies:
+    "@verdaccio/config": "npm:8.4.1"
+    "@verdaccio/core": "npm:8.4.1"
+    "@verdaccio/loaders": "npm:8.1.8"
+    "@verdaccio/signature": "npm:8.1.8"
+    debug: "npm:4.4.3"
+    lodash: "npm:4.18.1"
+    verdaccio-htpasswd: "npm:13.1.8"
+  checksum: 10c0/9ceea0ccc6a006eeaf26864effb89f524129510752e6011781af253f4728cf7c4ab998bd303b5a6e89c04f48e9a881c0aa0122285da670e833a7899c4e601e2e
+  languageName: node
+  linkType: hard
+
 "@verdaccio/commons-api@npm:10.2.0":
   version: 10.2.0
   resolution: "@verdaccio/commons-api@npm:10.2.0"
@@ -1862,6 +1884,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@verdaccio/config@npm:8.4.1":
+  version: 8.4.1
+  resolution: "@verdaccio/config@npm:8.4.1"
+  dependencies:
+    "@verdaccio/core": "npm:8.4.1"
+    debug: "npm:4.4.3"
+    js-yaml: "npm:5.5.0"
+    lodash: "npm:4.18.1"
+  checksum: 10c0/2f119d7204ab00f15926ef4aa2a89f8dc25b1fede6375f0c61a96720ab8e2c2123103b2f368523d4665c1ff534a859799f3700dff399072eff450998f4c742e3
+  languageName: node
+  linkType: hard
+
 "@verdaccio/core@npm:8.4.0":
   version: 8.4.0
   resolution: "@verdaccio/core@npm:8.4.0"
@@ -1874,6 +1908,21 @@ __metadata:
     process-warning: "npm:1.0.0"
     semver: "npm:7.8.5"
   checksum: 10c0/900a46cced98ec1632a8fe595bc0bf7969d056e84ddf396e787cbe3def314bbb21755869d1505604575e92dc8119197632011940ec31d8008c902d247387b20b
+  languageName: node
+  linkType: hard
+
+"@verdaccio/core@npm:8.4.1":
+  version: 8.4.1
+  resolution: "@verdaccio/core@npm:8.4.1"
+  dependencies:
+    ajv: "npm:8.20.0"
+    http-errors: "npm:2.0.1"
+    http-status-codes: "npm:2.3.0"
+    lodash: "npm:4.18.1"
+    minimatch: "npm:11.0.9"
+    process-warning: "npm:1.0.0"
+    semver: "npm:7.8.6"
+  checksum: 10c0/c8576049b22b6217c917273924236a8e2839854d758f10a9009987fd5d21d13b94ecab3b64f5578f6c599f3f482ea6f28d2a817f9e105dcbf20d242aae5e1c93
   languageName: node
   linkType: hard
 
@@ -1909,16 +1958,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/hooks@npm:8.1.8":
-  version: 8.1.8
-  resolution: "@verdaccio/hooks@npm:8.1.8"
+"@verdaccio/file-locking@npm:13.1.1":
+  version: 13.1.1
+  resolution: "@verdaccio/file-locking@npm:13.1.1"
   dependencies:
-    "@verdaccio/core": "npm:8.4.0"
-    "@verdaccio/logger": "npm:8.1.7"
+    lockfile: "npm:1.0.4"
+  checksum: 10c0/765791b107fed49d302851a708a8e019c86fc77068e1b828d09a46d04a8d59eb023938d4af7bf323ff8769f40806790fc3cfaefcec5f16a05d7e51289eca1d2b
+  languageName: node
+  linkType: hard
+
+"@verdaccio/hooks@npm:8.1.9":
+  version: 8.1.9
+  resolution: "@verdaccio/hooks@npm:8.1.9"
+  dependencies:
+    "@verdaccio/core": "npm:8.4.1"
+    "@verdaccio/logger": "npm:8.1.8"
     debug: "npm:4.4.3"
     got: "npm:15.1.0"
     handlebars: "npm:4.7.10"
-  checksum: 10c0/208bc010a80e659f25a37d25498f1c2136f047bf4345835a1f4c4eb8bdfcaeffdcf4a4d5576414f3dd9a1c42d384de68409634e1d6bfbe8bdfe25919daf4653d
+  checksum: 10c0/01f03c64b55fbdefb5045bb44fce6fadf5228b3334374eec7f551a9d556b9094f708430a59fc55ee4581f3ceed865212033837271d01af9a37070b1970186085
   languageName: node
   linkType: hard
 
@@ -1933,20 +1991,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/local-storage-legacy@npm:11.4.7":
-  version: 11.4.7
-  resolution: "@verdaccio/local-storage-legacy@npm:11.4.7"
+"@verdaccio/loaders@npm:8.1.8":
+  version: 8.1.8
+  resolution: "@verdaccio/loaders@npm:8.1.8"
   dependencies:
-    "@verdaccio/core": "npm:8.4.0"
-    "@verdaccio/file-locking": "npm:13.1.0"
-    "@verdaccio/streams": "npm:10.3.0"
+    "@verdaccio/core": "npm:8.4.1"
+    debug: "npm:4.4.3"
+    lodash: "npm:4.18.1"
+  checksum: 10c0/6c6c32b5c3305357309fcc33d085a874d349420e7bd5b5132fdc222e5f1f1e1cbecdb95d73abfeb8a984999095ef4e99b9242948bad7a60c277d42da35705fab
+  languageName: node
+  linkType: hard
+
+"@verdaccio/local-storage-legacy@npm:11.4.8":
+  version: 11.4.8
+  resolution: "@verdaccio/local-storage-legacy@npm:11.4.8"
+  dependencies:
+    "@verdaccio/core": "npm:8.4.1"
+    "@verdaccio/file-locking": "npm:13.1.1"
+    "@verdaccio/streams": "npm:10.3.1"
     debug: "npm:4.4.3"
     globby: "npm:11.1.0"
     lodash: "npm:4.18.1"
     lowdb: "npm:1.0.0"
     mkdirp: "npm:1.0.4"
     sanitize-filename: "npm:1.6.4"
-  checksum: 10c0/0b49d355fa46aa8cc33a600fc35b9586c2b8aa3b0d1e8cb18825dace7ef36598af4fd47d8648fda2811fcccee1930df9b467e6b66146759895fabf1e1e58cfeb
+  checksum: 10c0/85bf7b9f9e2f87a55c9a72b1a64c01faf16ec0d919dedc6a2c8c78d5d8dac3128b8e26a17b5685b35b995b796e8f6ed57e2e4c0ecb46d34fcc00c8187c9e8427
   languageName: node
   linkType: hard
 
@@ -1959,6 +2028,18 @@ __metadata:
     colorette: "npm:2.0.20"
     debug: "npm:4.4.3"
   checksum: 10c0/3b517b73dda627ca8dd6160fb5c57840bdd020fa69cdff727bc94b5aa032a9a980314839a94a0e3a136f9ec0f1ca46b8e1dcc2f3e6db48b133fe7a6978dae284
+  languageName: node
+  linkType: hard
+
+"@verdaccio/logger-commons@npm:8.1.8":
+  version: 8.1.8
+  resolution: "@verdaccio/logger-commons@npm:8.1.8"
+  dependencies:
+    "@verdaccio/core": "npm:8.4.1"
+    "@verdaccio/logger-prettify": "npm:8.1.2"
+    colorette: "npm:2.0.20"
+    debug: "npm:4.4.3"
+  checksum: 10c0/eb1b7f16cc21481c0a251557c8c7bc8e4078a94f18e0a9cb00a9a58a01eef1f4806c5e0016f62fa5fa1b62953b736ca1e22b3dd7ba720f42eeba738c74ca6007
   languageName: node
   linkType: hard
 
@@ -1976,6 +2057,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@verdaccio/logger-prettify@npm:8.1.2":
+  version: 8.1.2
+  resolution: "@verdaccio/logger-prettify@npm:8.1.2"
+  dependencies:
+    colorette: "npm:2.0.20"
+    dayjs: "npm:1.11.23"
+    lodash: "npm:4.18.1"
+    on-exit-leak-free: "npm:2.1.2"
+    pino-abstract-transport: "npm:1.2.0"
+    sonic-boom: "npm:3.8.1"
+  checksum: 10c0/2a526bd6ce754a3a9594fdf9020b5dc5f0f7410efc33d4a5e12f552dcea2bb4970bae7a5279fe2d29dc04167abed60eab1f1215f1213eba1d9382c5c599a342d
+  languageName: node
+  linkType: hard
+
 "@verdaccio/logger@npm:8.1.7":
   version: 8.1.7
   resolution: "@verdaccio/logger@npm:8.1.7"
@@ -1983,6 +2078,16 @@ __metadata:
     "@verdaccio/logger-commons": "npm:8.1.7"
     pino: "npm:9.14.0"
   checksum: 10c0/370fee640ee2fcec22c2a440d81b96dc5e6faaa348f772ec14f033b4d30c60cfa921358fd05ec16961e99a89689ab9ce4596b82e0111c462d165756dfcbd62b1
+  languageName: node
+  linkType: hard
+
+"@verdaccio/logger@npm:8.1.8":
+  version: 8.1.8
+  resolution: "@verdaccio/logger@npm:8.1.8"
+  dependencies:
+    "@verdaccio/logger-commons": "npm:8.1.8"
+    pino: "npm:9.14.0"
+  checksum: 10c0/ea1baa062b7e1ee82edc4bb1241c71db55783fc0ba7d18274a87d86ad2f45f50cae5ca2f4f6cf36e2c1e7f9d88f92538accfa94d1e00667989c380557f6d9b21
   languageName: node
   linkType: hard
 
@@ -2002,30 +2107,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/middleware@npm:8.2.1":
-  version: 8.2.1
-  resolution: "@verdaccio/middleware@npm:8.2.1"
+"@verdaccio/middleware@npm:8.2.2":
+  version: 8.2.2
+  resolution: "@verdaccio/middleware@npm:8.2.2"
   dependencies:
-    "@verdaccio/config": "npm:8.4.0"
-    "@verdaccio/core": "npm:8.4.0"
-    "@verdaccio/url": "npm:13.1.7"
+    "@verdaccio/config": "npm:8.4.1"
+    "@verdaccio/core": "npm:8.4.1"
+    "@verdaccio/url": "npm:13.1.8"
     debug: "npm:4.4.3"
     express: "npm:4.22.3"
     express-rate-limit: "npm:5.5.1"
     lodash: "npm:4.18.1"
     lru-cache: "npm:7.18.3"
-  checksum: 10c0/3f1ca61c109f943e5073784f6819c161878f5949733849fab4a0da627059573ae534c65a8c2f345c254a44ca79041df38128740c2d5345ef6d0a4c57c34d6475
+  checksum: 10c0/d334c5af0777c109246cf4fabe6e03bcf4781f9af6f008402bc849d6786be20d813a23fa6ec1a7170fe53dad47a80be4dcb1f62dc8fa112d4bbff91f57157e4e
   languageName: node
   linkType: hard
 
-"@verdaccio/package-filter@npm:13.2.5":
-  version: 13.2.5
-  resolution: "@verdaccio/package-filter@npm:13.2.5"
+"@verdaccio/package-filter@npm:13.3.0":
+  version: 13.3.0
+  resolution: "@verdaccio/package-filter@npm:13.3.0"
   dependencies:
-    "@verdaccio/core": "npm:8.4.0"
+    "@verdaccio/core": "npm:8.4.1"
     debug: "npm:4.4.3"
-    semver: "npm:7.8.5"
-  checksum: 10c0/9e4f5f66821a8d07a124dcba51d3ea0ec8dd634486d35fec294e7f535708ddcd18f7b4e0d173de581182c15418464e48635f99a65f537b07564663c6d465cb2b
+    minimatch: "npm:11.0.9"
+    semver: "npm:7.8.6"
+  checksum: 10c0/a89aae083405fc4dd9e20183d60531f418b91e235e46870c5ae197f6cd711e85def3a0fd20d78e122b1a59e1076a2b4a6c4f80039cb30d476f9d3b62420aadd4
   languageName: node
   linkType: hard
 
@@ -2038,13 +2144,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/search-indexer@npm:8.1.0":
-  version: 8.1.0
-  resolution: "@verdaccio/search-indexer@npm:8.1.0"
+"@verdaccio/search-indexer@npm:8.1.1":
+  version: 8.1.1
+  resolution: "@verdaccio/search-indexer@npm:8.1.1"
   dependencies:
     debug: "npm:4.4.3"
-    fuse.js: "npm:7.3.0"
-  checksum: 10c0/284691ebb08fa8a67d11fb510ec526a7070653a76d75c7d68d481e2698501f40d60e09b3f14032ab1baac044f254ae1e263665b3c77ac8d3a4750f695a063ab2
+    fuse.js: "npm:7.5.0"
+  checksum: 10c0/568f1e1f9534a489b7a46a2c4fd65daae418442f5af12583912a8306838fbae40824764007c9bd647226cedc99c700e8d52643bc159e4a4d3cc42b1e74813779
   languageName: node
   linkType: hard
 
@@ -2060,6 +2166,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@verdaccio/signature@npm:8.1.8":
+  version: 8.1.8
+  resolution: "@verdaccio/signature@npm:8.1.8"
+  dependencies:
+    "@verdaccio/config": "npm:8.4.1"
+    "@verdaccio/core": "npm:8.4.1"
+    debug: "npm:4.4.3"
+    jsonwebtoken: "npm:9.0.3"
+  checksum: 10c0/d89a4bab898f9c0e4ee2df66088778c7519609133e60d1d4a958055a9e8a35fa112b4f08613590cae0e52a495283b8616ff8230a9a0d250056b6b6b0333d4ee4
+  languageName: node
+  linkType: hard
+
 "@verdaccio/streams@npm:10.3.0":
   version: 10.3.0
   resolution: "@verdaccio/streams@npm:10.3.0"
@@ -2067,16 +2185,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/tarball@npm:13.1.7":
-  version: 13.1.7
-  resolution: "@verdaccio/tarball@npm:13.1.7"
+"@verdaccio/streams@npm:10.3.1":
+  version: 10.3.1
+  resolution: "@verdaccio/streams@npm:10.3.1"
+  checksum: 10c0/4700f318f450ec82aa4095043739e600ca510456b51cef42e822d461a710027a31f3bd5316725470b5a008d8b89c267468f75ee3a8d6f296d915c437d2e3eecb
+  languageName: node
+  linkType: hard
+
+"@verdaccio/tarball@npm:13.1.8":
+  version: 13.1.8
+  resolution: "@verdaccio/tarball@npm:13.1.8"
   dependencies:
-    "@verdaccio/core": "npm:8.4.0"
-    "@verdaccio/url": "npm:13.1.7"
+    "@verdaccio/core": "npm:8.4.1"
+    "@verdaccio/url": "npm:13.1.8"
     debug: "npm:4.4.3"
     gunzip-maybe: "npm:1.4.2"
     tar-stream: "npm:3.2.2"
-  checksum: 10c0/89b27bedd2e6af0fc2f06295dfe1591789b1728d21d26fc1958ec9d6c5fe1bd0f5065e8c3c27cd4477d256320c75df487ad28b41b53e7c4ef8d8ae7221d8e68c
+  checksum: 10c0/69552143b42fd58828ae2972738705b33165af47d0cf465f3694a5caaa4957ef909e16baaca260452a4b0e9c260613e49ba1d47f028acbee739cfd9892373d51
   languageName: node
   linkType: hard
 
@@ -2106,12 +2231,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/ui-theme@npm:9.0.0-next-9.46":
-  version: 9.0.0-next-9.46
-  resolution: "@verdaccio/ui-theme@npm:9.0.0-next-9.46"
+"@verdaccio/ui-theme@npm:9.0.0-next-9.47":
+  version: 9.0.0-next-9.47
+  resolution: "@verdaccio/ui-theme@npm:9.0.0-next-9.47"
   dependencies:
     debug: "npm:4.4.3"
-  checksum: 10c0/6ca79b9a5a88128ba1cc853c135614cd912eb518a59f0a3aee1cd7d47ba96a8d265fb3a50165f23aae955eb118427818c23d520d9c24fc10f58003b0c6d07a45
+  checksum: 10c0/1753b4a0eb8bc7c0fa318cccd33dcdf97c65968aa4c76e92ac3da474029fa99ac3c8dfeb3a938dc99726d550c596d959d045e06c8696792750164bbe9ab8716d
   languageName: node
   linkType: hard
 
@@ -2123,6 +2248,17 @@ __metadata:
     debug: "npm:4.4.3"
     validator: "npm:13.15.35"
   checksum: 10c0/62303c846b9d493a0cc8a334b0812842fc78d62391cb8fc24eedbc66951fb92f6251efd1c298dd6e6b0823965a5da4283e572daca096336b52c6fa51e8749f4f
+  languageName: node
+  linkType: hard
+
+"@verdaccio/url@npm:13.1.8":
+  version: 13.1.8
+  resolution: "@verdaccio/url@npm:13.1.8"
+  dependencies:
+    "@verdaccio/core": "npm:8.4.1"
+    debug: "npm:4.4.3"
+    validator: "npm:13.15.35"
+  checksum: 10c0/e7bbb27a6ac962dee638b49fe4d4a64add81b1bfcc345a47230434869b1db7ceab7060010f2699f557a062cb387433be3cd2a4835dda97c91074dd51be708d53
   languageName: node
   linkType: hard
 
@@ -2651,6 +2787,15 @@ __metadata:
     type-is: "npm:~1.6.18"
     unpipe: "npm:~1.0.0"
   checksum: 10c0/685d3208335377a3dfc6d7bc8b2af6d40d38b9a72e25bab4d9f7aff19d059729d5b1b3a9f5561274f460020bb9166c211d5302abe0b45452665420ca5e16013b
+  languageName: node
+  linkType: hard
+
+"brace-expansion@npm:^5.0.12":
+  version: 5.0.13
+  resolution: "brace-expansion@npm:5.0.13"
+  dependencies:
+    balanced-match: "npm:^4.0.2"
+  checksum: 10c0/80420a1d567db7fa3214e2d49cd28ff8aa89dbb9a889bf3e449372dd72cdcec5267b451a5ff6fcaec1dd8819a88fb3d682e01c63812a8220881e305852b07f60
   languageName: node
   linkType: hard
 
@@ -3941,10 +4086,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fuse.js@npm:7.3.0":
-  version: 7.3.0
-  resolution: "fuse.js@npm:7.3.0"
-  checksum: 10c0/5e60b6687f3f23dc242d387f355ba970caf6f5cbaedb5767e849ef4014fa71a6109c71810ff06a1c3d4f05e4a6ab7d1fc3c8e2ef98e286a60ff0052ae30e930a
+"fuse.js@npm:7.5.0":
+  version: 7.5.0
+  resolution: "fuse.js@npm:7.5.0"
+  checksum: 10c0/1fa51a66063b9b0579921ed1d774864e5e027719d3a4fdb469e6636befa4a9f2f7da626c07da757c6e1ef8a761c7bd3a217e6ecc8e16f0276e1a0f8dd941ff77
   languageName: node
   linkType: hard
 
@@ -5137,6 +5282,16 @@ __metadata:
   dependencies:
     brace-expansion: "npm:^5.0.8"
   checksum: 10c0/4559a836243b98bd4d17ea9f7edae698717c76399eea7be374f3737f33164e4907f19e9726891ddeb122f750a5a7fa80d2ac43e851d6e5984dc4ff42ec127d3a
+  languageName: node
+  linkType: hard
+
+"minimatch@npm:11.0.9":
+  version: 11.0.9
+  resolution: "minimatch@npm:11.0.9"
+  dependencies:
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
+    brace-expansion: "npm:^5.0.12"
+  checksum: 10c0/17c8b5caebaa8c1ecc1c6d58028d192f0e94ebe03976bb9f348920c107cde3185614f74543fe40dfc79ecf0bd74158b816633fc9a8f66da32c0d5327ecbb91e9
   languageName: node
   linkType: hard
 
@@ -7202,16 +7357,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"verdaccio-audit@npm:13.1.8":
-  version: 13.1.8
-  resolution: "verdaccio-audit@npm:13.1.8"
+"verdaccio-audit@npm:13.1.9":
+  version: 13.1.9
+  resolution: "verdaccio-audit@npm:13.1.9"
   dependencies:
-    "@verdaccio/config": "npm:8.4.0"
-    "@verdaccio/core": "npm:8.4.0"
+    "@verdaccio/config": "npm:8.4.1"
+    "@verdaccio/core": "npm:8.4.1"
     express: "npm:4.22.3"
     https-proxy-agent: "npm:5.0.1"
     node-fetch: "npm:cjs"
-  checksum: 10c0/4b5f35d370b2dcf5b233306abdde7cbe067aa1288c5c971dd162c56da6644e347349b9061986bf49e3dbd88f8e80664183b38ba364bea1962c734198e17a19e0
+  checksum: 10c0/9e0a73fab9ba80305b56fb3e16290dd4c3df9c4c0ea3c546ceb82534dfda995b2b0f65b4addcd0182128fc167b04ad7eef95a330687ef01bab30d359829ea7bb
   languageName: node
   linkType: hard
 
@@ -7237,6 +7392,21 @@ __metadata:
     http-errors: "npm:2.0.1"
     unix-crypt-td-js: "npm:1.1.4"
   checksum: 10c0/116d92dc80b0e707e28f060938fb8e7ab0199a7949bc4478a1f113f84e8ebded40a47186e2f9315b53388e1bb78b82a3c43afb78339e4392a9d307b5f981bf92
+  languageName: node
+  linkType: hard
+
+"verdaccio-htpasswd@npm:13.1.8":
+  version: 13.1.8
+  resolution: "verdaccio-htpasswd@npm:13.1.8"
+  dependencies:
+    "@verdaccio/core": "npm:8.4.1"
+    "@verdaccio/file-locking": "npm:13.1.1"
+    apache-md5: "npm:1.1.8"
+    bcryptjs: "npm:2.4.3"
+    debug: "npm:4.4.3"
+    http-errors: "npm:2.0.1"
+    unix-crypt-td-js: "npm:1.1.4"
+  checksum: 10c0/eeae6a707a1458184988b104255446e8b0e300d48b8c43fe0d00881c1fd25e295316d6d2d3b0903d29bdcf96cdb6c050e138497f6c60c19f166caa01ffaa0f1d
   languageName: node
   linkType: hard
 
@@ -7272,25 +7442,25 @@ __metadata:
     "@types/semver": "npm:7.7.1"
     "@types/supertest": "npm:6.0.3"
     "@verdaccio-scope/verdaccio-auth-foo": "npm:0.0.2"
-    "@verdaccio/auth": "npm:8.1.7"
-    "@verdaccio/config": "npm:8.4.0"
-    "@verdaccio/core": "npm:8.4.0"
+    "@verdaccio/auth": "npm:8.1.8"
+    "@verdaccio/config": "npm:8.4.1"
+    "@verdaccio/core": "npm:8.4.1"
     "@verdaccio/e2e-cli": "npm:4.2.0"
     "@verdaccio/e2e-ui": "npm:2.10.0"
-    "@verdaccio/hooks": "npm:8.1.8"
-    "@verdaccio/loaders": "npm:8.1.7"
-    "@verdaccio/local-storage-legacy": "npm:11.4.7"
-    "@verdaccio/logger": "npm:8.1.7"
-    "@verdaccio/middleware": "npm:8.2.1"
-    "@verdaccio/package-filter": "npm:13.2.5"
-    "@verdaccio/search-indexer": "npm:8.1.0"
-    "@verdaccio/signature": "npm:8.1.7"
-    "@verdaccio/streams": "npm:10.3.0"
-    "@verdaccio/tarball": "npm:13.1.7"
+    "@verdaccio/hooks": "npm:8.1.9"
+    "@verdaccio/loaders": "npm:8.1.8"
+    "@verdaccio/local-storage-legacy": "npm:11.4.8"
+    "@verdaccio/logger": "npm:8.1.8"
+    "@verdaccio/middleware": "npm:8.2.2"
+    "@verdaccio/package-filter": "npm:13.3.0"
+    "@verdaccio/search-indexer": "npm:8.1.1"
+    "@verdaccio/signature": "npm:8.1.8"
+    "@verdaccio/streams": "npm:10.3.1"
+    "@verdaccio/tarball": "npm:13.1.8"
     "@verdaccio/test-helper": "npm:4.1.8"
     "@verdaccio/types": "npm:13.1.0"
-    "@verdaccio/ui-theme": "npm:9.0.0-next-9.46"
-    "@verdaccio/url": "npm:13.1.7"
+    "@verdaccio/ui-theme": "npm:9.0.0-next-9.47"
+    "@verdaccio/url": "npm:13.1.8"
     "@vitest/coverage-v8": "npm:4.1.11"
     JSONStream: "npm:1.3.5"
     async: "npm:3.2.6"
@@ -7318,9 +7488,9 @@ __metadata:
     ts-node: "npm:10.9.2"
     tsx: "npm:4.23.0"
     typescript: "npm:5.9.3"
-    verdaccio-audit: "npm:13.1.8"
+    verdaccio-audit: "npm:13.1.9"
     verdaccio-auth-memory: "npm:13.1.7"
-    verdaccio-htpasswd: "npm:13.1.7"
+    verdaccio-htpasswd: "npm:13.1.8"
     verdaccio-memory: "npm:10.5.7"
     vite: "npm:8.1.4"
     vitest: "npm:4.1.11"
