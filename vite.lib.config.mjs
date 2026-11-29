@@ -162,7 +162,7 @@ export function createLibConfig(dirname, options = {}) {
       },
     },
     test: {
-      // blocks every non-local connection, so no test can reach the internet
+      // blocks non-local http/https requests through nock; native fetch is not covered
       setupFiles: [path.resolve(import.meta.dirname, 'vitest.setup.mjs')],
     },
   });
