@@ -134,6 +134,30 @@ describe('Utilities', () => {
         expect(getVersion(cloneMetadata(), 'v1.0.0')).toEqual(metadata.versions['1.0.0']);
       });
 
+      test('should skip version keys that are not valid semver during loose lookup', () => {
+        const versions = {
+          '10000000000000000.0.0': {
+            dist: {
+              tarball: 'http://fake.verdaccio.org/npm_test/-/npm_test-10000000000000000.0.0.tgz',
+            },
+          },
+          'not-a-semver': {
+            dist: {
+              tarball: 'http://fake.verdaccio.org/npm_test/-/npm_test-not-a-semver.tgz',
+            },
+          },
+          ...metadata.versions,
+        };
+
+        expect(getVersion({ name: 'npm_test', versions } as any, 'v1.0.1')).toEqual(
+          metadata.versions['1.0.1']
+        );
+        expect(getVersion({ name: 'npm_test', versions } as any, '10000000000000000.0.0')).toEqual(
+          versions['10000000000000000.0.0']
+        );
+        expect(getVersion({ name: 'npm_test', versions } as any, 'v2.0.0')).toBeUndefined();
+      });
+
       test('should return nothing on get non existing version', () => {
         expect(getVersion(cloneMetadata(), '0')).toBeUndefined();
         expect(getVersion(cloneMetadata(), '2.0.0')).toBeUndefined();
