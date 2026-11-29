@@ -1,5 +1,11 @@
 # @verdaccio/e2e-local-storage-legacy
 
+## 1.0.14
+
+### Patch Changes
+
+- @verdaccio/e2e-shared@1.0.14
+
 ## 1.0.13
 
 ### Patch Changes

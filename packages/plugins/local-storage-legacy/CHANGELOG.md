@@ -1,5 +1,18 @@
 # Change Log
 
+## 11.4.8
+
+### Patch Changes
+
+- cd71912: Release every package of the 8.x line together, with no change in behaviour for 6.x.
+  
+  `@verdaccio/core` and `@verdaccio/package-filter` now use `semver` 7.8.6. The other packages carry no code changes of their own and are published so that all the modules 6.x consumes come from the same release. Operators do not need to do anything; the update arrives with the next `verdaccio` 6.x release.
+- Updated dependencies [500c3f4]
+- Updated dependencies [cd71912]
+  - @verdaccio/core@8.4.1
+  - @verdaccio/file-locking@13.1.1
+  - @verdaccio/streams@10.3.1
+
 ## 11.4.7
 
 ### Patch Changes

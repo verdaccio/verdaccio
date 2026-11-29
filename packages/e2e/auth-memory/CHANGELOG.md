@@ -1,5 +1,15 @@
 # @verdaccio/e2e-auth-memory
 
+## 1.0.14
+
+### Patch Changes
+
+- Updated dependencies [500c3f4]
+- Updated dependencies [cd71912]
+  - @verdaccio/core@8.4.1
+  - verdaccio-auth-memory@13.1.8
+  - @verdaccio/e2e-shared@1.0.14
+
 ## 1.0.13
 
 ### Patch Changes

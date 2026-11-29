@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/search-indexer",
-  "version": "8.1.0",
+  "version": "8.1.1",
   "description": "Verdaccio Search Indexer",
   "keywords": [
     "enterprise",
@@ -59,7 +59,7 @@
     "fuse.js": "7.5.0"
   },
   "devDependencies": {
-    "@verdaccio/types": "workspace:13.1.0",
+    "@verdaccio/types": "workspace:13.1.1",
     "vite": "8.3.8",
     "vitest": "5.1.1"
   },

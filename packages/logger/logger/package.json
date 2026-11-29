@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/logger",
-  "version": "8.1.7",
+  "version": "8.1.8",
   "description": "Verdaccio Logger",
   "keywords": [
     "enterprise",
@@ -55,11 +55,11 @@
     "build": "vite build && tsc --emitDeclarationOnly -p tsconfig.build.json"
   },
   "dependencies": {
-    "@verdaccio/logger-commons": "workspace:8.1.7",
+    "@verdaccio/logger-commons": "workspace:8.1.8",
     "pino": "9.14.0"
   },
   "devDependencies": {
-    "@verdaccio/types": "workspace:13.1.0",
+    "@verdaccio/types": "workspace:13.1.1",
     "vite": "8.3.8"
   },
   "engines": {

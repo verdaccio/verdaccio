@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/file-locking",
-  "version": "13.1.0",
+  "version": "13.1.1",
   "description": "Verdaccio File Locking Library",
   "keywords": [
     "enterprise",
@@ -61,7 +61,7 @@
     "lockfile": "1.0.4"
   },
   "devDependencies": {
-    "@verdaccio/types": "workspace:13.1.0",
+    "@verdaccio/types": "workspace:13.1.1",
     "vite": "8.3.8",
     "vitest": "5.1.1"
   },
