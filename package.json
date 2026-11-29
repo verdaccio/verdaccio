@@ -113,7 +113,7 @@
     "@verdaccio/web": "9.0.0-next-9.47",
     "@vitest/coverage-v8": "5.1.1",
     "cross-env": "10.1.0",
-    "cypress": "16.2.0",
+    "cypress": "16.3.0",
     "fs-extra": "11.4.1",
     "get-port": "7.2.0",
     "kleur": "4.1.5",
