@@ -6,4 +6,4 @@ Publishing a version to a package that also exists on an uplink is only refused 
 
 The uplink lookup made on publish refused every package whose name existed on an uplink, so a new version of an internal fork or of a private package with a name taken upstream answered `409`. Only the version being published is compared now, and other versions publish as before.
 
-The lookup also replaced the local `dist-tags` and `time` with the uplink's, so a refused publish could move `latest` to an upstream version. It now merges the uplink data over the local manifest, the same way a package read does, and always asks the uplink instead of trusting a manifest cached within `maxage`.
+The lookup also replaced the local `dist-tags` and `time` with the uplink's, so a refused publish could move `latest` to an upstream version. It now merges the uplink data over the local manifest, the same way a package read does, and asks the uplink on every publish instead of trusting a manifest cached within `maxage`. `publish.allow_offline: true` still skips the lookup.

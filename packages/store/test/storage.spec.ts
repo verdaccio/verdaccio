@@ -620,6 +620,40 @@ describe('storage', () => {
           });
           expect(scope.isDone()).toBe(true);
         });
+
+        test('refuses the publish of a local package when the uplink times out', async () => {
+          nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
+          const storage = await getStorage();
+          await publish(storage, '1.1.0');
+
+          nock('https://fake.verdaccio.org')
+            .get(`/${pkgName}`)
+            .times(3)
+            .replyWithError({ message: 'timed out', code: 'ETIMEDOUT' });
+          await expect(publish(storage, '1.2.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE,
+          });
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(Object.keys(manifest.versions)).toEqual(['1.1.0']);
+        });
+
+        test('refuses an upstream version even when a filter hides it', async () => {
+          mockUpstream('1.0.0');
+          const storage = await getStorage();
+          storage.filters = [
+            {
+              filter_metadata: async (manifest: Manifest) => {
+                const versions = { ...manifest.versions };
+                delete versions['1.0.0'];
+                return { ...manifest, versions };
+              },
+            } as any,
+          ];
+
+          await expect(publish(storage, '1.0.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.CONFLICT,
+          });
+        });
       });
 
       test('create private package with readme only in manifest', async () => {

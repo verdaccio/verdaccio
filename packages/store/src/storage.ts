@@ -1551,9 +1551,10 @@ class Storage {
       }
       // allow_offline defaults to false, so an unset value still looks into the uplinks
       const uplinksLook = this.config?.publish?.allow_offline !== true;
-      // the version is not local, only that same version upstream is a conflict
-      const remoteManifest = await this.checkPackageRemote(name, localManifest, uplinksLook);
-      if (remoteManifest?.versions[versionToPublish] != null) {
+      // the lookup caches what the uplinks have; the stored manifest decides, before any filter
+      await this.checkPackageRemote(name, localManifest, uplinksLook);
+      const storedManifest = await this.getPackagelocalByName(name);
+      if (storedManifest?.versions[versionToPublish] != null) {
         debug('%s version %s already exists (upstream)', name, versionToPublish);
         throw errorUtils.getConflict();
       }
@@ -1563,9 +1564,7 @@ class Storage {
         await this.createNewLocalCachePackage(name, username);
         successResponseMessage = API_MESSAGE.PKG_CREATED;
       } else {
-        // the uplink lookup may have just cached the package
-        const storedManifest = localManifest ?? (await this.getPackageLocalMetadata(name));
-        await this.checkAllowedToChangePackage(storedManifest, username);
+        await this.checkAllowedToChangePackage(storedManifest as Manifest, username);
         successResponseMessage = API_MESSAGE.PKG_CHANGED;
       }
     } catch (err: any) {
@@ -1950,22 +1949,27 @@ class Storage {
     }
   }
 
-  /** Manifest merged with the uplinks, or null when the package is unknown everywhere. */
+  /** Caches what the uplinks have for the package; one that is unknown upstream is not an error. */
   private async checkPackageRemote(
     name: string,
     localManifest: Manifest | null,
     uplinksLook: boolean
-  ): Promise<Manifest | null> {
+  ): Promise<void> {
     try {
       // merge over the local manifest so its dist-tags and time survive; drop `_uplinks` to skip maxage
       const cached = localManifest === null ? null : { ...localManifest, _uplinks: {} };
-      const [manifest] = await this.syncUplinksMetadata(name, cached, { uplinksLook });
-      return manifest;
+      const [, errors] = await this.syncUplinksMetadata(name, cached, { uplinksLook });
+      // an uplink that timed out cannot confirm the version is free
+      const timeout = (errors ?? []).find(
+        (err: any) => err?.code === HTTP_STATUS.SERVICE_UNAVAILABLE
+      );
+      if (timeout) {
+        throw timeout;
+      }
     } catch (err: any) {
       if (err && err.status !== HTTP_STATUS.NOT_FOUND) {
         throw err;
       }
-      return null;
     }
   }
 
