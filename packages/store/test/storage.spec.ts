@@ -239,6 +239,7 @@ describe('storage', () => {
             {
               ...getDefaultConfig(),
               storage: storagePath,
+              publish: { allow_offline: true },
             },
             './fixtures/config/updateManifest-1.yaml',
             import.meta.dirname
@@ -479,6 +480,7 @@ describe('storage', () => {
           configExample(
             {
               storage: generateRandomStorage(),
+              publish: { allow_offline: true },
             },
             './fixtures/config/getTarball-getupstream.yaml',
             import.meta.dirname
@@ -500,6 +502,234 @@ describe('storage', () => {
             ...settings,
           })
         ).rejects.toThrow(API_ERROR.PACKAGE_EXIST);
+      });
+
+      describe('publish.allow_offline', () => {
+        const pkgName = 'upstream';
+        const settings = {
+          uplinksLook: true,
+          revision: '1',
+          requestOptions: defaultRequestOptions,
+        };
+        const getStorage = async (publish?: { allow_offline: boolean }) => {
+          const config = getConfig('getTarball-getupstream.yaml', publish ? { publish } : {});
+          const storage = new Storage(config, logger);
+          await storage.init(config);
+          return storage;
+        };
+
+        test('refuses a version that exists upstream when allow_offline is not set', async () => {
+          nock('https://fake.verdaccio.org')
+            .get(`/${pkgName}`)
+            .reply(200, generateRemotePackageMetadata(pkgName, '1.0.0'));
+          const storage = await getStorage();
+
+          await expect(
+            storage.updateManifest(generatePackageMetadata(pkgName, '1.0.0'), {
+              signal: new AbortController().signal,
+              name: pkgName,
+              ...settings,
+            })
+          ).rejects.toThrow(API_ERROR.PACKAGE_EXIST);
+        });
+
+        test('publishes a package missing upstream when allow_offline is not set', async () => {
+          const scope = nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
+          const storage = await getStorage();
+
+          await expect(
+            storage.updateManifest(generatePackageMetadata(pkgName, '1.0.0'), {
+              signal: new AbortController().signal,
+              name: pkgName,
+              ...settings,
+            })
+          ).resolves.toEqual(API_MESSAGE.PKG_CREATED);
+          expect(scope.isDone()).toBe(true);
+        });
+
+        test('does not look into the uplinks when allow_offline is true', async () => {
+          const scope = nock('https://fake.verdaccio.org')
+            .get(`/${pkgName}`)
+            .reply(200, generateRemotePackageMetadata(pkgName, '1.0.0'));
+          const storage = await getStorage({ allow_offline: true });
+
+          await expect(
+            storage.updateManifest(generatePackageMetadata(pkgName, '1.0.0'), {
+              signal: new AbortController().signal,
+              name: pkgName,
+              ...settings,
+            })
+          ).resolves.toEqual(API_MESSAGE.PKG_CREATED);
+          expect(scope.isDone()).toBe(false);
+        });
+
+        const publish = (storage: Storage, version: string) =>
+          storage.updateManifest(generatePackageMetadata(pkgName, version), {
+            signal: new AbortController().signal,
+            name: pkgName,
+            ...settings,
+          });
+        const mockUpstream = (version: string) =>
+          nock('https://fake.verdaccio.org')
+            .get(`/${pkgName}`)
+            .reply(200, generateRemotePackageMetadata(pkgName, version));
+
+        test('publishes a version the uplink does not have when the package exists upstream', async () => {
+          mockUpstream('1.0.0');
+          const storage = await getStorage();
+
+          await publish(storage, '2.0.0');
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(Object.keys(manifest.versions).sort()).toEqual(['1.0.0', '2.0.0']);
+          expect(manifest[DIST_TAGS].latest).toEqual('2.0.0');
+        });
+
+        test('publishes a new version of a local package that also exists upstream', async () => {
+          nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
+          const storage = await getStorage();
+          await publish(storage, '1.1.0');
+
+          mockUpstream('1.0.0');
+          await expect(publish(storage, '1.2.0')).resolves.toEqual(API_MESSAGE.PKG_CHANGED);
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(manifest[DIST_TAGS].latest).toEqual('1.2.0');
+        });
+
+        test('keeps the local dist-tags and time when the upstream version is refused', async () => {
+          nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
+          const storage = await getStorage();
+          await publish(storage, '1.1.0');
+
+          mockUpstream('1.0.0');
+          await expect(publish(storage, '1.0.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.CONFLICT,
+          });
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(manifest[DIST_TAGS].latest).toEqual('1.1.0');
+          expect(manifest.time).toHaveProperty(['1.1.0']);
+        });
+
+        test('asks the uplink again for a package cached within maxage', async () => {
+          mockUpstream('1.0.0');
+          const storage = await getStorage();
+          await publish(storage, '2.0.0');
+
+          const scope = mockUpstream('3.0.0');
+          await expect(publish(storage, '3.0.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.CONFLICT,
+          });
+          expect(scope.isDone()).toBe(true);
+        });
+
+        test('refuses the publish of a local package when the uplink times out', async () => {
+          nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
+          const storage = await getStorage();
+          const warn = vi.spyOn((storage as any).logger, 'warn');
+          await publish(storage, '1.1.0');
+
+          nock('https://fake.verdaccio.org')
+            .get(`/${pkgName}`)
+            .times(3)
+            .replyWithError({ message: 'timed out', code: 'ETIMEDOUT' });
+          await expect(publish(storage, '1.2.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE,
+          });
+          expect(warn).toHaveBeenCalledWith(
+            expect.objectContaining({ uplink: 'ver', reason: 'timeout' }),
+            expect.any(String)
+          );
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(Object.keys(manifest.versions)).toEqual(['1.1.0']);
+        });
+
+        test('refuses the publish of a new package when the uplink cannot be reached', async () => {
+          nock('https://fake.verdaccio.org')
+            .get(`/${pkgName}`)
+            .times(3)
+            .replyWithError({ message: 'connect ECONNREFUSED', code: 'ECONNREFUSED' });
+          const storage = await getStorage();
+          const warn = vi.spyOn((storage as any).logger, 'warn');
+
+          await expect(publish(storage, '1.0.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE,
+            message: API_ERROR.UPLINK_OFFLINE_PUBLISH,
+          });
+          expect(warn).toHaveBeenCalledWith(
+            expect.objectContaining({
+              uplink: 'ver',
+              reason: expect.stringContaining('ECONNREFUSED'),
+            }),
+            expect.any(String)
+          );
+          await expect(storage.getPackageLocalMetadata(pkgName)).rejects.toThrow();
+        });
+
+        test('refuses the publish of a local package when the uplink answers an error', async () => {
+          nock('https://fake.verdaccio.org').get(`/${pkgName}`).reply(404);
+          const storage = await getStorage();
+          const warn = vi.spyOn((storage as any).logger, 'warn');
+          await publish(storage, '1.1.0');
+
+          nock('https://fake.verdaccio.org').get(`/${pkgName}`).times(3).reply(500);
+          await expect(publish(storage, '1.2.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.SERVICE_UNAVAILABLE,
+            message: API_ERROR.UPLINK_OFFLINE_PUBLISH,
+          });
+          expect(warn).toHaveBeenCalledWith(
+            expect.objectContaining({ uplink: 'ver', reason: 'http status 500' }),
+            expect.any(String)
+          );
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(Object.keys(manifest.versions)).toEqual(['1.1.0']);
+        });
+
+        test('publishes with the uplink down when allow_offline is true', async () => {
+          const scope = nock('https://fake.verdaccio.org')
+            .get(`/${pkgName}`)
+            .replyWithError({ message: 'connect ECONNREFUSED', code: 'ECONNREFUSED' });
+          const storage = await getStorage({ allow_offline: true });
+
+          await expect(publish(storage, '1.0.0')).resolves.toEqual(API_MESSAGE.PKG_CREATED);
+          expect(scope.isDone()).toBe(false);
+          nock.cleanAll();
+        });
+
+        test('does not publish over a cached upstream version when the stored manifest cannot be read', async () => {
+          mockUpstream('1.0.0');
+          const storage = await getStorage();
+          const read = storage.getPackageLocalMetadata.bind(storage);
+          let reads = 0;
+          const spy = vi.spyOn(storage, 'getPackageLocalMetadata').mockImplementation((name) => {
+            reads += 1;
+            // the first read finds no package, the second one is the check after the lookup
+            return reads === 2 ? Promise.reject(errorUtils.getInternalError()) : read(name);
+          });
+
+          await expect(publish(storage, '1.0.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.INTERNAL_ERROR,
+          });
+          spy.mockRestore();
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(manifest._attachments).toEqual({});
+        });
+
+        test('refuses an upstream version even when a filter hides it', async () => {
+          mockUpstream('1.0.0');
+          const storage = await getStorage();
+          storage.filters = [
+            {
+              filter_metadata: async (manifest: Manifest) => {
+                const versions = { ...manifest.versions };
+                delete versions['1.0.0'];
+                return { ...manifest, versions };
+              },
+            } as any,
+          ];
+
+          await expect(publish(storage, '1.0.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.CONFLICT,
+          });
+        });
       });
 
       test('create private package with readme only in manifest', async () => {
@@ -1861,6 +2091,7 @@ describe('storage', () => {
           configExample({
             ...getDefaultConfig(),
             storage: generateRandomStorage(),
+            publish: { allow_offline: true },
           })
         );
         const storage = new Storage(config, logger);
@@ -1898,6 +2129,7 @@ describe('storage', () => {
     });
 
     test('should not found a package anywhere', () => {
+      nock('https://registry.npmjs.org').get('/some-tarball').reply(404);
       return new Promise((done) => {
         const config = new Config(
           configExample({
@@ -1926,7 +2158,7 @@ describe('storage', () => {
       const pkgName = 'offline-tarball';
       const filename = `${pkgName}-2.0.0.tgz`;
       const storageDir = generateRandomStorage();
-      nock('https://fake.verdaccio.org').get(`/${pkgName}`).replyWithError({
+      nock('https://fake.verdaccio.org').get(`/${pkgName}`).times(3).replyWithError({
         message: 'connect ECONNREFUSED',
         code: 'ECONNREFUSED',
       });
@@ -1934,6 +2166,8 @@ describe('storage', () => {
         configExample(
           {
             storage: storageDir,
+            // the stale packument below is published without asking the uplink
+            publish: { allow_offline: true },
           },
           './fixtures/config/getTarball-getupstream.yaml',
           import.meta.dirname
@@ -1995,127 +2229,6 @@ describe('storage', () => {
       });
     });
 
-    test('refreshes uplink metadata within maxage when the tarball version is missing locally', async () => {
-      const pkgName = 'fresh-within-maxage';
-      const filename = `${pkgName}-2.0.0.tgz`;
-      const storageDir = generateRandomStorage();
-      const config = new Config(
-        configExample(
-          {
-            storage: storageDir,
-          },
-          './fixtures/config/getTarball-maxage.yaml',
-          import.meta.dirname
-        )
-      );
-      const storage = new Storage(config, logger);
-      await storage.init(config);
-      await storage.updateManifest(generatePackageMetadata(pkgName, '1.0.0'), {
-        signal: new AbortController().signal,
-        name: pkgName,
-        uplinksLook: false,
-        requestOptions: defaultRequestOptions,
-      });
-
-      // Mark the local packument as freshly synced so maxage would normally skip the uplink.
-      const raw = await storage.getPackageLocalMetadata(pkgName);
-      raw._uplinks = {
-        ver: { etag: '"fresh"', fetched: Date.now() },
-      };
-      await (storage as any).getPrivatePackageStorage(pkgName).savePackage(pkgName, raw);
-
-      const upstreamManifest = generateRemotePackageMetadata(
-        pkgName,
-        '2.0.0',
-        'https://fake.verdaccio.org',
-        ['1.0.0']
-      );
-      const metadataScope = nock('https://fake.verdaccio.org')
-        .get(`/${pkgName}`)
-        .once()
-        .reply(200, upstreamManifest);
-      nock('https://fake.verdaccio.org')
-        .get(`/${pkgName}/-/${filename}`)
-        .replyWithFile(200, path.join(import.meta.dirname, 'fixtures/tarball.tgz'), {
-          [HEADER_TYPE.CONTENT_LENGTH]: '277',
-        });
-
-      const stream = await storage.getTarball(pkgName, filename, {
-        signal: new AbortController().signal,
-      });
-      await new Promise<void>((resolve, reject) => {
-        stream.on('data', () => undefined);
-        stream.on('end', () => resolve());
-        stream.on('error', reject);
-      });
-      expect(metadataScope.isDone()).toBe(true);
-    });
-
-    test('dedupes concurrent forced metadata refreshes on tarball miss', async () => {
-      const pkgName = 'dedupe-refresh';
-      const filename = `${pkgName}-2.0.0.tgz`;
-      const storageDir = generateRandomStorage();
-      const config = new Config(
-        configExample(
-          {
-            storage: storageDir,
-          },
-          './fixtures/config/getTarball-maxage.yaml',
-          import.meta.dirname
-        )
-      );
-      const storage = new Storage(config, logger);
-      await storage.init(config);
-      await storage.updateManifest(generatePackageMetadata(pkgName, '1.0.0'), {
-        signal: new AbortController().signal,
-        name: pkgName,
-        uplinksLook: false,
-        requestOptions: defaultRequestOptions,
-      });
-      const raw = await storage.getPackageLocalMetadata(pkgName);
-      raw._uplinks = { ver: { etag: '"fresh"', fetched: Date.now() } };
-      await (storage as any).getPrivatePackageStorage(pkgName).savePackage(pkgName, raw);
-
-      const upstreamManifest = generateRemotePackageMetadata(
-        pkgName,
-        '2.0.0',
-        'https://fake.verdaccio.org',
-        ['1.0.0']
-      );
-      let metadataHits = 0;
-      nock('https://fake.verdaccio.org')
-        .get(`/${pkgName}`)
-        .times(1)
-        .delay(150)
-        .reply(200, () => {
-          metadataHits += 1;
-          return upstreamManifest;
-        });
-      nock('https://fake.verdaccio.org')
-        .get(`/${pkgName}/-/${filename}`)
-        .times(4)
-        .replyWithFile(200, path.join(import.meta.dirname, 'fixtures/tarball.tgz'), {
-          [HEADER_TYPE.CONTENT_LENGTH]: '277',
-        });
-
-      const streams = await Promise.all(
-        Array.from({ length: 4 }, () =>
-          storage.getTarball(pkgName, filename, { signal: new AbortController().signal })
-        )
-      );
-      await Promise.all(
-        streams.map(
-          (stream) =>
-            new Promise<void>((resolve, reject) => {
-              stream.on('data', () => undefined);
-              stream.on('end', () => resolve());
-              stream.on('error', reject);
-            })
-        )
-      );
-      expect(metadataHits).toBe(1);
-    });
-
     test('should not fetch an off-uplink dist.tarball of a locally published package (SSRF)', async () => {
       const pkgName = 'ssrf-local-pkg';
       const filename = `${pkgName}-1.0.0.tgz`;
@@ -2124,6 +2237,7 @@ describe('storage', () => {
         configExample({
           ...getDefaultConfig(),
           storage: storageDir,
+          publish: { allow_offline: true },
         })
       );
       const storage = new Storage(config, logger);
@@ -2243,6 +2357,7 @@ describe('storage', () => {
           configExample(
             {
               storage: generateRandomStorage(),
+              publish: { allow_offline: true },
             },
             './fixtures/config/getTarball-getupstream.yaml',
             import.meta.dirname
@@ -2364,6 +2479,7 @@ describe('storage', () => {
           configExample(
             {
               storage: generateRandomStorage(),
+              publish: { allow_offline: true },
             },
             './fixtures/config/getTarball-getupstream.yaml',
             import.meta.dirname
@@ -2960,6 +3076,7 @@ describe('storage', () => {
         configExample({
           ...getDefaultConfig(),
           storage: generateRandomStorage(),
+          publish: { allow_offline: true },
         })
       );
       const req = httpMocks.createRequest({
@@ -2994,6 +3111,7 @@ describe('storage', () => {
         configExample({
           ...getDefaultConfig(),
           storage: generateRandomStorage(),
+          publish: { allow_offline: true },
         })
       );
       const req = httpMocks.createRequest({
@@ -3100,6 +3218,7 @@ describe('storage', () => {
         configExample({
           ...getDefaultConfig(),
           storage: generateRandomStorage(),
+          publish: { allow_offline: true },
         })
       );
       const req = httpMocks.createRequest({

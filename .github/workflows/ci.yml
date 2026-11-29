@@ -258,8 +258,12 @@ jobs:
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && always() && !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     name: Changeset validation
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # a shallow clone makes `changeset version` deepen forever on fork PRs
+          fetch-depth: 0
       - name: Install dependencies
         uses: ./.github/actions/install-app
       - name: Run changeset version

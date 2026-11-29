@@ -31,50 +31,19 @@ All security vulnerabilities must be reported privately through **GitHub Securit
 
 - Open a report at [Report a vulnerability](https://github.com/verdaccio/verdaccio/security/advisories/new). GitHub keeps the report private between you and the maintainers until an advisory is published.
 - Include reproduction steps, the affected versions and any logs or stack traces inline as text. If the report targets a different repository of the [verdaccio organization](https://github.com/verdaccio), use that repository's **Security** tab instead.
-- Reports sent by email to verdaccio@pm.me are read, but they are not handled over email: the maintainers will redirect you to open the report on GitHub, and the triage and the fix happen in the advisory. If you must send details by email, encrypt them with our [PGP key](https://cdn.verdaccio.dev/gpg/publickey.verdaccio@pm.me.asc), which is also available in this document.
+- Reports sent by email to verdaccio@pm.me are read, but they are not handled over email: the maintainers will redirect you to open the report on GitHub, and the triage and the fix happen in the advisory. Do not include the vulnerability details in the email.
+
+### What makes a report valid
+
+- **Keep it brief.** A short description of the issue, the affected versions and the steps to reproduce it is enough. Long reports take longer to triage, not less.
+- **Text only, no attachments.** Only the text of the report is evaluated. Do not attach archives, videos, screenshots, PDFs or scripts; paste the relevant commands, configuration and output inline instead.
+- **Duplicate reports are closed.** Check the [published advisories](https://github.com/verdaccio/verdaccio/security/advisories) before reporting. A report of an issue that has already been reported or published is closed as a duplicate.
+- **Already patched versions are out of scope.** A report against an old version is not valid when the issue is already fixed in a later release of a supported line. Reproduce it on the latest release of a line listed in [Supported versions](#supported-versions) before reporting.
+- **Overstated reports are adjusted.** A report that claims more impact or a higher severity than the issue has is still evaluated, but the maintainers judge it by what can actually be reproduced, and the severity of the advisory is set to the real impact, not to the one claimed.
+- **Feature flags are experiments.** Anything behind a flag in the `flags` configuration can be reported as a security issue, but it may be handled as a regular bug, with no advisory, because the feature is experimental and not enabled by default.
 
 ### CVE identifiers
 
 CVEs for Verdaccio are requested through the GitHub Security Advisory (GHSA) once the advisory is ready to be published; GitHub is a CVE Numbering Authority and assigns the identifier. Whether a CVE is assigned, and which one, is decided by GitHub, not by the maintainers, so please do not ask us for a CVE for a report that has not gone through an advisory.
 
 Your efforts to responsibly disclose your findings are sincerely appreciated. **There isn't a security bounty program available**, but any security contributions will be duly acknowledged in the published advisory.
-
-## PGP key
-
-The following is this project’s PGP key, to be used to encrypt any sensitive information shared over an unsecured medium such as e-mail:
-
-```
------BEGIN PGP PUBLIC KEY BLOCK-----
-Version: OpenPGP.js v4.5.1
-Comment: https://openpgpjs.org
-
-xsBNBFzm3asBCACxnJDv1r6dxiM2e8iqS6B7fxY2I3X1Rc+3m8mhXOwVwRG4
-AOrQ417oSzsVLf4iocg+DWrtxzY79odTLJEovVt79rxwqIIl4y96tH+29kLB
-ao7eaYZacfstonVkBAmxBLaYv1x7cqWuukm6sBCOxapW1X9BcbR3vOghDziY
-/1AwNjupAOPvKNMtghjrdh3w0iMfZS1hw28zjM1oCeezEil+CTjgQDN+69qS
-UFG/BInJ7CVn9TvhU85inSwpxVa576fkhvFoNUrGvFvYRWtXRJndbRdBodVj
-C9At/Gb2IeNf7xqXH2KloZ1yaVNVSzLX4jqrMWeF+9Z12SjUyL6G9TwDABEB
-AAHNIXZlcmRhY2Npb0BwbS5tZSA8dmVyZGFjY2lvQHBtLm1lPsLAdQQQAQgA
-HwUCXObdqwYLCQcIAwIEFQgKAgMWAgECGQECGwMCHgEACgkQpSvoGbwFJYhn
-2wf+JF+yLQXh1EFMih6lpbx243hvglgOWmcigYVRh5mSfULcdW2pmkPQXqhE
-DW73qqwN9G9piiPnGMw7sKoB7XJVuFKyvHOYKtem5UQVRvs2rTxnSc5qFcUJ
-0w3Tw/pZ9B3fYAEYti2B/GsSOzaECfBKCFOg15xXGAdwfgff5FsorN1Gb6MG
-eCO9c8faSF/+fQUCfokwMDVzxXQFZEMx3q/rHVJ/Fm+XelZ+00c9fdyiuPW5
-dM9gATle7lz0iPtxaUDGLW8QZ/7b6O8IJ1kle0tL4AE++bXsVWxNdzhlNohH
-Hn09sIdFnG4ySTz4YJjiDd70ZdQjOGEGvutymEIN1xcNq87ATQRc5t2rAQgA
-yX2ZhUCtrz7lzK0992yveB+duVF//yo9Pei2ra9Z3GNmA+oWlRH1FTWpAmVH
-uDdUchTnxAwaKntabt3Mb1AgEZwrdiG4LuHFbdx2ls93BJ5lXdp7vB6pVf3N
-IrhHKyQ/Y5L5kMSj/GjrhO19zmj6mPPEgb3M3ZIZjQUF4pro0pExuAPA9Wxe
-awn5+0BUYFs4mZQDtTdiVuz5tWA0fNtt1aBfOPA97tmn18y4b1b0iQIJQpep
-BVVnFLeAZOevDcBJFbmQOdAjufWSSgpzX+FZ3rx6RVwwKxUiVQyUuwSQkKh5
-RufZ5zE0y7Fe/YlWXbKoj4zNJqYtjPSPngQRWf7UpwARAQABwsBfBBgBCAAJ
-BQJc5t2rAhsMAAoJEKUr6Bm8BSWIoYQH+QDw0Z84tZK4N1lh49hYyohs6vNU
-9kG69nKLQA5NymPtTxh8YOJhdJL697FkvKI4OGEO2FXUmcJS3CBJ2nBVKMq2
-1biDRKC4OhIU2RgFhS6bHy6VOn24EYs77T+zX8YXpz8ulYVln2b0QZCubN0Z
-L50tEC8HnuVMVN+/pqITdD3FjzwGZgHdW8qkKgD6qhObHCl8/cW2buCsaIAY
-eZWVPgPY1S1U0V608qYNtUCkrmUW5Sl6YLvz7JTvTsaym5mzyFXF3ErAURgI
-/v4XaWmRgNGIxbIxsFGuEs+KIKBQDJmtvJCVpBNS5IYnFf5h/LA5cfkwMKJt
-wXhyE0b/iDs60ZM=
-=QWXs
------END PGP PUBLIC KEY BLOCK-----
-```

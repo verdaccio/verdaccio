@@ -1,0 +1,29 @@
+auth:
+  htpasswd:
+    file: ./htpasswd-publish-proxy-offline
+web:
+  enable: true
+  title: verdaccio
+
+publish:
+  allow_offline: true
+
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+
+log: { type: stdout, format: pretty, level: trace }
+
+packages:
+  '@*/*':
+    access: $all
+    publish: $anonymous
+    unpublish: $anonymous
+    proxy: npmjs
+  '**':
+    access: $all
+    publish: $anonymous
+    unpublish: $anonymous
+    proxy: npmjs
+
+_debug: true

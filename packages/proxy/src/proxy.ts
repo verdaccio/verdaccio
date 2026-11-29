@@ -96,8 +96,6 @@ export interface ISyncUplinksOptions extends Options {
   remoteAddress?: string;
   /** `X-Forwarded-For` chain the client request arrived with */
   forwardedFor?: string;
-  /** When true, ignore uplink maxage and contact the remote for fresh metadata. */
-  skipMaxAge?: boolean;
 }
 
 /**
@@ -120,10 +118,10 @@ class ProxyStorage implements IProxy {
   public agent_options: AgentOptionsConf;
   public proxy: string | undefined;
   private agent: Agents;
-  public last_request_time: number | null = null;
+  // @ts-ignore
+  public last_request_time: number | null;
   public strict_ssl: boolean;
   private retry: Partial<RetryOptions>;
-  private hostOffline = false;
 
   public constructor(
     uplinkName: string,
@@ -578,17 +576,18 @@ class ProxyStorage implements IProxy {
     });
   }
 
-  // circuit-breaker bookkeeping shared by every uplink request: a 2xx closes it, retries open it
+  // circuit-breaker bookkeeping shared by every uplink request: an answer closes it, retries open it
   private breakerHooks(method: string, uri: string): Partial<Hooks> {
     return {
       afterResponse: [
         (afterResponse) => {
           const code = afterResponse.statusCode;
           debug('after response code is %s', code);
-          if (code >= HTTP_STATUS.OK && code < HTTP_STATUS.MULTIPLE_CHOICES) {
-            if (this.hostOffline || this.failed_requests >= this.max_fails) {
+          // any answer that is neither a server error nor a status got retries proves the uplink is up
+          const retried = afterResponse.request.options.retry.statusCodes ?? [];
+          if (code < HTTP_STATUS.INTERNAL_ERROR && !retried.includes(code)) {
+            if (this.failed_requests >= this.max_fails) {
               this.failed_requests = 0;
-              this.hostOffline = false;
               this.logger.warn(
                 {
                   host: this.url.host,
@@ -617,7 +616,6 @@ class ProxyStorage implements IProxy {
             "retry @{retryCount} req: '@{request.method} @{request.url}'"
           );
           if (this.failed_requests >= this.max_fails) {
-            this.hostOffline = true;
             this.logger.warn(
               {
                 host: this.url.host,
@@ -658,19 +656,16 @@ class ProxyStorage implements IProxy {
     return headers;
   }
 
-  // Once fail_timeout has passed, close the breaker so every concurrent request can probe the uplink.
+  /**
+   * If the request failure.
+   * @return {boolean}
+   * @private
+   */
   private _ifRequestFailure(): boolean {
-    if (this.failed_requests < this.max_fails) {
-      return false;
-    }
-    if (
-      this.last_request_time === null ||
-      Math.abs(Date.now() - this.last_request_time) >= this.fail_timeout
-    ) {
-      this.failed_requests = 0;
-      return false;
-    }
-    return true;
+    return (
+      this.failed_requests >= this.max_fails &&
+      Math.abs(Date.now() - (this.last_request_time as number)) < this.fail_timeout
+    );
   }
 
   /**

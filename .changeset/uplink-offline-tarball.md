@@ -1,6 +1,7 @@
 ---
 '@verdaccio/store': patch
-'@verdaccio/proxy': patch
 ---
 
-Answer 503 instead of 404 when a package or tarball is missing locally and the uplink could not be reached. A tarball request for a version absent from the cached manifest now refreshes the manifest from the uplink even within `maxage`, so a just-published version is not reported as missing. An uplink marked offline accepts requests again once `fail_timeout` has passed.
+Answer `503` instead of `404` when a package or tarball is not in the local storage and an uplink could not be checked.
+
+A `404` told the client that the package or version does not exist, while it was only unreachable at that moment (network error, timeout, or an error response other than `404` from the uplink). Clients now get a `503` and can retry. A `404` from the uplink still answers `404`.
