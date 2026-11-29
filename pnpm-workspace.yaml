@@ -26,7 +26,7 @@ overrides:
   # Security: launch-editor (changesets) pins shell-quote below the 1.11.0 fix
   shell-quote: 1.11.0
   # Security: transitive pins below the patched releases flagged by pnpm audit
-  tinypool: 2.1.2
+  tinypool: 2.2.0
   proxy-addr: 2.0.8
   compression: 1.8.2
   source-map-js: 1.2.2
