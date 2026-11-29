@@ -43,6 +43,7 @@ describe('search', () => {
       nock(domain).get(url).reply(200, response);
       const config = new Config({
         ...getDefaultConfig(),
+        publish: { allow_offline: true },
         storage: await fileUtils.createTempStorageFolder('fix-1'),
       });
       const storage = new Storage(config, logger);

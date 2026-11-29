@@ -234,6 +234,17 @@ describe('publish', () => {
           expect(manifest.body.time).toHaveProperty(['1.1.0']);
         });
 
+        test('refuses the publish when the uplink cannot be checked', async () => {
+          const pkgName = `${prefix}uplink-error`;
+          nock(uplink).get(uplinkPath(pkgName)).times(3).reply(500);
+          const app = await initializeServer('publish-proxy.yaml');
+
+          const response = await publishVersion(app, pkgName, '1.0.0').expect(
+            HTTP_STATUS.SERVICE_UNAVAILABLE
+          );
+          expect(response.body.error).toEqual(API_ERROR.UPLINK_OFFLINE_PUBLISH);
+        });
+
         test('does not ask the uplink when allow_offline is true', async () => {
           const pkgName = `${prefix}allow-offline`;
           const scope = mockUpstream(pkgName, '1.0.0');

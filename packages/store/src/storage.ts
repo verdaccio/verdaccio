@@ -1949,27 +1949,23 @@ class Storage {
     }
   }
 
-  /** Caches what the uplinks have for the package; one that is unknown upstream is not an error. */
+  /** Caches what the uplinks have for the package; an uplink that cannot answer refuses the publish. */
   private async checkPackageRemote(
     name: string,
     localManifest: Manifest | null,
     uplinksLook: boolean
   ): Promise<void> {
-    try {
-      // merge over the local manifest so its dist-tags and time survive; drop `_uplinks` to skip maxage
-      const cached = localManifest === null ? null : { ...localManifest, _uplinks: {} };
-      const [, errors] = await this.syncUplinksMetadata(name, cached, { uplinksLook });
-      // an uplink that timed out cannot confirm the version is free
-      const timeout = (errors ?? []).find(
-        (err: any) => err?.code === HTTP_STATUS.SERVICE_UNAVAILABLE
+    // merge over the local manifest so its dist-tags and time survive; drop `_uplinks` to skip maxage
+    const cached = localManifest === null ? null : { ...localManifest, _uplinks: {} };
+    const { errors } = await this.syncUplinks(name, cached, { uplinksLook });
+    // a 404 says the package is not there; any other failure leaves the version unconfirmed
+    const failure = errors.find((err) => err?.status !== HTTP_STATUS.NOT_FOUND);
+    if (failure) {
+      this.logger.warn(
+        { name, error: failure.message },
+        'publish of @{name} refused, an uplink could not be checked: @{error}'
       );
-      if (timeout) {
-        throw timeout;
-      }
-    } catch (err: any) {
-      if (err && err.status !== HTTP_STATUS.NOT_FOUND) {
-        throw err;
-      }
+      throw errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE_PUBLISH);
     }
   }
 
@@ -2114,6 +2110,40 @@ class Storage {
     localManifest: Manifest | null,
     options: Partial<ISyncUplinksOptions> = {}
   ): Promise<[Manifest | null, any]> {
+    const { manifest, errors, hasUplinks } = await this.syncUplinks(name, localManifest, options);
+    if (manifest !== null) {
+      // the manifest is cached unfiltered, filters only shape what is returned
+      const [filteredManifest, filtersErrors] = await this.applyFilters(manifest);
+      return [filteredManifest, [...errors, ...filtersErrors]];
+    }
+    if (!hasUplinks) {
+      return [null, []];
+    }
+    // if is not found, calculate the right error to return
+    debug('uplinks sync failed with %o errors', errors.length);
+    for (const err of errors) {
+      const { code } = err;
+      if (code === HTTP_STATUS.SERVICE_UNAVAILABLE) {
+        debug('uplinks sync failed with timeout error');
+        throw err;
+      }
+      // we bubble up the 304 special error case
+      if (code === HTTP_STATUS.NOT_MODIFIED) {
+        debug('uplinks sync failed with 304 error');
+        throw err;
+      }
+    }
+    debug('uplinks sync failed with no package found');
+
+    throw errorUtils.getNotFound(API_ERROR.NO_PACKAGE);
+  }
+
+  /** Merges the uplinks into the cached manifest, unfiltered, and reports every uplink that failed. */
+  private async syncUplinks(
+    name: string,
+    localManifest: Manifest | null,
+    options: Partial<ISyncUplinksOptions>
+  ): Promise<{ manifest: Manifest | null; errors: any[]; hasUplinks: boolean }> {
     let found = localManifest !== null;
     let syncManifest: Manifest | null = null;
     let upLinks: string[] = [];
@@ -2128,11 +2158,7 @@ class Storage {
     //  if no uplinks match we return the local manifest
     if (upLinks.length === 0) {
       debug('no uplinks found for %o, upstream update aborted', name);
-      if (isNil(localManifest)) {
-        return [null, []];
-      }
-
-      return await this.applyFilters(localManifest);
+      return { manifest: localManifest, errors: [], hasUplinks: false };
     }
 
     const uplinksErrors: any[] = [];
@@ -2180,37 +2206,10 @@ class Storage {
 
     if (found && syncManifest !== null) {
       // updates the local cache manifest with fresh data
-      const updatedCacheManifest = await this.updateVersionsNext(
-        name,
-        syncManifest,
-        syncedUplinkName
-      );
-      // plugin filter applied to the manifest
-      const [filteredManifest, filtersErrors] = await this.applyFilters(updatedCacheManifest);
-      return [filteredManifest, [...uplinksErrors, ...filtersErrors]];
-    } else if (found && isNil(localManifest) === false) {
-      // apply filter to local manifest (it is cached in unfiltered state)
-      const [filteredManifest, filtersErrors] = await this.applyFilters(localManifest);
-      return [filteredManifest, [...uplinksErrors, ...filtersErrors]];
-    } else {
-      // if is not found, calculate the right error to return
-      debug('uplinks sync failed with %o errors', uplinksErrors.length);
-      for (const err of uplinksErrors) {
-        const { code } = err;
-        if (code === HTTP_STATUS.SERVICE_UNAVAILABLE) {
-          debug('uplinks sync failed with timeout error');
-          throw err;
-        }
-        // we bubble up the 304 special error case
-        if (code === HTTP_STATUS.NOT_MODIFIED) {
-          debug('uplinks sync failed with 304 error');
-          throw err;
-        }
-      }
-      debug('uplinks sync failed with no package found');
-
-      throw errorUtils.getNotFound(API_ERROR.NO_PACKAGE);
+      const manifest = await this.updateVersionsNext(name, syncManifest, syncedUplinkName);
+      return { manifest, errors: uplinksErrors, hasUplinks: true };
     }
+    return { manifest: found ? localManifest : null, errors: uplinksErrors, hasUplinks: true };
   }
 
   /**
