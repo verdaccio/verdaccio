@@ -1,9 +1,9 @@
-import { makeRe } from 'minimatch';
+import { minimatch } from 'minimatch';
 
 // FUTURE: we should use the same is on verdaccio
 export function getMatchedPackagesSpec(pkgName: string, packages: object): object | undefined {
   for (const i in packages) {
-    if (makeRe(i).exec(pkgName)) {
+    if (minimatch(pkgName, i)) {
       return packages[i];
     }
   }
