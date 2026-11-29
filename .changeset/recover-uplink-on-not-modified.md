@@ -2,6 +2,6 @@
 '@verdaccio/proxy': patch
 ---
 
-Restore uplink access when the first response after an outage is `304 Not Modified`.
+Restore uplink access as soon as the uplink answers again after an outage.
 
-In Verdaccio 7.1.2, an uplink could stay marked offline after confirming that cached package metadata was current. Requests for uncached packages could return 404 until another recovery attempt. Verdaccio now treats a 304 as a successful recovery and immediately sends subsequent requests to the uplink. Upgrade to receive the fix with your existing configuration.
+In Verdaccio 7.1.2, an uplink marked offline was only marked online again by a `2xx` response. A `304 Not Modified` for cached metadata, or a `404`, `401` or `403`, left it offline for another `fail_timeout`, and requests for uncached packages kept returning 404 without reaching the uplink. Any answer now counts as a successful recovery, except server errors and the statuses that are retried (such as `408` and `429`). No configuration change is needed.
