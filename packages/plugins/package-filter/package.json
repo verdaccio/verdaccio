@@ -59,6 +59,7 @@
   "dependencies": {
     "@verdaccio/core": "workspace:8.4.0",
     "debug": "4.4.3",
+    "minimatch": "10.2.6",
     "semver": "7.8.6"
   },
   "devDependencies": {

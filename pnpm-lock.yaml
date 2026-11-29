@@ -803,6 +803,9 @@ importers:
       debug:
         specifier: 4.4.3
         version: 4.4.3(supports-color@10.2.2)
+      minimatch:
+        specifier: 10.2.6
+        version: 10.2.6
       semver:
         specifier: 7.8.6
         version: 7.8.6
