@@ -22,6 +22,11 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/7.x' && github.repository == 'verdaccio/verdaccio'
+    # Pushes that land seconds apart would rewrite the release branch at the same
+    # time and one run fails with "Reference does not exist"; run them one by one.
+    concurrency:
+      group: changesets-version-${{ github.ref }}
+      cancel-in-progress: false
     outputs:
       has-changesets: ${{ steps.changesets.outputs.has-changesets }}
     steps:
