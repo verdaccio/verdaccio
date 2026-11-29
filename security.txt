@@ -1,5 +1,6 @@
-Contact: verdaccio@pm.me
-Encryption: https://verdaccio.nyc3.digitaloceanspaces.com/gpg/publickey.verdaccio@pm.me.asc
-Acknowledgments: https://verdaccio.org/thanks.html
+Contact: https://github.com/verdaccio/verdaccio/security/advisories/new
+Contact: mailto:verdaccio@pm.me
+Expires: 2027-11-01T00:00:00.000Z
+Acknowledgments: https://github.com/verdaccio/verdaccio/security/advisories
 Preferred-Languages: en
 Policy: https://github.com/verdaccio/verdaccio/security/policy
