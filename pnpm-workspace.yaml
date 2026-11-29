@@ -20,7 +20,7 @@ overrides:
   'js-yaml@^3.0.0': 3.15.2
   'js-yaml@^4.0.0': 4.3.2
   # Security: body-parser pins qs ~6.15, below the GHSA-4mjr-xmp4-gh2g fix
-  'body-parser>qs': 6.16.0
+  'body-parser>qs': 6.17.1
   # Security: ajv resolves fast-uri in range, pin the fix for GHSA-jqff-g426-hqxp and the other 2026 fast-uri advisories
   fast-uri: 3.1.9
   # Security: launch-editor (changesets) pins shell-quote below the 1.11.0 fix
