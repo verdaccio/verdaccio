@@ -4,7 +4,7 @@ import { setTimeout } from 'node:timers/promises';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { Config, parseConfigFile } from '@verdaccio/config';
-import { API_ERROR, errorUtils } from '@verdaccio/core';
+import { API_ERROR, HTTP_STATUS, errorUtils } from '@verdaccio/core';
 import type { Logger } from '@verdaccio/types';
 
 import { ProxyStorage } from '../src';
@@ -325,6 +325,97 @@ describe('proxy', () => {
           'host @{host} is now online'
         );
       }, 10000);
+
+      test('recovers after a 304 and fetches uncached package metadata', async () => {
+        const proxy = new ProxyStorage(
+          'uplink',
+          { ...defaultRequestOptions, fail_timeout: '1m', max_fails: 1 },
+          conf,
+          logger
+        );
+        const etag = '"cached-package"';
+        nock(domain).get('/cached-package').twice().reply(HTTP_STATUS.INTERNAL_ERROR);
+        nock(domain)
+          .get('/cached-package')
+          .matchHeader('if-none-match', etag)
+          .reply(HTTP_STATUS.NOT_MODIFIED);
+        nock(domain).get('/uncached-package').reply(HTTP_STATUS.OK, { name: 'uncached-package' });
+
+        vi.useFakeTimers({ toFake: ['Date'] });
+        try {
+          await expect(
+            proxy.getRemoteMetadata('cached-package', {
+              etag,
+              retry: {
+                limit: 1,
+                calculateDelay: ({ computedValue }) => Math.min(computedValue, 1),
+              },
+            })
+          ).rejects.toMatchObject({ remoteStatus: HTTP_STATUS.INTERNAL_ERROR });
+          await expect(proxy.getRemoteMetadata('uncached-package', {})).rejects.toThrow(
+            API_ERROR.UPLINK_OFFLINE
+          );
+
+          vi.setSystemTime(Date.now() + 60_000);
+
+          await expect(proxy.getRemoteMetadata('cached-package', { etag })).rejects.toMatchObject({
+            code: HTTP_STATUS.NOT_MODIFIED,
+          });
+          const [manifest] = await proxy.getRemoteMetadata('uncached-package', {});
+          expect(manifest.name).toBe('uncached-package');
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+      // drives the breaker open, waits fail_timeout and sends one probe answered with `status`
+      const probeAfterOutage = async (status: number) => {
+        const proxy = new ProxyStorage(
+          'uplink',
+          { ...defaultRequestOptions, fail_timeout: '1m', max_fails: 1 },
+          conf,
+          logger
+        );
+        const fastRetry = {
+          limit: 1,
+          calculateDelay: ({ computedValue }) => Math.min(computedValue, 1),
+        };
+        nock(domain).get('/first-package').twice().reply(HTTP_STATUS.INTERNAL_ERROR);
+        nock(domain).get('/probe-package').times(2).reply(status, { error: 'probe' });
+        nock(domain).get('/uncached-package').reply(HTTP_STATUS.OK, { name: 'uncached-package' });
+
+        vi.useFakeTimers({ toFake: ['Date'] });
+        try {
+          await expect(
+            proxy.getRemoteMetadata('first-package', { retry: fastRetry })
+          ).rejects.toMatchObject({ remoteStatus: HTTP_STATUS.INTERNAL_ERROR });
+          vi.setSystemTime(Date.now() + 60_000);
+          await expect(
+            proxy.getRemoteMetadata('probe-package', { retry: fastRetry })
+          ).rejects.toThrow();
+          return await proxy.getRemoteMetadata('uncached-package', {});
+        } finally {
+          vi.useRealTimers();
+        }
+      };
+
+      test.each([HTTP_STATUS.NOT_FOUND, HTTP_STATUS.UNAUTHORIZED, HTTP_STATUS.FORBIDDEN])(
+        'recovers when the probe after an outage is answered with %s',
+        async (status) => {
+          const [manifest] = await probeAfterOutage(status);
+          expect(manifest.name).toBe('uncached-package');
+          expect(logger.warn).toHaveBeenCalledWith(
+            { host: 'registry.npmjs.org' },
+            'host @{host} is now online'
+          );
+        }
+      );
+
+      test.each([HTTP_STATUS.INTERNAL_ERROR, 429])(
+        'stays offline when the probe after an outage is answered with %s',
+        async (status) => {
+          await expect(probeAfterOutage(status)).rejects.toThrow(API_ERROR.UPLINK_OFFLINE);
+        }
+      );
     });
 
     describe('timeout', () => {

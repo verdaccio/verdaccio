@@ -120,8 +120,8 @@ importers:
         specifier: 3.0.3
         version: 3.0.3
       '@crowdin/cli':
-        specifier: 5.4.0
-        version: 5.4.0
+        specifier: 5.6.0
+        version: 5.6.0
       '@emotion/react':
         specifier: 11.14.0
         version: 11.14.0(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0)
@@ -138,8 +138,8 @@ importers:
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@testing-library/user-event':
-        specifier: 14.6.8
-        version: 14.6.8(@testing-library/dom@10.4.2)
+        specifier: 14.6.9
+        version: 14.6.9(@testing-library/dom@10.4.2)
       '@types/body-parser':
         specifier: 1.19.6
         version: 1.19.6
@@ -171,8 +171,8 @@ importers:
         specifier: 2.1.0
         version: 2.1.0
       '@types/node':
-        specifier: 24.13.3
-        version: 24.13.3
+        specifier: 26.6.6
+        version: 26.6.6
       '@types/node-fetch':
         specifier: 2.6.13
         version: 2.6.13
@@ -213,11 +213,11 @@ importers:
         specifier: 13.15.10
         version: 13.15.10
       '@verdaccio/e2e-cli':
-        specifier: 4.0.1
-        version: 4.0.1(supports-color@5.5.0)
+        specifier: 4.2.0
+        version: 4.2.0(supports-color@5.5.0)
       '@verdaccio/e2e-ui':
-        specifier: 2.8.0
-        version: 2.8.0(cypress@16.2.0)
+        specifier: 2.10.0
+        version: 2.10.0(cypress@16.2.0)
       '@verdaccio/package-filter':
         specifier: workspace:*
         version: link:packages/plugins/package-filter
@@ -282,14 +282,14 @@ importers:
         specifier: 5.5.0
         version: 5.5.0
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
       supertest:
         specifier: 7.1.4
         version: 7.1.4(supports-color@5.5.0)
       ts-node:
         specifier: 10.9.2
-        version: 10.9.2(@types/node@24.13.3)(typescript@7.0.2)
+        version: 10.9.2(@types/node@26.6.6)(typescript@7.0.2)
       tsx:
         specifier: 4.22.4
         version: 4.22.4
@@ -316,27 +316,27 @@ importers:
         version: link:packages/plugins/memory
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/admin-cli:
     dependencies:
       '@verdaccio/auth':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../auth
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       '@verdaccio/store':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../store
       chalk:
         specifier: 6.0.1
@@ -346,7 +346,7 @@ importers:
         version: 4.0.0-rc.4(typanion@3.14.0)
     devDependencies:
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       rimraf:
         specifier: 6.1.3
@@ -356,33 +356,33 @@ importers:
         version: 4.22.4
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/api:
     dependencies:
       '@verdaccio/auth':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../auth
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       '@verdaccio/hooks':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../hooks
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       '@verdaccio/middleware':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../middleware
       '@verdaccio/store':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../store
       debug:
         specifier: 4.4.3
@@ -397,11 +397,14 @@ importers:
       '@types/lodash-es':
         specifier: 4.17.12
         version: 4.17.12
+      '@verdaccio/tarball':
+        specifier: workspace:14.0.0-next-9.47
+        version: link:../core/tarball
       '@verdaccio/test-helper':
-        specifier: workspace:5.0.0-next-9.42
+        specifier: workspace:5.0.0-next-9.48
         version: link:../tools/helpers
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       mockdate:
         specifier: 3.0.5
@@ -420,24 +423,24 @@ importers:
         version: 7.1.4(supports-color@5.5.0)
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/auth:
     dependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       '@verdaccio/loaders':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../loaders
       '@verdaccio/signature':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../signature
       debug:
         specifier: 4.4.3
@@ -449,20 +452,20 @@ importers:
         specifier: 9.5.1
         version: 9.5.1
       verdaccio-htpasswd:
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../plugins/htpasswd
     devDependencies:
       '@types/lodash-es':
         specifier: 4.17.12
         version: 4.17.12
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       '@verdaccio/middleware':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../middleware
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       express:
         specifier: 5.3.0
@@ -475,27 +478,27 @@ importers:
         version: 7.1.4(supports-color@5.5.0)
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/cli:
     dependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       '@verdaccio/node-api':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../node-api
       '@verdaccio/server':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../server/express
       chalk:
         specifier: 6.0.1
@@ -504,11 +507,11 @@ importers:
         specifier: 4.0.0-rc.4
         version: 4.0.0-rc.4(typanion@3.14.0)
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
     devDependencies:
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       rimraf:
         specifier: 6.1.3
@@ -518,15 +521,15 @@ importers:
         version: 4.22.4
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/config:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       debug:
         specifier: 4.4.3
@@ -546,10 +549,10 @@ importers:
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/core/core:
     dependencies:
@@ -563,8 +566,8 @@ importers:
         specifier: 2.3.0
         version: 2.3.0
       minimatch:
-        specifier: 10.2.6
-        version: 10.2.6
+        specifier: 11.0.3
+        version: 11.0.3
       process-warning:
         specifier: 5.1.1
         version: 5.1.1
@@ -572,11 +575,11 @@ importers:
         specifier: 1.6.4
         version: 1.6.4
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
     devDependencies:
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../types
       express:
         specifier: 5.3.0
@@ -589,10 +592,10 @@ importers:
         version: 0.28.20(typescript@7.0.2)
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/core/file-locking:
     dependencies:
@@ -601,25 +604,25 @@ importers:
         version: 1.0.4
     devDependencies:
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../types
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/core/tarball:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core
       '@verdaccio/url':
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../url
       debug:
         specifier: 4.4.3
@@ -632,20 +635,20 @@ importers:
         version: 3.2.2
     devDependencies:
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../types
       node-mocks-http:
         specifier: 1.18.1
-        version: 1.18.1(@types/express@5.0.6)(@types/node@24.13.3)
+        version: 1.18.1(@types/express@5.0.6)(@types/node@26.6.6)
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/core/types:
     dependencies:
@@ -666,7 +669,7 @@ importers:
   packages/core/url:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core
       debug:
         specifier: 4.4.3
@@ -677,24 +680,24 @@ importers:
     devDependencies:
       node-mocks-http:
         specifier: 1.18.1
-        version: 1.18.1(@types/express@5.0.6)(@types/node@24.13.3)
+        version: 1.18.1(@types/express@5.0.6)(@types/node@26.6.6)
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/hooks:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       debug:
         specifier: 4.4.3
@@ -707,13 +710,13 @@ importers:
         version: 4.7.10
     devDependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/test-helper':
-        specifier: workspace:5.0.0-next-9.42
+        specifier: workspace:5.0.0-next-9.48
         version: link:../tools/helpers
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       nock:
         specifier: 13.5.6
@@ -723,15 +726,15 @@ importers:
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/loaders:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       debug:
         specifier: 4.4.3
@@ -747,10 +750,10 @@ importers:
         specifier: workspace:1.0.0-next-9.0
         version: link:../tools/verdaccio-scoped-fake-plugin
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       customprefix-auth:
         specifier: workspace:4.0.0-next-9.1
@@ -763,15 +766,15 @@ importers:
         version: link:../tools/verdaccio-auth-fake-plugin
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/logger:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       colorette:
         specifier: 2.0.20
@@ -796,7 +799,7 @@ importers:
         version: 4.2.1
     devDependencies:
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       cross-env:
         specifier: 10.1.0
@@ -806,21 +809,21 @@ importers:
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/middleware:
     dependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       '@verdaccio/url':
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../core/url
       debug:
         specifier: 4.4.3
@@ -842,10 +845,10 @@ importers:
         specifier: 4.17.12
         version: 4.17.12
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       http-errors:
         specifier: 2.0.1
@@ -858,18 +861,18 @@ importers:
         version: 7.1.4(supports-color@5.5.0)
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/node-api:
     dependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       debug:
         specifier: 4.4.3
@@ -886,18 +889,18 @@ importers:
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/plugins/audit:
     dependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       express:
         specifier: 5.3.0
@@ -910,16 +913,16 @@ importers:
         version: 1.2.0
     devDependencies:
       '@verdaccio/auth':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../auth
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../logger
       '@verdaccio/plugin-verifier':
-        specifier: workspace:1.0.0-next-9.37
+        specifier: workspace:1.0.0-next-9.43
         version: link:../../tools/plugin-verifier
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../../core/types
       nock:
         specifier: 13.5.6
@@ -932,15 +935,15 @@ importers:
         version: 7.1.4(supports-color@10.2.2)
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/plugins/auth-memory:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       debug:
         specifier: 4.4.3
@@ -950,28 +953,28 @@ importers:
         specifier: 4.1.13
         version: 4.1.13
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../config
       '@verdaccio/plugin-verifier':
-        specifier: workspace:1.0.0-next-9.37
+        specifier: workspace:1.0.0-next-9.43
         version: link:../../tools/plugin-verifier
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../../core/types
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/plugins/htpasswd:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       '@verdaccio/file-locking':
         specifier: workspace:14.0.0-next-9.4
@@ -993,13 +996,13 @@ importers:
         version: 1.1.4
     devDependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../config
       '@verdaccio/plugin-verifier':
-        specifier: workspace:1.0.0-next-9.37
+        specifier: workspace:1.0.0-next-9.43
         version: link:../../tools/plugin-verifier
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../../core/types
       mockdate:
         specifier: 3.0.5
@@ -1009,15 +1012,15 @@ importers:
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/plugins/local-storage:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       '@verdaccio/file-locking':
         specifier: workspace:14.0.0-next-9.4
@@ -1042,25 +1045,25 @@ importers:
         specifier: 4.17.12
         version: 4.17.12
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../logger
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../../core/types
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/plugins/memory:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       debug:
         specifier: 4.4.3
@@ -1070,13 +1073,13 @@ importers:
         version: 4.80.0
     devDependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../config
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../logger
       '@verdaccio/plugin-verifier':
-        specifier: workspace:1.0.0-next-9.37
+        specifier: workspace:1.0.0-next-9.43
         version: link:../../tools/plugin-verifier
       cross-env:
         specifier: 10.1.0
@@ -1086,50 +1089,50 @@ importers:
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/plugins/package-filter:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       debug:
         specifier: 4.4.3
         version: 4.4.3(supports-color@5.5.0)
       minimatch:
-        specifier: 10.2.6
-        version: 10.2.6
+        specifier: 11.0.3
+        version: 11.0.3
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
     devDependencies:
       '@types/debug':
         specifier: 4.1.13
         version: 4.1.13
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../config
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../logger
       '@verdaccio/plugin-verifier':
-        specifier: workspace:1.0.0-next-9.37
+        specifier: workspace:1.0.0-next-9.43
         version: link:../../tools/plugin-verifier
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../../core/types
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/plugins/ui-theme:
     dependencies:
@@ -1150,11 +1153,11 @@ importers:
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@verdaccio/ui-components':
-        specifier: workspace:5.0.0-next-9.26
+        specifier: workspace:5.0.0-next-9.28
         version: link:../../ui-components
       '@vitejs/plugin-react':
         specifier: 6.1.2
-        version: 6.1.2(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 6.1.2(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
       country-flag-icons:
         specifier: 1.6.20
         version: 1.6.20
@@ -1165,8 +1168,8 @@ importers:
         specifier: 1.11.23
         version: 1.11.23
       i18next:
-        specifier: 26.5.3
-        version: 26.5.3(typescript@7.0.2)
+        specifier: 26.7.2
+        version: 26.7.2(typescript@7.0.2)
       mutationobserver-shim:
         specifier: 0.3.7
         version: 0.3.7
@@ -1177,23 +1180,23 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       react-i18next:
-        specifier: 17.1.0
-        version: 17.1.0(i18next@26.5.3(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
+        specifier: 17.1.13
+        version: 17.1.13(i18next@26.7.2(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
       react-markdown:
         specifier: 10.1.0
         version: 10.1.0(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0)
       react-router:
-        specifier: 8.5.0
-        version: 8.5.0(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 8.5.1
+        version: 8.5.1(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
       whatwg-fetch:
         specifier: 3.6.20
         version: 3.6.20
@@ -1201,10 +1204,10 @@ importers:
   packages/proxy:
     dependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       JSONStream:
         specifier: 1.3.5
@@ -1226,10 +1229,10 @@ importers:
         specifier: 4.17.12
         version: 4.17.12
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       get-stream:
         specifier: 9.0.1
@@ -1242,24 +1245,24 @@ importers:
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/search:
     dependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       '@verdaccio/proxy':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../proxy
       debug:
         specifier: 4.4.3
@@ -1272,7 +1275,7 @@ importers:
         specifier: 4.17.12
         version: 4.17.12
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       nock:
         specifier: 13.5.6
@@ -1282,39 +1285,39 @@ importers:
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/server/express:
     dependencies:
       '@verdaccio/api':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../api
       '@verdaccio/auth':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../auth
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       '@verdaccio/loaders':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../loaders
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../logger
       '@verdaccio/middleware':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../middleware
       '@verdaccio/store':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../store
       '@verdaccio/web':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../web
       compression:
         specifier: '>=1.8.2'
@@ -1332,14 +1335,14 @@ importers:
         specifier: 4.18.1
         version: 4.18.1
       verdaccio-audit:
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../../plugins/audit
     devDependencies:
       '@types/lodash-es':
         specifier: 4.17.12
         version: 4.17.12
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../../core/types
       rimraf:
         specifier: 6.1.3
@@ -1349,18 +1352,18 @@ importers:
         version: 7.1.4(supports-color@5.5.0)
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/signature:
     dependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       debug:
         specifier: 4.4.3
@@ -1370,46 +1373,46 @@ importers:
         version: 9.0.3
     devDependencies:
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/store:
     dependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       '@verdaccio/loaders':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../loaders
       '@verdaccio/local-storage':
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../plugins/local-storage
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       '@verdaccio/proxy':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../proxy
       '@verdaccio/search':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../search
       '@verdaccio/tarball':
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../core/tarball
       '@verdaccio/url':
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../core/url
       debug:
         specifier: 4.4.3
@@ -1417,18 +1420,21 @@ importers:
       lodash-es:
         specifier: 4.18.1
         version: 4.18.1
+      lru-cache:
+        specifier: 11.5.0
+        version: 11.5.0
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
     devDependencies:
       '@types/lodash-es':
         specifier: 4.17.12
         version: 4.17.12
       '@verdaccio/test-helper':
-        specifier: workspace:5.0.0-next-9.42
+        specifier: workspace:5.0.0-next-9.48
         version: link:../tools/helpers
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       mockdate:
         specifier: 3.0.5
@@ -1438,33 +1444,33 @@ importers:
         version: 13.5.6(supports-color@5.5.0)
       node-mocks-http:
         specifier: 1.18.1
-        version: 1.18.1(@types/express@5.0.6)(@types/node@24.13.3)
+        version: 1.18.1(@types/express@5.0.6)(@types/node@26.6.6)
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/tools/helpers:
     dependencies:
       '@verdaccio/auth':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../auth
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../logger
       '@verdaccio/middleware':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../middleware
       debug:
         specifier: 4.4.3
@@ -1475,45 +1481,48 @@ importers:
       supertest:
         specifier: 7.1.4
         version: 7.1.4(supports-color@5.5.0)
+      tar-stream:
+        specifier: 3.2.2
+        version: 3.2.2
     devDependencies:
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../../core/types
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/tools/local-publish:
     devDependencies:
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       tsx:
         specifier: 4.22.4
         version: 4.22.4
       verdaccio:
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../verdaccio
 
   packages/tools/plugin-verifier:
     dependencies:
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../core/core
       '@verdaccio/loaders':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../loaders
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../../logger
       clipanion:
         specifier: 4.0.0-rc.4
@@ -1527,10 +1536,10 @@ importers:
         version: 6.1.3
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/tools/verdaccio-auth-fake-plugin: {}
 
@@ -1548,10 +1557,10 @@ importers:
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0)
       '@hookform/resolvers':
         specifier: 5.9.2
-        version: 5.9.2(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.90.0(@types/react@19.2.18)(react@19.3.1))(typanion@3.14.0)(yup@1.7.1)
+        version: 5.9.2(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.2.18)(react@19.3.1))(typanion@3.14.0)(yup@1.7.1)
       '@microlink/react-json-view':
-        specifier: 1.31.40
-        version: 1.31.40(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.31.50
+        version: 1.31.50(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mui/icons-material':
         specifier: 7.3.11
         version: 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.2.18)(react@19.3.1)
@@ -1577,11 +1586,11 @@ importers:
         specifier: 11.12.0
         version: 11.12.0
       i18next:
-        specifier: 26.5.3
-        version: 26.5.3(typescript@7.0.2)
+        specifier: 26.7.2
+        version: 26.7.2(typescript@7.0.2)
       js-base64:
-        specifier: 3.9.4
-        version: 3.9.4
+        specifier: 3.9.6
+        version: 3.9.6
       localstorage-memory:
         specifier: 1.0.3
         version: 1.0.3
@@ -1589,11 +1598,11 @@ importers:
         specifier: 4.18.1
         version: 4.18.1
       marked:
-        specifier: 18.1.1
-        version: 18.1.1
+        specifier: 18.2.0
+        version: 18.2.0
       marked-highlight:
         specifier: 2.2.4
-        version: 2.2.4(marked@18.1.1)
+        version: 2.2.4(marked@18.2.0)
       normalize.css:
         specifier: 8.0.1
         version: 8.0.1
@@ -1604,23 +1613,23 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       react-hook-form:
-        specifier: 7.90.0
-        version: 7.90.0(@types/react@19.2.18)(react@19.3.1)
+        specifier: 7.92.0
+        version: 7.92.0(@types/react@19.2.18)(react@19.3.1)
       react-i18next:
-        specifier: 17.1.0
-        version: 17.1.0(i18next@26.5.3(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
+        specifier: 17.1.13
+        version: 17.1.13(i18next@26.7.2(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
       react-markdown:
         specifier: 10.1.0
         version: 10.1.0(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0)
       react-router:
-        specifier: 8.5.0
-        version: 8.5.0(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 8.5.1
+        version: 8.5.1(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-virtualized:
         specifier: 9.22.6
         version: 9.22.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
       swr:
         specifier: 2.5.1
         version: 2.5.1(react@19.3.1)
@@ -1639,7 +1648,7 @@ importers:
         version: 10.6.2(@types/react@19.2.18)(react@19.3.1)(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))
       '@storybook/react-vite':
         specifier: 10.6.2
-        version: 10.6.2(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 10.6.2(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -1653,14 +1662,14 @@ importers:
         specifier: 4.17.12
         version: 4.17.12
       '@types/node':
-        specifier: 24.13.3
-        version: 24.13.3
+        specifier: 26.6.6
+        version: 26.6.6
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       '@vitejs/plugin-react':
         specifier: 6.1.2
-        version: 6.1.2(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 6.1.2(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
       cross-env:
         specifier: 10.1.0
         version: 10.1.0
@@ -1675,10 +1684,10 @@ importers:
         version: 3.0.5
       msw:
         specifier: 2.12.10
-        version: 2.12.10(@types/node@24.13.3)(typescript@7.0.2)
+        version: 2.12.10(@types/node@26.6.6)(typescript@7.0.2)
       msw-storybook-addon:
         specifier: 2.0.7
-        version: 2.0.7(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))
+        version: 2.0.7(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))
       mutationobserver-shim:
         specifier: 0.3.7
         version: 0.3.7
@@ -1690,10 +1699,10 @@ importers:
         version: 10.6.2(@types/react@19.2.18)(react@19.3.1)
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
       whatwg-fetch:
         specifier: 3.6.20
         version: 3.6.20
@@ -1701,28 +1710,28 @@ importers:
   packages/verdaccio:
     dependencies:
       '@verdaccio/cli':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../cli
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/node-api':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../node-api
       '@verdaccio/package-filter':
-        specifier: workspace:14.0.0-next-9.65
+        specifier: workspace:14.0.0-next-9.71
         version: link:../plugins/package-filter
       '@verdaccio/server':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../server/express
       '@verdaccio/ui-theme':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../plugins/ui-theme
       verdaccio-audit:
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../plugins/audit
       verdaccio-htpasswd:
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../plugins/htpasswd
     devDependencies:
       rimraf:
@@ -1733,36 +1742,36 @@ importers:
         version: 0.28.20(typescript@7.0.2)
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
 
   packages/web:
     dependencies:
       '@verdaccio/auth':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../auth
       '@verdaccio/config':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../config
       '@verdaccio/core':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../core/core
       '@verdaccio/loaders':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../loaders
       '@verdaccio/logger':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../logger
       '@verdaccio/middleware':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../middleware
       '@verdaccio/store':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../store
       '@verdaccio/tarball':
-        specifier: workspace:14.0.0-next-9.41
+        specifier: workspace:14.0.0-next-9.47
         version: link:../core/tarball
       '@verdaccio/ui-theme':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../plugins/ui-theme
       debug:
         specifier: 4.4.3
@@ -1778,13 +1787,13 @@ importers:
         specifier: 4.17.12
         version: 4.17.12
       '@verdaccio/api':
-        specifier: workspace:9.0.0-next-9.41
+        specifier: workspace:9.0.0-next-9.47
         version: link:../api
       '@verdaccio/test-helper':
-        specifier: workspace:5.0.0-next-9.42
+        specifier: workspace:5.0.0-next-9.48
         version: link:../tools/helpers
       '@verdaccio/types':
-        specifier: workspace:14.0.0-next-9.18
+        specifier: workspace:14.0.0-next-9.20
         version: link:../core/types
       jsdom:
         specifier: 30.1.3
@@ -1800,10 +1809,10 @@ importers:
         version: 7.1.4(supports-color@5.5.0)
       vite:
         specifier: 8.3.4
-        version: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+        version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
 packages:
 
@@ -1966,47 +1975,52 @@ packages:
     resolution: {integrity: sha512-y7/yvZ2TPAnR9+jnc00klvNNLkJiXFFrQA/hlLCcxA9a2A4zQIOimyFQ9XfwYKiGD1fb5GY8vbKIIgO8d5Tb2A==}
     engines: {node: '>= 20.12.0'}
 
-  '@crowdin/cli-darwin-arm64@5.4.0':
-    resolution: {integrity: sha512-Z2GPhpSoVbrhPjecnw9UacEJ7WHaVosO8qmBOnfmeQZbxYvtvBfz+pxJgnKcae1TWUhyaMS2r7tqQMerF1Nb6g==}
+  '@crowdin/cli-darwin-arm64@5.6.0':
+    resolution: {integrity: sha512-Q0yW2bxfXunlhSwsmP4DG/X8bcy9386JWtZzsbaesCVN5W9tO7l1rMe6U7SnTOIEZsFO9fVEkGxVKAbgJGTrIA==}
     cpu: [arm64]
     os: [darwin]
 
-  '@crowdin/cli-darwin-x64@5.4.0':
-    resolution: {integrity: sha512-dPhM2UwBFHS6OzeyWg17RFCu1A5yp0dKwLJfylqTpcFtHTPv6cM2c6dFvzlqE7g+iatDpeerkJgLabJM+bc3xA==}
+  '@crowdin/cli-darwin-x64@5.6.0':
+    resolution: {integrity: sha512-w07xbIKub72alYGs3xWs23EDc/Van7blQtpli1K3eFYnI7sa9slkCU//6xfe7vNNdNzM9haDs5klHZWEZTfLXg==}
     cpu: [x64]
     os: [darwin]
 
-  '@crowdin/cli-linux-arm64-musl@5.4.0':
-    resolution: {integrity: sha512-Pd0GvgxTEouqEf5NnxEtvK81K5IerZ/yP2s2pDiIscohlNKRsrlNJV0vLWY8i/Lbs16CJD4tfeEVCyQjJYgZhw==}
+  '@crowdin/cli-linux-arm64-musl@5.6.0':
+    resolution: {integrity: sha512-fgS1H0hhsA/tJ32pypBnHsR8Ws/OValBpZxYopKaHUM7a/QsVhRIqY0POUa4vR4J7bya6vLdl5iOgdxC8ORntQ==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@crowdin/cli-linux-arm64@5.4.0':
-    resolution: {integrity: sha512-87+fLTBWMt4WYRRc6rieK6cGtyeOS4qoxAsy6Js2OyWIZmsDVGr+bcBx9uSl/107yJa7LWGomZE+jns/n/2Cfw==}
+  '@crowdin/cli-linux-arm64@5.6.0':
+    resolution: {integrity: sha512-v8bEx+e7WtTjETWNwFRPvqVrC4wBsNw3UCP8mV7sIv95MDdVZ9iNAwQHZ3s7OsbWydpMLTyu8eSO6GmGY8lJ2A==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@crowdin/cli-linux-x64-musl@5.4.0':
-    resolution: {integrity: sha512-IZGBwTzee1j4NeAWJdV+ZE5cJLHj10TODx4TV/j+03NGu0OpL2vnoDBLJ51SHHT+z02c2FUmBILZyfVcogpRcw==}
+  '@crowdin/cli-linux-x64-musl@5.6.0':
+    resolution: {integrity: sha512-ryxKW59lG7hAt6S+Ktwvd9xFAyvX/DwusSx31c8zaIJi/065O+KeMTCtXk/f36eyrXjVFCDPMCybRxKirN58vA==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@crowdin/cli-linux-x64@5.4.0':
-    resolution: {integrity: sha512-Sb6m1hzRvct2f1UOgNGJsPdBGLwvyxiJeFCAA107TIgUOaNJnkMSljNQX/oW62KrflZNAYQu8HIrBmFAcE8VWA==}
+  '@crowdin/cli-linux-x64@5.6.0':
+    resolution: {integrity: sha512-+MMcqzfy7szG6idL0mbSYmSmo3zlrw5Kj+Me3ToF+mHWRYV7ZuPYFyyJ7d/+nhcThB5aKX9OBNKVTE6YAojKIA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@crowdin/cli-win32-x64@5.4.0':
-    resolution: {integrity: sha512-gZRVXBG4jZ7y4a6Boc4oMu932V1pHZHm4Au4q9yCc7gf8loj+wv8SzktEKG1CNI9QbuoyPv/b/tqNrGaFsl1+Q==}
+  '@crowdin/cli-win32-arm64@5.6.0':
+    resolution: {integrity: sha512-edv+rk+Aqd3jxZxt2H/E8rssMLqk6W4jImXi/iRood+rVENFuWVZjUfNLCOEWmgEtwHHgS0GaCvr0/SVFBxtOQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@crowdin/cli-win32-x64@5.6.0':
+    resolution: {integrity: sha512-gG858xeLxNNefubHsZYD1g5UyK07eeJKRY/gc17emc7QktbVE1Dc36531RvWG4v5GSTm7eZDBO/4yVX0nZ9+YA==}
     cpu: [x64]
     os: [win32]
 
-  '@crowdin/cli@5.4.0':
-    resolution: {integrity: sha512-OE4hyoaX7+unsIDxZKGvO5k+9FjiV9bz1ccBcg2WHK5wTshT+9z7QfDx4zGFU7wlOwe29HutxTsJ1yX0LTXjyw==}
+  '@crowdin/cli@5.6.0':
+    resolution: {integrity: sha512-Ia3G5Cr2CsZMcyfM8lplxPADqi6mDn2T0mve62SNNln6cFICgkrOkiVGj6uOrn/uRI2SoIZsER+8i0bwdwC5HQ==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -2398,6 +2412,9 @@ packages:
     peerDependencies:
       '@types/node': '>=18'
 
+  '@isaacs/nonrecursive-glob-match@1.0.3':
+    resolution: {integrity: sha512-SI7kyKHq4XXDRozw+r9GlRZkia1ZkFrpLW98r2IC2Bpr8YkFGE3fvjzmxCG0x78A++69HmDNrDvSMYBZmHGpKA==}
+
   '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0':
     resolution: {integrity: sha512-qvsTEwEFefhdirGOPnu9Wp6ChfIwy2dBCRuETU3uE+4cC+PFoxMSiiEhxk4lOluA34eARHA0OxqsEUYDqRMgeQ==}
     peerDependencies:
@@ -2567,8 +2584,8 @@ packages:
       '@types/react': '>=16'
       react: '>=16'
 
-  '@microlink/react-json-view@1.31.40':
-    resolution: {integrity: sha512-IqeoQMppY8bL/y2ghr3NH6ARq8wTlhcONBkIH7gY2jkWC7T5Rj5wB+pDAlyMn77TZ8kpiPKsRCOqAvbvc75HGA==}
+  '@microlink/react-json-view@1.31.50':
+    resolution: {integrity: sha512-jFomzr/NSnwu5KjXkZbw+h+cJ3xZp9i6DR0+p3sBMg0MXFEMNETPWoa++pgfrT3+cxnqqrWISHCqaGfg1fhjeg==}
     engines: {node: '>=17'}
     peerDependencies:
       react: '>= 15'
@@ -3492,8 +3509,8 @@ packages:
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
 
-  '@testing-library/user-event@14.6.8':
-    resolution: {integrity: sha512-vgSSqnANMnkcYR/vUNDbwS7aM3OErRLNUG8vCVVlj4oc6cKffUrccX7UAS5AmJQQNZTSibi9z5GvvRZ0aYgUCQ==}
+  '@testing-library/user-event@14.6.9':
+    resolution: {integrity: sha512-/8boTjZHNXFi8JGUI2Ev05cq0Szh0OX35Bamkq6CK1ne+l1Xm8BKE3+nGgsnFgaYk0MX67Vh59cZDsNz5lJJEg==}
     engines: {node: '>=12', npm: '>=6'}
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
@@ -3602,6 +3619,9 @@ packages:
 
   '@types/node@24.13.3':
     resolution: {integrity: sha512-Dh8vAsV36ig5wa9OX4pXvMc9D3Veibfw2wix0CUwYODLD8nkj9UsLjASr49nPg+2eKzxhBV+v7L8pXvT4e639Q==}
+
+  '@types/node@26.6.6':
+    resolution: {integrity: sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog==}
 
   '@types/parse-json@4.0.0':
     resolution: {integrity: sha512-//oorEZjL6sbPcKUaCdIGlIUeH26mgzimjBB77G6XRgnDl/L5wOnpyBGRe/Mmf5CVW3PwEBE1NjiMZ/ssFh4wA==}
@@ -3803,12 +3823,12 @@ packages:
     resolution: {integrity: sha512-zuVdFrMJiuCDQUMCzQaD6KL28MjnqqN8XnAqiEq9PNm/hCPTSGfrXCOfwj1ow4LFb/tNymJPwsNbVePc1xFqrQ==}
     deprecated: Potential CWE-502 - Update to 1.3.1 or higher
 
-  '@verdaccio/e2e-cli@4.0.1':
-    resolution: {integrity: sha512-izSStmzZ9v+7zBkFe/5cno3Wsqy4SBSL6N9uKQttP23SD+xFlxHiP1tX9JlenjZGD/liuRX18PG8GDkAXMx7Aw==}
+  '@verdaccio/e2e-cli@4.2.0':
+    resolution: {integrity: sha512-uj5FO0UDhOUMNKgRAgJNfITSLthms5xbY9Zj1uur7u9JuX1XzVfyO9l+yx4vHMAOpMwZPMTVYOWMJkxsJQ0gPg==}
     hasBin: true
 
-  '@verdaccio/e2e-ui@2.8.0':
-    resolution: {integrity: sha512-CevLiL+9SPGR+KWL6Tt6Toi9Grypt/fffPehyHMN93iJAGmvGcUCdSlYhxSMa8k9C05488lSn7cdAcF0/iLlYw==}
+  '@verdaccio/e2e-ui@2.10.0':
+    resolution: {integrity: sha512-5ocBU4sx8EYonGw4vC/C8TWRG4nss3hsGaqcy2hRKXFrUAWSaPG8u2d5zEsqxBlFMdADJKgXh/4nB5oAhZxcow==}
     peerDependencies:
       cypress: '>=12.0.0'
 
@@ -4939,8 +4959,8 @@ packages:
     resolution: {integrity: sha512-Y93lCzHYgGWdrJ66yIktxiaGULYc6oGiABxhcO5AufBeOyoIdZF7bIfLaOrbM0iGIOXQQgxxRrFEnb+Y6w1n4A==}
     engines: {node: '>=10.18'}
 
-  i18next@26.5.3:
-    resolution: {integrity: sha512-6pRwOwJ6lBCBB66fqNZaSoUmvsALHMord7FL6GsDhubT1CrPabTMEJIqddm0nn2YEbKofdI/3VAtGrQPuztY1Q==}
+  i18next@26.7.2:
+    resolution: {integrity: sha512-RsOY3BeaCDdkk52NeJSFAXELQ2rQXBO/tOub6L8ue2ICPfR/FRDWDOfEDg4xMPd1SqO5goVYQ6i72qWEUB/PPw==}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
     peerDependenciesMeta:
@@ -5117,8 +5137,8 @@ packages:
   jju@1.4.0:
     resolution: {integrity: sha512-8wb9Yw966OSxApiCt0K3yNJL8pnNeIv+OEq2YMidz4FKP6nonSRoOXc80iXY4JaN2FC11B9qsNmDsm+ZOfMROA==}
 
-  js-base64@3.9.4:
-    resolution: {integrity: sha512-PtOMXpEGuP0RRiRXsjzHzl44dMHxSu2CPvAhinupR1tBa88me+1DPqsobl7eupn5UukjLkln1ZnAOAOXOrYG0Q==}
+  js-base64@3.9.6:
+    resolution: {integrity: sha512-LjkzbLtU6Lx6fjXMYGEACEB7rdtqZtxkBe9aS1ZpDNUyWgUivw3yBEIhQ37OVygJYRt+C+9e9fVT8PpFzH2Hww==}
 
   js-tokens@10.0.0:
     resolution: {integrity: sha512-lM/UBzQmfJRo9ABXbPWemivdCW8V2G8FHaHdypQaIy523snUjog0W71ayWXTjiR+ixeMyVHN2XcpnTd/liPg/Q==}
@@ -5393,8 +5413,8 @@ packages:
     peerDependencies:
       marked: '>=4 <19'
 
-  marked@18.1.1:
-    resolution: {integrity: sha512-zEGgrtUG8crk+TrMacJSVABU4DYDDkS8uqgU3ohrn/2fW9C2AEfUrO3m6IhpIpQpl7YcVpiXXC9cSMWDANT3dg==}
+  marked@18.2.0:
+    resolution: {integrity: sha512-KaeL+tAbtvI930q7HE2PN5lYXYdT8EiSmxHlN6F3rsfb57wd5mp5W5TLazpdj4inTQBJdgjYwbs40W/0VUGU+Q==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -5580,6 +5600,10 @@ packages:
 
   minimatch@10.2.6:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
+    engines: {node: 18 || 20 || >=22}
+
+  minimatch@11.0.3:
+    resolution: {integrity: sha512-iny/40PEGkNJQ5/Pv6z3nm6FbRAby32GeZRjCUJk2WnNDbgPSTcdI+DDvLqsgBdD4cD5sMtMheqPPnehCCa8Nw==}
     engines: {node: 18 || 20 || >=22}
 
   minimatch@3.1.2:
@@ -5991,8 +6015,8 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-hook-form@7.90.0:
-    resolution: {integrity: sha512-+NdG0FLzCPhFOp2NNxaUYLF9fyZhNjx9FTBBSYWF71/l6BBlmIc/j6xlp3DbaHWLJbIG7Zd8oznA19xJClU97w==}
+  react-hook-form@7.92.0:
+    resolution: {integrity: sha512-O5ILyY5fYHN7N13Pfxpe55KboyNFsJdM03BHpshQkClJd8raugiAUGY7VjifITrfhVxyx81ko25azXCoayhf1w==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       '@types/react': '*'
@@ -6001,8 +6025,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-i18next@17.1.0:
-    resolution: {integrity: sha512-4VouOnTDyvhvqXx6WZ+s3/cgSiaLutILdYkO3P1Ms+4qcKR7At+JP4Vi7IeHkVLyVV+DmN1l23Pn73UcwSGGPA==}
+  react-i18next@17.1.13:
+    resolution: {integrity: sha512-ZxhOSlyKSKPtbUNPLwYMmE3w3bhoc0jaZJZ6bc7wGOT6cLbrbs//6m01HxCLtFdSjHvFpwFwoPhxxzIlHSs9cw==}
     peerDependencies:
       i18next: '>= 26.2.0'
       react: '>= 16.8.0'
@@ -6035,8 +6059,8 @@ packages:
       '@types/react': '>=18'
       react: '>=18'
 
-  react-router@8.5.0:
-    resolution: {integrity: sha512-9nEd/deifcTJIIcUaNIyQGkyXD0D6QVB9XD2O5GgHpP3xu3U5RXm87YQ8++Wn8JQWgMBM/5+PjWPM/7n7O7WHA==}
+  react-router@8.5.1:
+    resolution: {integrity: sha512-5u1eQ46QjuXjNfEnLwzrnou1Bm5dquO3xjVYkkMYCudtkicD2AQHtx+fvXzPATtPJx8TW6DR1x1TDRqsfHyZBw==}
     engines: {node: '>=22.22.0'}
     peerDependencies:
       '@types/react': '>=19.2.0'
@@ -6203,6 +6227,11 @@ packages:
 
   semver@7.8.5:
     resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
+    engines: {node: '>=10'}
+    hasBin: true
+
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -6659,6 +6688,9 @@ packages:
 
   undici-types@7.18.2:
     resolution: {integrity: sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w==}
+
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   undici@8.12.2:
     resolution: {integrity: sha512-XtuDWVdqTLr3NAxm2ly9/hU6kUsJOgGh1RASzMBbsw6aWCOaQzHdW+QQDfdERjfJ2V5vL5pRPa4RetO9UfivDg==}
@@ -7137,7 +7169,7 @@ snapshots:
       '@changesets/types': 7.0.0
       import-meta-resolve: 4.2.0
       jsonc-parser: 3.3.1
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@changesets/assemble-release-plan@7.0.0':
     dependencies:
@@ -7145,7 +7177,7 @@ snapshots:
       '@changesets/get-dependents-graph': 3.0.0
       '@changesets/should-skip-package': 1.0.0
       '@changesets/types': 7.0.0
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@changesets/changelog-git@1.0.0':
     dependencies:
@@ -7172,7 +7204,7 @@ snapshots:
       import-meta-resolve: 4.2.0
       launch-editor: 2.14.1
       package-manager-detector: 1.8.0
-      semver: 7.8.5
+      semver: 7.8.6
       tinyexec: 1.3.1
 
   '@changesets/config@4.0.1':
@@ -7193,7 +7225,7 @@ snapshots:
   '@changesets/get-dependents-graph@3.0.0':
     dependencies:
       '@changesets/types': 7.0.0
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@changesets/git@4.0.1':
     dependencies:
@@ -7244,36 +7276,40 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 1.0.5
 
-  '@crowdin/cli-darwin-arm64@5.4.0':
+  '@crowdin/cli-darwin-arm64@5.6.0':
     optional: true
 
-  '@crowdin/cli-darwin-x64@5.4.0':
+  '@crowdin/cli-darwin-x64@5.6.0':
     optional: true
 
-  '@crowdin/cli-linux-arm64-musl@5.4.0':
+  '@crowdin/cli-linux-arm64-musl@5.6.0':
     optional: true
 
-  '@crowdin/cli-linux-arm64@5.4.0':
+  '@crowdin/cli-linux-arm64@5.6.0':
     optional: true
 
-  '@crowdin/cli-linux-x64-musl@5.4.0':
+  '@crowdin/cli-linux-x64-musl@5.6.0':
     optional: true
 
-  '@crowdin/cli-linux-x64@5.4.0':
+  '@crowdin/cli-linux-x64@5.6.0':
     optional: true
 
-  '@crowdin/cli-win32-x64@5.4.0':
+  '@crowdin/cli-win32-arm64@5.6.0':
     optional: true
 
-  '@crowdin/cli@5.4.0':
+  '@crowdin/cli-win32-x64@5.6.0':
+    optional: true
+
+  '@crowdin/cli@5.6.0':
     optionalDependencies:
-      '@crowdin/cli-darwin-arm64': 5.4.0
-      '@crowdin/cli-darwin-x64': 5.4.0
-      '@crowdin/cli-linux-arm64': 5.4.0
-      '@crowdin/cli-linux-arm64-musl': 5.4.0
-      '@crowdin/cli-linux-x64': 5.4.0
-      '@crowdin/cli-linux-x64-musl': 5.4.0
-      '@crowdin/cli-win32-x64': 5.4.0
+      '@crowdin/cli-darwin-arm64': 5.6.0
+      '@crowdin/cli-darwin-x64': 5.6.0
+      '@crowdin/cli-linux-arm64': 5.6.0
+      '@crowdin/cli-linux-arm64-musl': 5.6.0
+      '@crowdin/cli-linux-x64': 5.6.0
+      '@crowdin/cli-linux-x64-musl': 5.6.0
+      '@crowdin/cli-win32-arm64': 5.6.0
+      '@crowdin/cli-win32-x64': 5.6.0
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -7537,26 +7573,26 @@ snapshots:
       '@shikijs/types': 3.23.0
       '@shikijs/vscode-textmate': 10.0.2
 
-  '@hookform/resolvers@5.9.2(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.90.0(@types/react@19.2.18)(react@19.3.1))(typanion@3.14.0)(yup@1.7.1)':
+  '@hookform/resolvers@5.9.2(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.92.0(@types/react@19.2.18)(react@19.3.1))(typanion@3.14.0)(yup@1.7.1)':
     dependencies:
       '@standard-schema/utils': 0.3.0
-      react-hook-form: 7.90.0(@types/react@19.2.18)(react@19.3.1)
+      react-hook-form: 7.92.0(@types/react@19.2.18)(react@19.3.1)
     optionalDependencies:
       '@standard-schema/spec': 1.1.0
       ajv: 8.20.0
       typanion: 3.14.0
       yup: 1.7.1
 
-  '@inquirer/confirm@5.1.2(@types/node@24.13.3)':
+  '@inquirer/confirm@5.1.2(@types/node@26.6.6)':
     dependencies:
-      '@inquirer/core': 10.1.3(@types/node@24.13.3)
-      '@inquirer/type': 3.0.2(@types/node@24.13.3)
-      '@types/node': 24.13.3
+      '@inquirer/core': 10.1.3(@types/node@26.6.6)
+      '@inquirer/type': 3.0.2(@types/node@26.6.6)
+      '@types/node': 26.6.6
 
-  '@inquirer/core@10.1.3(@types/node@24.13.3)':
+  '@inquirer/core@10.1.3(@types/node@26.6.6)':
     dependencies:
       '@inquirer/figures': 1.0.9
-      '@inquirer/type': 3.0.2(@types/node@24.13.3)
+      '@inquirer/type': 3.0.2(@types/node@26.6.6)
       ansi-escapes: 4.3.2
       cli-width: 4.1.0
       mute-stream: 2.0.0
@@ -7569,15 +7605,17 @@ snapshots:
 
   '@inquirer/figures@1.0.9': {}
 
-  '@inquirer/type@3.0.2(@types/node@24.13.3)':
+  '@inquirer/type@3.0.2(@types/node@26.6.6)':
     dependencies:
-      '@types/node': 24.13.3
+      '@types/node': 26.6.6
 
-  '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.0.2)(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
+  '@isaacs/nonrecursive-glob-match@1.0.3': {}
+
+  '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
     dependencies:
       glob: 13.0.6
       react-docgen-typescript: 2.2.2(typescript@7.0.2)
-      vite: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+      vite: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
     optionalDependencies:
       typescript: 7.0.2
 
@@ -7756,7 +7794,7 @@ snapshots:
       '@types/react': 19.2.18
       react: 19.3.1
 
-  '@microlink/react-json-view@1.31.40(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@microlink/react-json-view@1.31.50(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-base16-styling: 0.10.0
@@ -8353,11 +8391,11 @@ snapshots:
       '@types/react': 19.2.18
       react: 19.3.1
 
-  '@storybook/builder-vite@10.6.2(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
+  '@storybook/builder-vite@10.6.2(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
     dependencies:
       storybook: 10.6.2(@types/react@19.2.18)(react@19.3.1)
       ts-dedent: 2.2.0
-      vite: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+      vite: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
 
   '@storybook/global@5.0.0': {}
 
@@ -8374,11 +8412,11 @@ snapshots:
       '@types/react': 19.2.18
       '@types/react-dom': 19.2.5(@types/react@19.2.18)
 
-  '@storybook/react-vite@10.6.2(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
+  '@storybook/react-vite@10.6.2(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
     dependencies:
-      '@joshwooding/vite-plugin-react-docgen-typescript': 0.7.0(typescript@7.0.2)(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+      '@joshwooding/vite-plugin-react-docgen-typescript': 0.7.0(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
       '@rollup/pluginutils': 5.3.0
-      '@storybook/builder-vite': 10.6.2(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+      '@storybook/builder-vite': 10.6.2(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
       '@storybook/react': 10.6.2(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.2(@types/react@19.2.18)(react@19.3.1))(supports-color@5.5.0)(typescript@7.0.2)
       empathic: 2.0.0
       magic-string: 1.4.3
@@ -8388,7 +8426,7 @@ snapshots:
       resolve: 1.22.10
       storybook: 10.6.2(@types/react@19.2.18)(react@19.3.1)
       tsconfig-paths: 4.2.0
-      vite: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+      vite: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
     optionalDependencies:
       typescript: 7.0.2
     transitivePeerDependencies:
@@ -8443,7 +8481,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
     optionalDependencies:
-      vitest: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+      vitest: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -8459,7 +8497,7 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.2
 
-  '@testing-library/user-event@14.6.8(@testing-library/dom@10.4.2)':
+  '@testing-library/user-event@14.6.9(@testing-library/dom@10.4.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
 
@@ -8559,7 +8597,7 @@ snapshots:
   '@types/jsonwebtoken@9.0.10':
     dependencies:
       '@types/ms': 2.1.0
-      '@types/node': 24.13.3
+      '@types/node': 26.6.6
 
   '@types/lodash-es@4.17.12':
     dependencies:
@@ -8579,12 +8617,16 @@ snapshots:
 
   '@types/node-fetch@2.6.13':
     dependencies:
-      '@types/node': 24.13.3
+      '@types/node': 26.6.6
       form-data: 4.0.6
 
   '@types/node@24.13.3':
     dependencies:
       undici-types: 7.18.2
+
+  '@types/node@26.6.6':
+    dependencies:
+      undici-types: 8.9.0
 
   '@types/parse-json@4.0.0': {}
 
@@ -8726,7 +8768,7 @@ snapshots:
 
   '@ungap/structured-clone@1.2.0': {}
 
-  '@verdaccio/e2e-cli@4.0.1(supports-color@5.5.0)':
+  '@verdaccio/e2e-cli@4.2.0(supports-color@5.5.0)':
     dependencies:
       '@verdaccio/registry-cli': 1.1.0
       debug: 4.4.3(supports-color@5.5.0)
@@ -8735,16 +8777,16 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@verdaccio/e2e-ui@2.8.0(cypress@16.2.0)':
+  '@verdaccio/e2e-ui@2.10.0(cypress@16.2.0)':
     dependencies:
       cypress: 16.2.0
 
   '@verdaccio/registry-cli@1.1.0': {}
 
-  '@vitejs/plugin-react@6.1.2(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
+  '@vitejs/plugin-react@6.1.2(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
-      vite: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+      vite: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
 
   '@vitest/coverage-v8@5.0.5(vitest@5.0.5)':
     dependencies:
@@ -8756,7 +8798,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+      vitest: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   '@vitest/expect@3.2.4':
     dependencies:
@@ -8772,15 +8814,15 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 1.0.2
 
-  '@vitest/mocker@5.0.5(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
+  '@vitest/mocker@5.0.5(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.0.5
       estree-walker: 3.0.3
       magic-string: 1.4.3
     optionalDependencies:
-      msw: 2.12.10(@types/node@24.13.3)(typescript@7.0.2)
-      vite: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+      msw: 2.12.10(@types/node@26.6.6)(typescript@7.0.2)
+      vite: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
 
   '@vitest/pretty-format@3.2.4':
     dependencies:
@@ -9979,7 +10021,7 @@ snapshots:
 
   hyperdyperid@1.2.0: {}
 
-  i18next@26.5.3(typescript@7.0.2):
+  i18next@26.7.2(typescript@7.0.2):
     optionalDependencies:
       typescript: 7.0.2
 
@@ -10102,7 +10144,7 @@ snapshots:
 
   jju@1.4.0: {}
 
-  js-base64@3.9.4: {}
+  js-base64@3.9.6: {}
 
   js-tokens@10.0.0: {}
 
@@ -10363,11 +10405,11 @@ snapshots:
       punycode.js: 2.3.1
       uc.micro: 2.1.0
 
-  marked-highlight@2.2.4(marked@18.1.1):
+  marked-highlight@2.2.4(marked@18.2.0):
     dependencies:
-      marked: 18.1.1
+      marked: 18.2.0
 
-  marked@18.1.1: {}
+  marked@18.2.0: {}
 
   math-intrinsics@1.1.0: {}
 
@@ -10664,6 +10706,11 @@ snapshots:
     dependencies:
       brace-expansion: 5.0.12
 
+  minimatch@11.0.3:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.0.3
+      brace-expansion: 5.0.12
+
   minimatch@3.1.2:
     dependencies:
       brace-expansion: 1.1.21
@@ -10682,14 +10729,14 @@ snapshots:
 
   ms@2.1.3: {}
 
-  msw-storybook-addon@2.0.7(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2)):
+  msw-storybook-addon@2.0.7(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2)):
     dependencies:
       is-node-process: 1.2.0
-      msw: 2.12.10(@types/node@24.13.3)(typescript@7.0.2)
+      msw: 2.12.10(@types/node@26.6.6)(typescript@7.0.2)
 
-  msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2):
+  msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2):
     dependencies:
-      '@inquirer/confirm': 5.1.2(@types/node@24.13.3)
+      '@inquirer/confirm': 5.1.2(@types/node@26.6.6)
       '@mswjs/interceptors': 0.41.3
       '@open-draft/deferred-promise': 2.2.0
       '@types/statuses': 2.0.6
@@ -10744,7 +10791,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  node-mocks-http@1.18.1(@types/express@5.0.6)(@types/node@24.13.3):
+  node-mocks-http@1.18.1(@types/express@5.0.6)(@types/node@26.6.6):
     dependencies:
       accepts: 1.3.8
       content-disposition: 0.5.4
@@ -10757,7 +10804,7 @@ snapshots:
       type-is: 1.6.18
     optionalDependencies:
       '@types/express': 5.0.6
-      '@types/node': 24.13.3
+      '@types/node': 26.6.6
 
   node-releases@2.0.27: {}
 
@@ -10768,7 +10815,7 @@ snapshots:
       ignore-by-default: 1.0.1
       minimatch: 3.1.2
       pstree.remy: 1.1.8
-      semver: 7.8.5
+      semver: 7.8.6
       simple-update-notifier: 2.0.0
       supports-color: 5.5.0
       touch: 3.1.0
@@ -11157,17 +11204,17 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-hook-form@7.90.0(@types/react@19.2.18)(react@19.3.1):
+  react-hook-form@7.92.0(@types/react@19.2.18)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.2.18
 
-  react-i18next@17.1.0(i18next@26.5.3(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2):
+  react-i18next@17.1.13(i18next@26.7.2(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2):
     dependencies:
       '@babel/runtime': 7.29.7
       html-parse-stringify: 4.0.1
-      i18next: 26.5.3(typescript@7.0.2)
+      i18next: 26.7.2(typescript@7.0.2)
       react: 19.3.1
       use-sync-external-store: 1.6.0(react@19.3.1)
     optionalDependencies:
@@ -11200,7 +11247,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  react-router@8.5.0(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-router@8.5.1(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@remix-run/route-pattern': 0.22.1
       cookie-es: 3.1.1
@@ -11410,6 +11457,8 @@ snapshots:
 
   semver@7.8.5: {}
 
+  semver@7.8.6: {}
+
   send@1.2.1(supports-color@10.2.2):
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
@@ -11508,7 +11557,7 @@ snapshots:
 
   simple-update-notifier@2.0.0:
     dependencies:
-      semver: 7.8.5
+      semver: 7.8.6
 
   sisteransi@1.0.5: {}
 
@@ -11574,7 +11623,7 @@ snapshots:
       oxc-parser: 0.127.0
       oxc-resolver: 11.21.2
       recast: 0.23.9
-      semver: 7.8.5
+      semver: 7.8.6
       use-sync-external-store: 1.6.0(react@19.3.1)
       ws: 8.22.0
     optionalDependencies:
@@ -11833,14 +11882,14 @@ snapshots:
 
   ts-dedent@2.2.0: {}
 
-  ts-node@10.9.2(@types/node@24.13.3)(typescript@7.0.2):
+  ts-node@10.9.2(@types/node@26.6.6)(typescript@7.0.2):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       '@tsconfig/node10': 1.0.9
       '@tsconfig/node12': 1.0.11
       '@tsconfig/node14': 1.0.3
       '@tsconfig/node16': 1.0.3
-      '@types/node': 24.13.3
+      '@types/node': 26.6.6
       acorn: 8.16.0
       acorn-walk: 8.3.3
       arg: 4.1.3
@@ -11944,6 +11993,8 @@ snapshots:
   undici-types@6.21.0: {}
 
   undici-types@7.18.2: {}
+
+  undici-types@8.9.0: {}
 
   undici@8.12.2: {}
 
@@ -12064,7 +12115,7 @@ snapshots:
       unist-util-stringify-position: 4.0.0
       vfile-message: 4.0.2
 
-  vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0):
+  vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -12072,16 +12123,16 @@ snapshots:
       rolldown: 1.2.14
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 24.13.3
+      '@types/node': 26.6.6
       esbuild: 0.28.2
       fsevents: 2.3.3
       tsx: 4.22.4
       yaml: 2.9.0
 
-  vitest@5.0.5(@types/node@24.13.3)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)):
+  vitest@5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3(@noble/hashes@2.2.0))(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.0.5(msw@2.12.10(@types/node@24.13.3)(typescript@7.0.2))(vite@8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+      '@vitest/mocker': 5.0.5(msw@2.12.10(@types/node@26.6.6)(typescript@7.0.2))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -12092,10 +12143,10 @@ snapshots:
       tinybench: 6.2.2
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.3.4(@types/node@24.13.3)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+      vite: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 24.13.3
+      '@types/node': 26.6.6
       '@vitest/coverage-v8': 5.0.5(vitest@5.0.5)
       jsdom: 30.1.3(@noble/hashes@2.2.0)
     transitivePeerDependencies:

@@ -1,5 +1,56 @@
 # @verdaccio/plugin-verifier
 
+## 1.0.0-next-9.43
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.47
+  - @verdaccio/loaders@9.0.0-next-9.47
+  - @verdaccio/logger@9.0.0-next-9.47
+
+## 1.0.0-next-9.42
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.46
+  - @verdaccio/loaders@9.0.0-next-9.46
+  - @verdaccio/logger@9.0.0-next-9.46
+
+## 1.0.0-next-9.41
+
+### Patch Changes
+
+- 3d707f0: fix: plugin-verifier on windows
+- @verdaccio/core@9.0.0-next-9.45
+  - @verdaccio/loaders@9.0.0-next-9.45
+  - @verdaccio/logger@9.0.0-next-9.45
+
+## 1.0.0-next-9.40
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.44
+  - @verdaccio/logger@9.0.0-next-9.44
+  - @verdaccio/loaders@9.0.0-next-9.44
+
+## 1.0.0-next-9.39
+
+### Patch Changes
+
+- Updated dependencies [aeaf4d8]
+  - @verdaccio/core@9.0.0-next-9.43
+  - @verdaccio/loaders@9.0.0-next-9.43
+  - @verdaccio/logger@9.0.0-next-9.43
+
+## 1.0.0-next-9.38
+
+### Patch Changes
+
+- Updated dependencies [1d1ba47]
+  - @verdaccio/core@9.0.0-next-9.42
+  - @verdaccio/loaders@9.0.0-next-9.42
+  - @verdaccio/logger@9.0.0-next-9.42
+
 ## 1.0.0-next-9.37
 
 ### Patch Changes

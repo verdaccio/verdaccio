@@ -1,3 +1,4 @@
+import nock from 'nock';
 import { Secret, TOTP } from 'otpauth';
 import supertest from 'supertest';
 import { describe, expect, test, vi } from 'vitest';
@@ -13,6 +14,7 @@ import {
   TOKEN_BEARER,
   errorUtils,
 } from '@verdaccio/core';
+import { generateRemotePackageMetadata } from '@verdaccio/test-helper';
 
 import {
   buildToken,
@@ -23,6 +25,9 @@ import {
 } from './_helper';
 
 const FORBIDDEN_VUE = 'authorization required to access package vue';
+
+const mockVueUplink = () =>
+  nock('https://registry.npmjs.org').get('/vue').reply(200, generateRemotePackageMetadata('vue'));
 
 vi.setConfig({ testTimeout: 20000 });
 
@@ -61,6 +66,7 @@ describe('token', () => {
       const response = await createUser(app, credentials.name, credentials.password);
       expect(response.body.ok).toMatch(`user '${credentials.name}' created`);
 
+      mockVueUplink();
       const vueResponse = await getPackage(app, response.body.token, 'vue');
       expect(vueResponse.body).toBeDefined();
       expect(vueResponse.body.name).toMatch('vue');
@@ -378,6 +384,7 @@ describe('basic login', () => {
         .expect(HTTP_STATUS.CREATED);
 
       expect(response.body.ok).toMatch(`you are authenticated as '${credentials.name}'`);
+      mockVueUplink();
       const vueResponse = await getPackage(app, response.body.token, 'vue');
       expect(vueResponse.body.name).toMatch('vue');
     });

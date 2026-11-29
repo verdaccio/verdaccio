@@ -11,6 +11,7 @@ import {
 } from '@verdaccio/test-helper';
 
 import {
+  getDisTags,
   getPackage,
   initializeServer,
   initializeServerWithContext,
@@ -201,7 +202,10 @@ describe('publish', () => {
             'https://registry.npmjs.org',
             ['1.0.1', '1.0.2', '1.0.3']
           );
-          nock('https://registry.npmjs.org').get(`/${pkgName}`).reply(200, upstreamManifest);
+          nock('https://registry.npmjs.org')
+            .get(`/${pkgName}`)
+            .times(3)
+            .reply(200, upstreamManifest);
           const app = await initializeServer('publish-proxy.yaml');
           const manifest = await getPackage(app, '', decodeURIComponent(pkgName));
           expect(manifest.body.name).toEqual(decodeURIComponent(pkgName));
@@ -219,6 +223,99 @@ describe('publish', () => {
           expect(response2.body.ok).toEqual(API_MESSAGE.PKG_CHANGED);
         }
       );
+
+      describe.each([
+        ['unscoped', 'lookup-'],
+        ['scoped', '@scope/lookup-'],
+      ])('uplink lookup on publish (%s)', (_label, prefix) => {
+        const uplink = 'https://registry.npmjs.org';
+        const uplinkPath = (name: string) => `/${name.replaceAll('/', '%2F')}`;
+        const mockUpstream = (name: string, version: string) =>
+          nock(uplink)
+            .get(uplinkPath(name))
+            .reply(200, generateRemotePackageMetadata(name, version, uplink));
+        const mockMissing = (name: string) => nock(uplink).get(uplinkPath(name)).reply(404);
+
+        test('refuses a version the uplink already has', async () => {
+          const pkgName = `${prefix}same-version`;
+          const scope = mockUpstream(pkgName, '1.0.0');
+          const app = await initializeServer('publish-proxy.yaml');
+
+          const response = await publishVersion(app, pkgName, '1.0.0').expect(HTTP_STATUS.CONFLICT);
+          expect(response.body.error).toEqual(API_ERROR.PACKAGE_EXIST);
+          expect(scope.isDone()).toBe(true);
+        });
+
+        test('publishes a version the uplink does not have', async () => {
+          const pkgName = `${prefix}new-version`;
+          mockUpstream(pkgName, '1.0.0');
+          const app = await initializeServer('publish-proxy.yaml');
+
+          await publishVersion(app, pkgName, '2.0.0').expect(HTTP_STATUS.CREATED);
+          const manifest = await getPackage(app, '', pkgName);
+          expect(Object.keys(manifest.body.versions).sort()).toEqual(['1.0.0', '2.0.0']);
+          expect(manifest.body['dist-tags'].latest).toEqual('2.0.0');
+        });
+
+        test('publishes a package the uplink does not know', async () => {
+          const pkgName = `${prefix}unknown-upstream`;
+          const scope = mockMissing(pkgName);
+          const app = await initializeServer('publish-proxy.yaml');
+
+          const response = await publishVersion(app, pkgName, '1.0.0').expect(HTTP_STATUS.CREATED);
+          expect(response.body.ok).toEqual(API_MESSAGE.PKG_CREATED);
+          expect(scope.isDone()).toBe(true);
+        });
+
+        test('publishes a new version of a local package that also exists upstream', async () => {
+          const pkgName = `${prefix}local-and-upstream`;
+          mockMissing(pkgName);
+          const app = await initializeServer('publish-proxy.yaml');
+          await publishVersion(app, pkgName, '1.1.0').expect(HTTP_STATUS.CREATED);
+
+          const scope = mockUpstream(pkgName, '1.0.0');
+          const response = await publishVersion(app, pkgName, '1.2.0').expect(HTTP_STATUS.CREATED);
+          expect(response.body.ok).toEqual(API_MESSAGE.PKG_CHANGED);
+          expect(scope.isDone()).toBe(true);
+          const tags = await getDisTags(app, pkgName);
+          expect(tags.body.latest).toEqual('1.2.0');
+        });
+
+        test('keeps the local latest when an upstream version is refused', async () => {
+          const pkgName = `${prefix}refused-keeps-latest`;
+          mockMissing(pkgName);
+          const app = await initializeServer('publish-proxy.yaml');
+          await publishVersion(app, pkgName, '1.1.0').expect(HTTP_STATUS.CREATED);
+
+          mockUpstream(pkgName, '1.0.0');
+          await publishVersion(app, pkgName, '1.0.0').expect(HTTP_STATUS.CONFLICT);
+          const manifest = await getPackage(app, '', pkgName);
+          expect(manifest.body['dist-tags'].latest).toEqual('1.1.0');
+          expect(manifest.body.time).toHaveProperty(['1.1.0']);
+        });
+
+        test('refuses the publish when the uplink cannot be checked', async () => {
+          const pkgName = `${prefix}uplink-error`;
+          nock(uplink).get(uplinkPath(pkgName)).times(3).reply(500);
+          const app = await initializeServer('publish-proxy.yaml');
+
+          const response = await publishVersion(app, pkgName, '1.0.0').expect(
+            HTTP_STATUS.SERVICE_UNAVAILABLE
+          );
+          expect(response.body.error).toEqual(API_ERROR.UPLINK_OFFLINE_PUBLISH);
+        });
+
+        test('does not ask the uplink when allow_offline is true', async () => {
+          const pkgName = `${prefix}allow-offline`;
+          const scope = mockUpstream(pkgName, '1.0.0');
+          const app = await initializeServer('publish-proxy-offline.yaml');
+
+          await publishVersion(app, pkgName, '1.0.0').expect(HTTP_STATUS.CREATED);
+          expect(scope.isDone()).toBe(false);
+          nock.abortPendingRequests();
+          nock.cleanAll();
+        });
+      });
     });
   });
 

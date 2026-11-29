@@ -28,6 +28,8 @@ import type { Config, Logger, Manifest, RemoteUser } from '@verdaccio/types';
 
 import type { $NextFunctionVer, $RequestExtend, $ResponseExtend } from '../types/custom';
 
+import { abortOnResponseClose } from './abort-on-response-close';
+
 const debug = buildDebug('verdaccio:api:stage');
 
 const DEFAULT_PER_PAGE = 10;
@@ -277,11 +279,7 @@ export default function stage(
   /** Download the staged tarball so a maintainer can inspect it before approving. */
   router.get(
     STAGE_API_ENDPOINTS.tarball,
-    async function (
-      req: $RequestExtend,
-      res: $ResponseExtend,
-      next: $NextFunctionVer
-    ): Promise<void> {
+    async function (req: $RequestExtend, res: $ResponseExtend): Promise<void> {
       const abort = new AbortController();
       try {
         const record = await loadRecord(req);
@@ -291,6 +289,9 @@ export default function stage(
           res.header(HEADER_TYPE.CONTENT_LENGTH, String(size));
         });
         stream.once('error', (err: any) => {
+          if (abort.signal.aborted) {
+            return;
+          }
           if (res.headersSent) {
             // The 200 + headers are already on the wire; destroying the
             // response is the only way to signal the failure — and the error
@@ -301,15 +302,13 @@ export default function stage(
           // Error bodies are JSON — drop the optimistic octet-stream header.
           res.removeHeader(HEADERS.CONTENT_TYPE);
           res.locals.report_error(err);
-          next(err);
         });
-        req.on('aborted', () => abort.abort());
+        abortOnResponseClose(res, abort, stream);
 
         res.header(HEADERS.CONTENT_TYPE, HEADERS.OCTET_STREAM);
         stream.pipe(res);
       } catch (err: any) {
         res.locals.report_error(err);
-        return next(err);
       }
     }
   );

@@ -1,6 +1,6 @@
 import JSONStream from 'JSONStream';
 import buildDebug from 'debug';
-import type { Agents, Delays, RequestError, RetryOptions, Headers as gotHeaders } from 'got';
+import type { Agents, Delays, Hooks, RequestError, RetryOptions, Headers as gotHeaders } from 'got';
 import got, { Options } from 'got';
 import { isNil, isObject } from 'lodash-es';
 import type Stream from 'node:stream';
@@ -21,6 +21,10 @@ import {
 import type { AgentOptionsConf, Config, Logger, Manifest, UpLinkConf } from '@verdaccio/types';
 
 import CustomAgents from './agent';
+import type { AttestationsResponse } from './attestations';
+import { attestationsPath, fetchAttestations } from './attestations';
+import type { RegistryKey } from './registry-keys';
+import { REGISTRY_KEYS_PATH, fetchRegistryKeys } from './registry-keys';
 import { parseInterval } from './proxy-utils';
 
 const debug = buildDebug('verdaccio:proxy');
@@ -79,6 +83,8 @@ export interface IProxy {
       throwHttpErrors?: boolean;
     }
   ): PassThrough;
+  getRegistryKeys(): Promise<RegistryKey[] | null>;
+  getAttestations(name: string, version: string): Promise<AttestationsResponse | null>;
 }
 
 // this type is need it by storage
@@ -88,6 +94,8 @@ export interface ISyncUplinksOptions extends Options {
   uplinksLook?: boolean;
   etag?: string;
   remoteAddress?: string;
+  /** `X-Forwarded-For` chain the client request arrived with */
+  forwardedFor?: string;
 }
 
 /**
@@ -183,6 +191,8 @@ class ProxyStorage implements IProxy {
   }
 
   public getHeaders(headers = {}): gotHeaders {
+    // work on a copy: callers may pass the uplink `headers` config object, which is shared by every request
+    headers = { ...headers };
     const accept = HEADERS.ACCEPT;
     const acceptEncoding = HEADERS.ACCEPT_ENCODING;
     const userAgent = HEADERS.USER_AGENT;
@@ -300,6 +310,12 @@ class ProxyStorage implements IProxy {
     // add/override headers specified in the config
     /* eslint guard-for-in: 0 */
     for (const key in this.config.headers) {
+      // header names are case-insensitive: drop any other spelling so the config value wins
+      for (const existing of Object.keys(headers)) {
+        if (existing !== key && existing.toLowerCase() === key.toLowerCase()) {
+          delete headers[existing];
+        }
+      }
       headers[key] = this.config.headers[key];
     }
     return headers;
@@ -316,7 +332,7 @@ class ProxyStorage implements IProxy {
     // FUTURE: allow mix headers that comes from the client
     debug('getting metadata for package %s', name);
     let headers = this.getHeaders(options?.headers);
-    headers = this.addProxyHeaders(headers, options.remoteAddress);
+    headers = this.addProxyHeaders(headers, options.remoteAddress, options.forwardedFor);
     headers = this.applyUplinkHeaders(headers);
     // the following headers cannot be overwritten
     if (isNil(options.etag) === false) {
@@ -338,52 +354,7 @@ class ProxyStorage implements IProxy {
         agent: this.agent,
         retry,
         timeout: this.timeout,
-        hooks: {
-          afterResponse: [
-            (afterResponse) => {
-              const code = afterResponse.statusCode;
-              debug('after response code is %s', code);
-              if (code >= HTTP_STATUS.OK && code < HTTP_STATUS.MULTIPLE_CHOICES) {
-                if (this.failed_requests >= this.max_fails) {
-                  this.failed_requests = 0;
-                  this.logger.warn(
-                    {
-                      host: this.url.host,
-                    },
-                    'host @{host} is now online'
-                  );
-                }
-              }
-
-              return afterResponse;
-            },
-          ],
-          beforeRetry: [
-            (error: RequestError, count: number) => {
-              debug('retry %s count: %s', uri, count);
-              this.failed_requests = count ?? 0;
-              this.logger.info(
-                {
-                  request: {
-                    method: method,
-                    url: uri,
-                  },
-                  error: error.message,
-                  retryCount: this.failed_requests,
-                },
-                "retry @{retryCount} req: '@{request.method} @{request.url}'"
-              );
-              if (this.failed_requests >= this.max_fails) {
-                this.logger.warn(
-                  {
-                    host: this.url.host,
-                  },
-                  'host @{host} is now offline'
-                );
-              }
-            },
-          ],
-        },
+        hooks: this.breakerHooks(method, uri),
       })
         .on('request', () => {
           this.last_request_time = Date.now();
@@ -563,20 +534,119 @@ class ProxyStorage implements IProxy {
     }
   }
 
+  /** Signing keys the uplink publishes for `npm audit signatures`; null when it has none. */
+  public async getRegistryKeys(): Promise<RegistryKey[] | null> {
+    if (this._ifRequestFailure()) {
+      throw errorUtils.getInternalError(API_ERROR.UPLINK_OFFLINE);
+    }
+    const uri = this.buildUri(REGISTRY_KEYS_PATH);
+    this.last_request_time = Date.now();
+    return fetchRegistryKeys({
+      uri,
+      headers: this.applyUplinkHeaders(this.getHeaders()),
+      agent: this.agent,
+      timeout: this.timeout,
+      retry: this.retry,
+      hooks: this.breakerHooks('GET', uri),
+      logger: this.logger,
+      isTimeout: (err) => this._isRequestTimeout(err),
+    });
+  }
+
+  /** Sigstore attestations the uplink holds for a version; null when it has none. */
+  public async getAttestations(
+    name: string,
+    version: string
+  ): Promise<AttestationsResponse | null> {
+    if (this._ifRequestFailure()) {
+      throw errorUtils.getInternalError(API_ERROR.UPLINK_OFFLINE);
+    }
+    const uri = this.buildUri(attestationsPath(name, version));
+    // the breaker measures `fail_timeout` from the last attempt, successful or not
+    this.last_request_time = Date.now();
+    return fetchAttestations({
+      uri,
+      headers: this.applyUplinkHeaders(this.getHeaders()),
+      agent: this.agent,
+      timeout: this.timeout,
+      retry: this.retry,
+      hooks: this.breakerHooks('GET', uri),
+      logger: this.logger,
+      isTimeout: (err) => this._isRequestTimeout(err),
+    });
+  }
+
+  // circuit-breaker bookkeeping shared by every uplink request: an answer closes it, retries open it
+  private breakerHooks(method: string, uri: string): Partial<Hooks> {
+    return {
+      afterResponse: [
+        (afterResponse) => {
+          const code = afterResponse.statusCode;
+          debug('after response code is %s', code);
+          // any answer that is neither a server error nor a status got retries proves the uplink is up
+          const retried = afterResponse.request.options.retry.statusCodes ?? [];
+          if (code < HTTP_STATUS.INTERNAL_ERROR && !retried.includes(code)) {
+            if (this.failed_requests >= this.max_fails) {
+              this.failed_requests = 0;
+              this.logger.warn(
+                {
+                  host: this.url.host,
+                },
+                'host @{host} is now online'
+              );
+            }
+          }
+
+          return afterResponse;
+        },
+      ],
+      beforeRetry: [
+        (error: RequestError, count: number) => {
+          debug('retry %s count: %s', uri, count);
+          this.failed_requests = count ?? 0;
+          this.logger.info(
+            {
+              request: {
+                method: method,
+                url: uri,
+              },
+              error: error.message,
+              retryCount: this.failed_requests,
+            },
+            "retry @{retryCount} req: '@{request.method} @{request.url}'"
+          );
+          if (this.failed_requests >= this.max_fails) {
+            this.logger.warn(
+              {
+                host: this.url.host,
+              },
+              'host @{host} is now offline'
+            );
+          }
+        },
+      ],
+    };
+  }
+
   private buildUri(path: string): string {
     const base = new URL(this.url);
     base.pathname = `${base.pathname.replace(/\/+$/, '')}/`;
     return new URL(path.replace(/^\/+/, ''), base).href;
   }
 
-  private addProxyHeaders(headers: gotHeaders, remoteAddress?: string): gotHeaders {
+  private addProxyHeaders(
+    headers: gotHeaders,
+    remoteAddress?: string,
+    forwardedFor?: string
+  ): gotHeaders {
     // Only submit X-Forwarded-For field if we don't have a proxy selected
     // in the config file.
     //
     // Otherwise misconfigured proxy could return 407
-    if (!this.proxy) {
-      headers[HEADERS.FORWARDED_FOR] =
-        (headers['x-forwarded-for'] ? headers['x-forwarded-for'] + ', ' : '') + remoteAddress;
+    // without a client address there is nothing to forward
+    if (!this.proxy && remoteAddress) {
+      const chain = forwardedFor || headers['x-forwarded-for'];
+      headers[HEADERS.FORWARDED_FOR] = (chain ? chain + ', ' : '') + remoteAddress;
     }
 
     // always attach Via header to avoid loops, even if we're not proxying

@@ -1,5 +1,66 @@
 # @verdaccio/search
 
+## 9.0.0-next-9.47
+
+### Patch Changes
+
+- Updated dependencies [e711e19]
+  - @verdaccio/proxy@9.0.0-next-9.47
+  - @verdaccio/config@9.0.0-next-9.47
+  - @verdaccio/core@9.0.0-next-9.47
+  - @verdaccio/logger@9.0.0-next-9.47
+
+## 9.0.0-next-9.46
+
+### Patch Changes
+
+- Updated dependencies [cb21f25]
+  - @verdaccio/proxy@9.0.0-next-9.46
+  - @verdaccio/config@9.0.0-next-9.46
+  - @verdaccio/core@9.0.0-next-9.46
+  - @verdaccio/logger@9.0.0-next-9.46
+
+## 9.0.0-next-9.45
+
+### Patch Changes
+
+- Updated dependencies [5afb52c]
+  - @verdaccio/proxy@9.0.0-next-9.45
+  - @verdaccio/config@9.0.0-next-9.45
+  - @verdaccio/core@9.0.0-next-9.45
+  - @verdaccio/logger@9.0.0-next-9.45
+
+## 9.0.0-next-9.44
+
+### Patch Changes
+
+- Updated dependencies [7f75311]
+  - @verdaccio/config@9.0.0-next-9.44
+  - @verdaccio/core@9.0.0-next-9.44
+  - @verdaccio/logger@9.0.0-next-9.44
+  - @verdaccio/proxy@9.0.0-next-9.44
+
+## 9.0.0-next-9.43
+
+### Patch Changes
+
+- Updated dependencies [aeaf4d8]
+- Updated dependencies [8c56d8e]
+  - @verdaccio/config@9.0.0-next-9.43
+  - @verdaccio/core@9.0.0-next-9.43
+  - @verdaccio/proxy@9.0.0-next-9.43
+  - @verdaccio/logger@9.0.0-next-9.43
+
+## 9.0.0-next-9.42
+
+### Patch Changes
+
+- Updated dependencies [1d1ba47]
+  - @verdaccio/core@9.0.0-next-9.42
+  - @verdaccio/config@9.0.0-next-9.42
+  - @verdaccio/logger@9.0.0-next-9.42
+  - @verdaccio/proxy@9.0.0-next-9.42
+
 ## 9.0.0-next-9.41
 
 ### Patch Changes

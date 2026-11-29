@@ -1,5 +1,90 @@
 # verdaccio
 
+## 9.0.0-next-9.47
+
+### Patch Changes
+
+- Updated dependencies [daaf8d6]
+  - verdaccio-audit@14.0.0-next-9.47
+  - @verdaccio/server@9.0.0-next-9.47
+  - @verdaccio/cli@9.0.0-next-9.47
+  - @verdaccio/config@9.0.0-next-9.47
+  - @verdaccio/node-api@9.0.0-next-9.47
+  - @verdaccio/ui-theme@9.0.0-next-9.47
+  - verdaccio-htpasswd@14.0.0-next-9.47
+  - @verdaccio/package-filter@14.0.0-next-9.71
+
+## 9.0.0-next-9.46
+
+### Patch Changes
+
+- Updated dependencies [82b27da]
+  - @verdaccio/ui-theme@9.0.0-next-9.46
+  - @verdaccio/server@9.0.0-next-9.46
+  - @verdaccio/cli@9.0.0-next-9.46
+  - @verdaccio/config@9.0.0-next-9.46
+  - @verdaccio/node-api@9.0.0-next-9.46
+  - verdaccio-audit@14.0.0-next-9.46
+  - verdaccio-htpasswd@14.0.0-next-9.46
+  - @verdaccio/package-filter@14.0.0-next-9.70
+
+## 9.0.0-next-9.45
+
+### Patch Changes
+
+- Updated dependencies [0ab5fc9]
+  - @verdaccio/ui-theme@9.0.0-next-9.45
+  - @verdaccio/server@9.0.0-next-9.45
+  - verdaccio-audit@14.0.0-next-9.45
+  - verdaccio-htpasswd@14.0.0-next-9.45
+  - @verdaccio/package-filter@14.0.0-next-9.69
+  - @verdaccio/cli@9.0.0-next-9.45
+  - @verdaccio/config@9.0.0-next-9.45
+  - @verdaccio/node-api@9.0.0-next-9.45
+
+## 9.0.0-next-9.44
+
+### Patch Changes
+
+- Updated dependencies [7f75311]
+  - @verdaccio/config@9.0.0-next-9.44
+  - @verdaccio/cli@9.0.0-next-9.44
+  - verdaccio-audit@14.0.0-next-9.44
+  - verdaccio-htpasswd@14.0.0-next-9.44
+  - @verdaccio/package-filter@14.0.0-next-9.68
+  - @verdaccio/server@9.0.0-next-9.44
+  - @verdaccio/node-api@9.0.0-next-9.44
+  - @verdaccio/ui-theme@9.0.0-next-9.44
+
+## 9.0.0-next-9.43
+
+### Patch Changes
+
+- Updated dependencies [aeaf4d8]
+- Updated dependencies [8c56d8e]
+  - @verdaccio/config@9.0.0-next-9.43
+  - @verdaccio/ui-theme@9.0.0-next-9.43
+  - @verdaccio/server@9.0.0-next-9.43
+  - @verdaccio/cli@9.0.0-next-9.43
+  - @verdaccio/node-api@9.0.0-next-9.43
+  - verdaccio-audit@14.0.0-next-9.43
+  - verdaccio-htpasswd@14.0.0-next-9.43
+  - @verdaccio/package-filter@14.0.0-next-9.67
+
+## 9.0.0-next-9.42
+
+### Patch Changes
+
+- Updated dependencies [1d1ba47]
+  - @verdaccio/package-filter@14.0.0-next-9.66
+  - @verdaccio/cli@9.0.0-next-9.42
+  - @verdaccio/config@9.0.0-next-9.42
+  - verdaccio-audit@14.0.0-next-9.42
+  - verdaccio-htpasswd@14.0.0-next-9.42
+  - @verdaccio/server@9.0.0-next-9.42
+  - @verdaccio/ui-theme@9.0.0-next-9.42
+  - @verdaccio/node-api@9.0.0-next-9.42
+
 ## 9.0.0-next-9.41
 
 ### Patch Changes

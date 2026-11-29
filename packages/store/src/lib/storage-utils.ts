@@ -25,6 +25,8 @@ import type {
   Version,
 } from '@verdaccio/types';
 
+import type { RequestOptions } from '@verdaccio/url';
+
 import { sortVersionsAndFilterInvalid } from './versions-utils';
 
 const debug = buildDebug('verdaccio:storage:utils');
@@ -401,6 +403,11 @@ export function normalizeDistTags(manifest: Manifest): Manifest {
         // if the version is invalid, delete the dist-tag entry
         delete manifest[DIST_TAGS][tag];
       }
+    } else {
+      // dist-tag values must be version strings; anything else (an object,
+      // a number, null) is a malformed manifest that would later be used as
+      // a version key and crash consumers such as the search endpoint
+      delete manifest[DIST_TAGS][tag];
     }
   }
 
@@ -597,4 +604,16 @@ export function uplinkServesUrl(uplinkUrl: URL, tarballUrl: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Where a client request comes from, as forwarded to an uplink on metadata requests. */
+export type ClientOrigin = { remoteAddress?: string; forwardedFor?: string };
+
+/** The client address and the `X-Forwarded-For` chain its request arrived with. */
+export function getClientOrigin(requestOptions: RequestOptions): ClientOrigin {
+  const forwarded = requestOptions.headers?.['x-forwarded-for'];
+  return {
+    remoteAddress: requestOptions.remoteAddress,
+    forwardedFor: Array.isArray(forwarded) ? forwarded.join(', ') : forwarded,
+  };
 }

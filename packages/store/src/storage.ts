@@ -6,7 +6,11 @@ import { PassThrough, Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { URL } from 'node:url';
 
-import { getProxiesForPackage, hasProxyTo } from '@verdaccio/config';
+import {
+  DEFAULT_TARBALL_METADATA_MAX_SIZE_MB,
+  getProxiesForPackage,
+  hasProxyTo,
+} from '@verdaccio/config';
 import type { pluginUtils, searchUtils } from '@verdaccio/core';
 import {
   ANONYMOUS_USER,
@@ -30,9 +34,10 @@ import type {
   ProxyInstanceList,
   ProxySearchParams,
 } from '@verdaccio/proxy';
+import type { AttestationsResponse, RegistryKey } from '@verdaccio/proxy';
 import { ProxyStorage, setupUpLinks, updateVersionsHiddenUpLinkNext } from '@verdaccio/proxy';
 import Search, { SEARCH_MAX_CANDIDATES } from '@verdaccio/search';
-import type { TarballDetails } from '@verdaccio/tarball';
+import type { TarballDetails, TarballMetadata } from '@verdaccio/tarball';
 import type { RequestOptions } from '@verdaccio/url';
 import {
   convertDistRemoteToLocalTarballUrls,
@@ -65,6 +70,7 @@ import {
   cleanUpLinksRef,
   generatePackageTemplate,
   generateRevision,
+  getClientOrigin,
   getLatestReadme,
   mapManifestToSearchPackageBody,
   maintainerAllowsLocalUser,
@@ -80,14 +86,35 @@ import {
 } from './lib/storage-utils';
 import { getVersion, isNewerVersion, removeLowerVersions } from './lib/versions-utils';
 import { StageStorage } from './stage-storage';
+import { TarballMetadataService } from './tarball-metadata';
 import { LocalStorage } from './local-storage';
 import type { IGetPackageOptionsNext, OwnerManifestBody } from './type';
 
 const debug = buildDebug('verdaccio:storage');
+// registry signing keys rotate every few years; refresh hourly
+const REGISTRY_KEYS_TTL = 60 * 60 * 1000;
 
 export const noSuchFile = 'ENOENT';
 export const resourceNotAvailable = 'EAGAIN';
 export const PROTO_NAME = '__proto__';
+
+type UplinkFailure = { uplink: string; error: any };
+
+/** True when an uplink failed without saying that the package is missing. */
+function isUplinkUnavailable(error: any): boolean {
+  return error?.status !== HTTP_STATUS.NOT_FOUND;
+}
+
+/** Why an uplink request failed, for the log: a timeout, the status it answered, or the raw error. */
+function describeUplinkFailure(error: any): string {
+  if (typeof error?.remoteStatus === 'number') {
+    return `http status ${error.remoteStatus}`;
+  }
+  if (error?.code === HTTP_STATUS.SERVICE_UNAVAILABLE) {
+    return 'timeout';
+  }
+  return error?.message ?? 'unknown error';
+}
 
 class Storage {
   public localStorage: LocalStorage;
@@ -95,13 +122,22 @@ class Storage {
   public readonly config: Config;
   public readonly logger: Logger;
   public readonly uplinks: ProxyInstanceList;
+  private registryKeysCache?: { keys: RegistryKey[] | null; expires: number };
   private searchService: Search;
   private stageStorage: StageStorage | null = null;
+  private tarballMetadata: TarballMetadataService | null = null;
   public constructor(config: Config, logger: Logger) {
     this.config = config;
     this.logger = logger.child({ module: 'storage' });
     this.uplinks = setupUpLinks(config, this.logger);
     this.searchService = new Search(config, this.logger);
+    if (config.flags?.tarballMetadata) {
+      this.tarballMetadata = new TarballMetadataService({
+        maxSizeMB: config.tarball_metadata?.max_size_mb ?? DEFAULT_TARBALL_METADATA_MAX_SIZE_MB,
+        logger: this.logger,
+        onMetadata: (name, filename, metadata) => this.saveTarballStats(name, filename, metadata),
+      });
+    }
     this.filters = null;
     // @ts-ignore
     this.localStorage = null;
@@ -346,19 +382,22 @@ class Storage {
       });
     } else {
       debug('dist file not found, proceed update upstream');
-      // no dist url found, proceed to fetch from upstream
-      // should not be the case
-      // ensure get the latest data
-      const [updatedManifest] = await this.syncUplinksMetadata(name, rawManifest, {
+      // the cached manifest does not know the file, ask the uplinks for a newer one
+      const { manifest, failures, hasUplinks } = await this.syncUplinks(name, rawManifest, {
         uplinksLook: true,
       });
-      const distFile =
-        updatedManifest === null ? null : lookupDistFile(updatedManifest as Manifest, filename);
+      if (manifest === null && hasUplinks) {
+        throw this.uplinksNotFoundError(failures);
+      }
+      const [updatedManifest] = manifest === null ? [null] : await this.applyFilters(manifest);
+      const distFile = updatedManifest === null ? null : lookupDistFile(updatedManifest, filename);
 
       if (updatedManifest === null || !distFile) {
+        if (failures.some(({ error }) => isUplinkUnavailable(error))) {
+          debug('remote tarball unavailable, an uplink could not be checked');
+          throw errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE);
+        }
         debug('remote tarball not found');
-        // TODO: review the error message, it causes unnecessary
-        // error on console
         throw errorUtils.getNotFound(API_ERROR.NO_SUCH_FILE);
       }
 
@@ -574,6 +613,49 @@ class Storage {
     });
 
     return localTarballStream;
+  }
+
+  /**
+   * Experimental (`flags.tarballMetadata`): the README inside a version's tarball,
+   * or undefined when the flag is off, the tarball has none or exceeds the size limit.
+   */
+  public async getTarballReadme(name: string, version: Version): Promise<string | undefined> {
+    if (this.tarballMetadata === null || typeof version?.dist?.tarball !== 'string') {
+      return undefined;
+    }
+    const filename = tarballUtils.extractTarballFromUrl(version.dist.tarball);
+    return this.tarballMetadata.getReadme(name, filename, (signal) =>
+      this.getTarball(name, filename, { signal })
+    );
+  }
+
+  private async saveTarballStats(
+    name: string,
+    filename: string,
+    { fileCount, unpackedSize }: TarballMetadata
+  ): Promise<void> {
+    const findVersion = (manifest: Manifest): Version | undefined =>
+      Object.values(manifest.versions ?? {}).find(
+        (version) =>
+          typeof version?.dist?.tarball === 'string' &&
+          tarballUtils.extractTarballFromUrl(version.dist.tarball) === filename
+      );
+    const hasStats = (version: Version): boolean =>
+      !isNil(version.dist.fileCount) && !isNil(version.dist.unpackedSize);
+
+    const cached = findVersion(await this.getPackageLocalMetadata(name));
+    if (!cached || hasStats(cached)) {
+      return;
+    }
+    await this.updatePackage(name, async (manifest: Manifest): Promise<Manifest> => {
+      const version = findVersion(manifest);
+      if (version && !hasStats(version)) {
+        version.dist.fileCount ??= fileCount;
+        version.dist.unpackedSize ??= unpackedSize;
+        debug('tarball stats saved for %o %o', name, filename);
+      }
+      return manifest;
+    });
   }
 
   public async getPackageByVersion(options: IGetPackageOptionsNext): Promise<Version> {
@@ -898,23 +980,32 @@ class Storage {
       const items = await this.localStorage.getStoragePlugin().search(query);
       try {
         for (const searchItem of items) {
-          const manifest = await this.getPackageLocalMetadata(searchItem.package.name);
-          const [filteredManifest] = await this.applyFilters(manifest);
-          if (isEmpty(filteredManifest?.versions) === false) {
-            const searchPackage = mapManifestToSearchPackageBody(filteredManifest, searchItem);
-            debug('search local stream found %o', searchPackage.name);
-            const searchPackageItem: searchUtils.SearchPackageItem = {
-              package: searchPackage,
-              score: searchItem.score,
-              verdaccioPkgCached: searchItem.verdaccioPkgCached,
-              verdaccioPrivate: searchItem.verdaccioPrivate,
-              flags: searchItem?.flags,
-              // FUTURE: find a better way to calculate the score
-              searchScore: 1,
-            };
-            results.push(searchPackageItem);
-          } else {
-            debug('local item without versions detected %s', searchItem.package.name);
+          try {
+            const manifest = await this.getPackageLocalMetadata(searchItem.package.name);
+            const [filteredManifest] = await this.applyFilters(manifest);
+            if (isEmpty(filteredManifest?.versions) === false) {
+              const searchPackage = mapManifestToSearchPackageBody(filteredManifest, searchItem);
+              debug('search local stream found %o', searchPackage.name);
+              const searchPackageItem: searchUtils.SearchPackageItem = {
+                package: searchPackage,
+                score: searchItem.score,
+                verdaccioPkgCached: searchItem.verdaccioPkgCached,
+                verdaccioPrivate: searchItem.verdaccioPrivate,
+                flags: searchItem?.flags,
+                // FUTURE: find a better way to calculate the score
+                searchScore: 1,
+              };
+              results.push(searchPackageItem);
+            } else {
+              debug('local item without versions detected %s', searchItem.package.name);
+            }
+          } catch (err) {
+            // a single malformed manifest must not break the search response
+            // for every other package
+            this.logger.warn(
+              { err, packageName: searchItem.package.name },
+              'skip @{packageName} on search response: @{err.message}'
+            );
           }
         }
         debug('search local stream end');
@@ -1063,6 +1154,102 @@ class Storage {
 
       return newData;
     });
+  }
+
+  /** Signing keys of every uplink merged by keyid, for `GET /-/npm/v1/keys`; null when none has keys. */
+  public async getRegistryKeys(): Promise<RegistryKey[] | null> {
+    if (this.registryKeysCache && this.registryKeysCache.expires > Date.now()) {
+      return this.registryKeysCache.keys;
+    }
+    // a complete answer is cached for the TTL, with or without keys; failures are retried
+    const byKeyId = new Map<string, RegistryKey>();
+    let complete = true;
+    let lastError: Error | undefined;
+    for (const uplinkName of Object.keys(this.uplinks)) {
+      try {
+        for (const key of (await this.uplinks[uplinkName].getRegistryKeys()) ?? []) {
+          const known = byKeyId.get(key.keyid);
+          // the first uplink declared wins; a different key under the same id is never served
+          if (known && known.key !== key.key) {
+            this.logger.warn(
+              { uplinkName, keyid: key.keyid },
+              'uplink @{uplinkName} publishes a different key for @{keyid}, ignored'
+            );
+          } else if (!known) {
+            byKeyId.set(key.keyid, key);
+          }
+        }
+      } catch (err: any) {
+        complete = false;
+        lastError = err;
+        this.logger.warn(
+          { uplinkName, err: err.message },
+          'signing keys of uplink @{uplinkName} unavailable: @{err}'
+        );
+      }
+    }
+    if (byKeyId.size === 0 && lastError) {
+      // no keys because every uplink failed is an outage, not a registry without keys
+      throw lastError;
+    }
+    const keys = byKeyId.size === 0 ? null : [...byKeyId.values()];
+    // a partial set is served but not cached, so a recovered uplink is asked again next time
+    if (complete) {
+      this.registryKeysCache = { keys, expires: Date.now() + REGISTRY_KEYS_TTL };
+    }
+    return keys;
+  }
+
+  /**
+   * Attestations of a version, asked to the uplink recorded for it in `_distfiles` or, when
+   * unknown, to the uplinks that proxy the package in order. Null when
+   * none has them; the last lookup error is thrown when no uplink could answer.
+   */
+  public async getAttestations(
+    name: string,
+    version: string
+  ): Promise<AttestationsResponse | null> {
+    const cached = await this.getPackagelocalByName(name);
+    const source = cached ? this.uplinkOfVersion(cached, version) : undefined;
+    const candidates = source
+      ? [source]
+      : Object.keys(this.uplinks).filter((uplinkName) =>
+          hasProxyTo(name, uplinkName, this.config.packages)
+        );
+    let lastError: Error | undefined;
+    for (const uplinkName of candidates) {
+      try {
+        const attestations = await this.uplinks[uplinkName].getAttestations(name, version);
+        if (attestations) {
+          return attestations;
+        }
+        lastError = undefined;
+      } catch (err: any) {
+        lastError = err;
+        this.logger.warn(
+          { name, version, uplinkName, err: err.message },
+          'attestations of @{name}@@{version} unavailable on uplink @{uplinkName}: @{err}'
+        );
+      }
+    }
+    if (lastError) {
+      throw lastError;
+    }
+    return null;
+  }
+
+  // `_distfiles` records the uplink a version was merged from (see updateUplinkToRemoteProtocol)
+  private uplinkOfVersion(manifest: Manifest, version: string): string | undefined {
+    const tarball = manifest.versions?.[version]?.dist?.tarball;
+    const registry =
+      typeof tarball === 'string'
+        ? manifest._distfiles?.[tarballUtils.extractTarballFromUrl(tarball)]?.registry
+        : undefined;
+    return registry &&
+      this.uplinks[registry] &&
+      hasProxyTo(manifest.name, registry, this.config.packages)
+      ? registry
+      : undefined;
   }
 
   /**
@@ -1383,10 +1570,18 @@ class Storage {
         debug('%s version %s already exists (locally)', name, versionToPublish);
         throw errorUtils.getConflict();
       }
-      const uplinksLook = this.config?.publish?.allow_offline === false;
-      // if execution get here, package does not exist locally, we search upstream
-      const remoteManifest = await this.checkPackageRemote(name, uplinksLook);
-      if (remoteManifest?.versions[versionToPublish] != null) {
+      // allow_offline defaults to false, so an unset value still looks into the uplinks
+      const uplinksLook = this.config?.publish?.allow_offline !== true;
+      // the lookup caches what the uplinks have; the stored manifest decides, before any filter
+      await this.checkPackageRemote(name, localManifest, uplinksLook);
+      // only a missing package counts as absent, a failed read must not skip the conflict check
+      const storedManifest = await this.getPackageLocalMetadata(name).catch((err: any) => {
+        if (err?.status === HTTP_STATUS.NOT_FOUND) {
+          return null;
+        }
+        throw err;
+      });
+      if (storedManifest?.versions[versionToPublish] != null) {
         debug('%s version %s already exists (upstream)', name, versionToPublish);
         throw errorUtils.getConflict();
       }
@@ -1396,7 +1591,7 @@ class Storage {
         await this.createNewLocalCachePackage(name, username);
         successResponseMessage = API_MESSAGE.PKG_CREATED;
       } else {
-        await this.checkAllowedToChangePackage(localManifest as Manifest, username);
+        await this.checkAllowedToChangePackage(storedManifest as Manifest, username);
         successResponseMessage = API_MESSAGE.PKG_CHANGED;
       }
     } catch (err: any) {
@@ -1451,6 +1646,10 @@ class Storage {
       await this.uploadTarball(name, tarballName, readable, {
         signal: options.signal,
       });
+      // re-read the stored tarball so the upload buffer is not held until an extraction slot frees
+      this.tarballMetadata?.schedule(name, tarballName, (signal) =>
+        this.getLocalTarball(name, tarballName, { signal })
+      );
     } catch (err: any) {
       this.logger.error({ err }, 'upload tarball has failed: @{err.message}');
       // TODO: undo if this fails
@@ -1788,44 +1987,34 @@ class Storage {
     }
   }
 
-  /**
-   *
-   * @param name package name
-   * @param uplinksLook
-   * @returns
-   */
-  private async checkPackageRemote(name: string, uplinksLook: boolean): Promise<Manifest | null> {
-    try {
-      // we provide a null manifest, thus the manifest returned will be the remote one
-      const [remoteManifest, upLinksErrors] = await this.syncUplinksMetadata(name, null, {
-        uplinksLook,
-      });
-
-      // checking package exist already
-      if (isNil(remoteManifest) === false) {
-        throw errorUtils.getConflict(API_ERROR.PACKAGE_EXIST);
+  /** Caches what the uplinks have for the package; an uplink that cannot answer refuses the publish. */
+  private async checkPackageRemote(
+    name: string,
+    localManifest: Manifest | null,
+    uplinksLook: boolean
+  ): Promise<void> {
+    // merge over the local manifest so its dist-tags and time survive; drop `_uplinks` to skip maxage
+    const cached = localManifest === null ? null : { ...localManifest, _uplinks: {} };
+    debug('checking the uplinks before publishing %o', name);
+    const { failures } = await this.syncUplinks(name, cached, { uplinksLook });
+    // a 404 says the package is not there; any other failure leaves the version unconfirmed
+    const unchecked = failures.filter(({ error }) => isUplinkUnavailable(error));
+    if (unchecked.length > 0) {
+      for (const { uplink, error } of unchecked) {
+        debug(
+          'publish of %o refused, uplink %o failed: %o',
+          name,
+          uplink,
+          describeUplinkFailure(error)
+        );
+        this.logger.warn(
+          { name, uplink, reason: describeUplinkFailure(error) },
+          'publish of @{name} refused, uplink @{uplink} could not be checked: @{reason}'
+        );
       }
-
-      for (let errorItem = 0; errorItem < upLinksErrors.length; errorItem++) {
-        // checking error
-        // if uplink fails with a status other than 404, we report failure
-        if (isNil(upLinksErrors[errorItem][0]) === false) {
-          if (upLinksErrors[errorItem][0].status !== HTTP_STATUS.NOT_FOUND) {
-            if (upLinksErrors) {
-              return null;
-            }
-
-            throw errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE_PUBLISH);
-          }
-        }
-      }
-      return remoteManifest;
-    } catch (err: any) {
-      if (err && err.status !== HTTP_STATUS.NOT_FOUND) {
-        throw err;
-      }
-      return null;
+      throw errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE_PUBLISH);
     }
+    debug('uplinks checked for %o, %o answered not found', name, failures.length);
   }
 
   private setDefaultRevision(json: Manifest): Manifest {
@@ -1915,7 +2104,7 @@ class Storage {
     const [remoteManifest, upLinksErrors] = await this.syncUplinksMetadata(name, data, {
       uplinksLook: options.uplinksLook,
       retry: options.retry,
-      remoteAddress: options.requestOptions.remoteAddress,
+      ...getClientOrigin(options.requestOptions),
       // etag??
     });
 
@@ -1969,6 +2158,48 @@ class Storage {
     localManifest: Manifest | null,
     options: Partial<ISyncUplinksOptions> = {}
   ): Promise<[Manifest | null, any]> {
+    const { manifest, failures, hasUplinks } = await this.syncUplinks(name, localManifest, options);
+    const errors = failures.map((failure) => failure.error);
+    if (manifest !== null) {
+      // the manifest is cached unfiltered, filters only shape what is returned
+      const [filteredManifest, filtersErrors] = await this.applyFilters(manifest);
+      return [filteredManifest, [...errors, ...filtersErrors]];
+    }
+    if (!hasUplinks) {
+      return [null, []];
+    }
+    throw this.uplinksNotFoundError(failures);
+  }
+
+  /** The error for a package that neither the storage nor any uplink could provide. */
+  private uplinksNotFoundError(failures: UplinkFailure[]): Error {
+    debug('uplinks sync failed with %o errors', failures.length);
+    for (const { error } of failures) {
+      if (error?.code === HTTP_STATUS.SERVICE_UNAVAILABLE) {
+        debug('uplinks sync failed with timeout error');
+        return error;
+      }
+      // we bubble up the 304 special error case
+      if (error?.code === HTTP_STATUS.NOT_MODIFIED) {
+        debug('uplinks sync failed with 304 error');
+        return error;
+      }
+    }
+    // an uplink that could not answer may still have the package: that is not a 404
+    if (failures.some(({ error }) => isUplinkUnavailable(error))) {
+      debug('uplinks sync failed with an unavailable uplink');
+      return errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE);
+    }
+    debug('uplinks sync failed with no package found');
+    return errorUtils.getNotFound(API_ERROR.NO_PACKAGE);
+  }
+
+  /** Merges the uplinks into the cached manifest, unfiltered, and reports every uplink that failed. */
+  private async syncUplinks(
+    name: string,
+    localManifest: Manifest | null,
+    options: Partial<ISyncUplinksOptions>
+  ): Promise<{ manifest: Manifest | null; failures: UplinkFailure[]; hasUplinks: boolean }> {
     let found = localManifest !== null;
     let syncManifest: Manifest | null = null;
     let upLinks: string[] = [];
@@ -1983,14 +2214,10 @@ class Storage {
     //  if no uplinks match we return the local manifest
     if (upLinks.length === 0) {
       debug('no uplinks found for %o, upstream update aborted', name);
-      if (isNil(localManifest)) {
-        return [null, []];
-      }
-
-      return await this.applyFilters(localManifest);
+      return { manifest: localManifest, failures: [], hasUplinks: false };
     }
 
-    const uplinksErrors: any[] = [];
+    const failures: UplinkFailure[] = [];
     let syncedUplinkName: string | undefined;
     // we resolve uplinks async in series, first come first serve
     for (const uplink of upLinks) {
@@ -2026,8 +2253,8 @@ class Storage {
           syncedUplinkName = uplinkName;
           continue;
         }
-        debug('error captured on uplink %o', err.message);
-        uplinksErrors.push(err);
+        debug('uplink %o failed for %o: %o', uplinkName, name, describeUplinkFailure(err));
+        failures.push({ uplink: uplinkName, error: err });
         // enforce use next uplink on the list
         continue;
       }
@@ -2035,37 +2262,10 @@ class Storage {
 
     if (found && syncManifest !== null) {
       // updates the local cache manifest with fresh data
-      const updatedCacheManifest = await this.updateVersionsNext(
-        name,
-        syncManifest,
-        syncedUplinkName
-      );
-      // plugin filter applied to the manifest
-      const [filteredManifest, filtersErrors] = await this.applyFilters(updatedCacheManifest);
-      return [filteredManifest, [...uplinksErrors, ...filtersErrors]];
-    } else if (found && isNil(localManifest) === false) {
-      // apply filter to local manifest (it is cached in unfiltered state)
-      const [filteredManifest, filtersErrors] = await this.applyFilters(localManifest);
-      return [filteredManifest, [...uplinksErrors, ...filtersErrors]];
-    } else {
-      // if is not found, calculate the right error to return
-      debug('uplinks sync failed with %o errors', uplinksErrors.length);
-      for (const err of uplinksErrors) {
-        const { code } = err;
-        if (code === HTTP_STATUS.SERVICE_UNAVAILABLE) {
-          debug('uplinks sync failed with timeout error');
-          throw err;
-        }
-        // we bubble up the 304 special error case
-        if (code === HTTP_STATUS.NOT_MODIFIED) {
-          debug('uplinks sync failed with 304 error');
-          throw err;
-        }
-      }
-      debug('uplinks sync failed with no package found');
-
-      throw errorUtils.getNotFound(API_ERROR.NO_PACKAGE);
+      const manifest = await this.updateVersionsNext(name, syncManifest, syncedUplinkName);
+      return { manifest, failures, hasUplinks: true };
     }
+    return { manifest: found ? localManifest : null, failures, hasUplinks: true };
   }
 
   /**
@@ -2268,8 +2468,8 @@ class Storage {
               url: version.dist.tarball,
               sha: version.dist.shasum,
             });
-            // store cache metadata this the manifest
-            const upLink: string = version[Symbol.for('__verdaccio_uplink')];
+            // the symbol is only set on cached versions, so the syncing uplink is the usual source
+            const upLink: string = version[Symbol.for('__verdaccio_uplink')] ?? uplinkName;
             if (isNil(upLink) === false) {
               this.updateUplinkToRemoteProtocol(hash, upLink);
             }

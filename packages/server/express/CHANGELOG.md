@@ -1,5 +1,111 @@
 # @verdaccio/server
 
+## 9.0.0-next-9.47
+
+### Patch Changes
+
+- Updated dependencies [daaf8d6]
+- Updated dependencies [f062e3d]
+- Updated dependencies [58d039c]
+- Updated dependencies [b949b45]
+- Updated dependencies [f45b135]
+- Updated dependencies [f1673b5]
+  - verdaccio-audit@14.0.0-next-9.47
+  - @verdaccio/store@9.0.0-next-9.47
+  - @verdaccio/api@9.0.0-next-9.47
+  - @verdaccio/web@9.0.0-next-9.47
+  - @verdaccio/config@9.0.0-next-9.47
+  - @verdaccio/core@9.0.0-next-9.47
+  - @verdaccio/auth@9.0.0-next-9.47
+  - @verdaccio/loaders@9.0.0-next-9.47
+  - @verdaccio/middleware@9.0.0-next-9.47
+  - @verdaccio/logger@9.0.0-next-9.47
+
+## 9.0.0-next-9.46
+
+### Patch Changes
+
+- Updated dependencies [75616f2]
+- Updated dependencies [cb21f25]
+  - @verdaccio/middleware@9.0.0-next-9.46
+  - @verdaccio/store@9.0.0-next-9.46
+  - @verdaccio/api@9.0.0-next-9.46
+  - @verdaccio/auth@9.0.0-next-9.46
+  - @verdaccio/web@9.0.0-next-9.46
+  - @verdaccio/config@9.0.0-next-9.46
+  - @verdaccio/core@9.0.0-next-9.46
+  - @verdaccio/loaders@9.0.0-next-9.46
+  - verdaccio-audit@14.0.0-next-9.46
+  - @verdaccio/logger@9.0.0-next-9.46
+
+## 9.0.0-next-9.45
+
+### Patch Changes
+
+- Updated dependencies [8b3b1ad]
+- Updated dependencies [3239848]
+- Updated dependencies [486f40b]
+  - @verdaccio/store@9.0.0-next-9.45
+  - @verdaccio/api@9.0.0-next-9.45
+  - @verdaccio/web@9.0.0-next-9.45
+  - verdaccio-audit@14.0.0-next-9.45
+  - @verdaccio/config@9.0.0-next-9.45
+  - @verdaccio/core@9.0.0-next-9.45
+  - @verdaccio/auth@9.0.0-next-9.45
+  - @verdaccio/loaders@9.0.0-next-9.45
+  - @verdaccio/middleware@9.0.0-next-9.45
+  - @verdaccio/logger@9.0.0-next-9.45
+
+## 9.0.0-next-9.44
+
+### Patch Changes
+
+- Updated dependencies [7f75311]
+  - @verdaccio/config@9.0.0-next-9.44
+  - @verdaccio/store@9.0.0-next-9.44
+  - @verdaccio/web@9.0.0-next-9.44
+  - @verdaccio/api@9.0.0-next-9.44
+  - @verdaccio/auth@9.0.0-next-9.44
+  - @verdaccio/core@9.0.0-next-9.44
+  - @verdaccio/logger@9.0.0-next-9.44
+  - @verdaccio/middleware@9.0.0-next-9.44
+  - verdaccio-audit@14.0.0-next-9.44
+  - @verdaccio/loaders@9.0.0-next-9.44
+
+## 9.0.0-next-9.43
+
+### Patch Changes
+
+- Updated dependencies [aeaf4d8]
+- Updated dependencies [4099f77]
+- Updated dependencies [8c56d8e]
+  - @verdaccio/api@9.0.0-next-9.43
+  - @verdaccio/config@9.0.0-next-9.43
+  - @verdaccio/core@9.0.0-next-9.43
+  - @verdaccio/middleware@9.0.0-next-9.43
+  - @verdaccio/store@9.0.0-next-9.43
+  - @verdaccio/web@9.0.0-next-9.43
+  - @verdaccio/auth@9.0.0-next-9.43
+  - @verdaccio/loaders@9.0.0-next-9.43
+  - verdaccio-audit@14.0.0-next-9.43
+  - @verdaccio/logger@9.0.0-next-9.43
+
+## 9.0.0-next-9.42
+
+### Patch Changes
+
+- Updated dependencies [1d1ba47]
+  - @verdaccio/core@9.0.0-next-9.42
+  - @verdaccio/api@9.0.0-next-9.42
+  - @verdaccio/auth@9.0.0-next-9.42
+  - @verdaccio/config@9.0.0-next-9.42
+  - @verdaccio/loaders@9.0.0-next-9.42
+  - @verdaccio/logger@9.0.0-next-9.42
+  - @verdaccio/middleware@9.0.0-next-9.42
+  - verdaccio-audit@14.0.0-next-9.42
+  - @verdaccio/store@9.0.0-next-9.42
+  - @verdaccio/web@9.0.0-next-9.42
+
 ## 9.0.0-next-9.41
 
 ### Minor Changes

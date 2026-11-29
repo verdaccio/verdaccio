@@ -130,6 +130,22 @@ export type FlagsConfig = {
   tfa?: boolean;
 
   /**
+   * Serves the signing keys and sigstore attestations of the uplinks so that
+   * `npm audit signatures` can verify proxied packages through the registry.
+   *
+   * @default false
+   */
+  signatures?: boolean;
+
+  /**
+   * Experimental: reads published and cached tarballs in the background to fill
+   * `dist.fileCount`/`dist.unpackedSize` and serve per-version READMEs to the web UI.
+   *
+   * @default false
+   */
+  tarballMetadata?: boolean;
+
+  /**
    * Enables web-based login flow.
    *
    * @default false
@@ -177,6 +193,11 @@ export type CommonWebConf = {
 /**
  * Options are passed to the index.html
  */
+/** Web endpoints this server exposes beyond the common web API; the theme also runs on older servers. */
+export type UICapabilities = {
+  provenance?: boolean;
+};
+
 export type TemplateUIOptions = {
   uri?: string;
   protocol?: string;
@@ -186,6 +207,7 @@ export type TemplateUIOptions = {
   base: string;
   version?: string;
   flags?: FlagsConfig;
+  capabilities?: UICapabilities;
 } & CommonWebConf;
 
 /**
@@ -244,6 +266,14 @@ export interface Security {
 }
 
 export type ReadmeOptions = 'latest' | 'tagged' | 'all';
+
+/**
+ * Options for the experimental `flags.tarballMetadata`.
+ */
+export interface TarballMetadataConf {
+  /** Tarballs larger than this many megabytes are never unpacked. */
+  max_size_mb?: number;
+}
 
 export interface PublishOptions {
   allow_offline: boolean;
@@ -355,6 +385,7 @@ export interface ConfigYaml {
   https_proxy?: string;
   no_proxy?: string;
   max_body_size?: string;
+  tarball_metadata?: TarballMetadataConf;
   notifications?: Notifications;
   notify?: Notifications | Notifications[];
   middlewares?: any;

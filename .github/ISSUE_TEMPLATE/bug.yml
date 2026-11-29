@@ -38,6 +38,34 @@ body:
       placeholder: ex. 7.x.x
     validations:
       required: true
+  - type: dropdown
+    id: related
+    attributes:
+      label: Related plugins or repositories
+      description: Does the bug involve a plugin or another repository of the Verdaccio organization? Select all that apply, or leave it empty if it only affects the registry itself.
+      multiple: true
+      options:
+        - verdaccio/verdaccio-auth-ldap
+        - verdaccio/verdaccio-aws-s3-storage
+        - verdaccio/verdaccio-google-cloud
+        - verdaccio/github-actions
+        - verdaccio/generator-verdaccio-plugin
+        - verdaccio/mcp-server
+        - verdaccio/yarn-plugin-npm
+        - verdaccio/website
+        - Other (please link it below)
+    validations:
+      required: false
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Links to related issues, pull requests or discussions, including those in other repositories of the organization (e.g. verdaccio/verdaccio-auth-ldap#123) or in a third-party plugin. Include the plugin name and version if one is involved.
+      placeholder: |
+        verdaccio/verdaccio-aws-s3-storage#123
+        verdaccio-auth-ldap@6.1.0
+    validations:
+      required: false
   - type: textarea
     id: serverinfo
     attributes:

@@ -1,5 +1,163 @@
 # @verdaccio/store
 
+## 9.0.0-next-9.47
+
+### Patch Changes
+
+- f062e3d: Ignore malformed `dist-tags` values and skip packages that fail to load during search, so one bad manifest no longer breaks `/-/v1/search` for everyone.
+- 58d039c: Fix the publish check against uplinks being skipped when `publish.allow_offline` is not set.
+  
+  The docs and the default config describe `allow_offline: false` as the default, but the publish path only looked into the uplinks when the key was set to `false` explicitly. With the key unset, a version that already exists on an uplink could be published locally instead of being refused with `409`. An unset value now behaves like `false`, and `allow_offline: true` keeps skipping the lookup.
+- b949b45: Publishing a version to a package that also exists on an uplink is only refused when the uplink already has that same version.
+  
+  The uplink lookup made on publish refused every package whose name existed on an uplink, so a new version of an internal fork or of a private package with a name taken upstream answered `409`. Only the version being published is compared now, and other versions publish as before.
+  
+  The lookup also replaced the local `dist-tags` and `time` with the uplink's, so a refused publish could move `latest` back to an older upstream version. It now merges the uplink data over the local manifest, the same way a package read does, so `latest` only moves when the uplink has a newer one. It also asks the uplink on every publish instead of trusting a manifest cached within `maxage`. `publish.allow_offline: true` still skips the lookup.
+  
+  A publish is now refused with `503` when an uplink of the package cannot be checked (network error, timeout, or an error response other than `404`), because the version cannot be confirmed as free. This is the documented default and what 6.x does. A registry that has to publish without reaching its uplinks needs `publish.allow_offline: true`.
+- f45b135: Fix `GET /:package/:version` returning `500 Internal Server Error` when the package has a version key that is not valid semver.
+  
+  Some public packages have such keys in `versions`, for example `10000000000000000.0.0`, which is larger than `Number.MAX_SAFE_INTEGER` and is rejected by `semver`. When the requested version did not match a key exactly, the loose lookup compared it with every key and threw `TypeError: Invalid version` on the bad one. A missing version then answered 500 instead of 404, and a loose lookup such as `v1.0.0` could fail even though `1.0.0` exists. Keys that are not valid semver are now skipped during the loose lookup, so these requests answer 404 or the matching version again.
+- f1673b5: Answer `503` instead of `404` when a package or tarball is not in the local storage and an uplink could not be checked.
+  
+  A `404` told the client that the package or version does not exist, while it was only unreachable at that moment (network error, timeout, or an error response other than `404` from the uplink). Clients now get a `503` and can retry. A `404` from the uplink still answers `404`.
+- Updated dependencies [e711e19]
+  - @verdaccio/proxy@9.0.0-next-9.47
+  - @verdaccio/search@9.0.0-next-9.47
+  - @verdaccio/config@9.0.0-next-9.47
+  - @verdaccio/core@9.0.0-next-9.47
+  - @verdaccio/loaders@9.0.0-next-9.47
+  - @verdaccio/tarball@14.0.0-next-9.47
+  - @verdaccio/url@14.0.0-next-9.47
+  - @verdaccio/logger@9.0.0-next-9.47
+  - @verdaccio/local-storage@14.0.0-next-9.47
+
+## 9.0.0-next-9.46
+
+### Patch Changes
+
+- cb21f25: Fix the `X-Forwarded-For` header sent to uplinks.
+  
+  Tarball requests to an uplink carried the literal value `undefined`, because no client address is passed on that path. A reverse proxy or firewall in front of the uplink could log, rate limit or reject those requests under a bogus address. The header is now only generated when the client address is known, so tarball requests carry no `X-Forwarded-For`, as in 6.x.
+  
+  Metadata requests forward the `X-Forwarded-For` chain the client request arrived with, followed by the client address. Since 7.x they sent the client address alone and dropped the incoming chain that 6.x forwarded.
+  
+  An `X-Forwarded-For` value set in the `headers` option of an uplink takes precedence however the header name is capitalised. A lower-case `x-forwarded-for` lost against the generated value on tarball requests.
+  
+  When the uplink goes through `http_proxy` or `https_proxy` no client-origin header is generated, as before; a value set in the uplink `headers` is still sent.
+  
+  No configuration change is needed.
+- Updated dependencies [cb21f25]
+  - @verdaccio/proxy@9.0.0-next-9.46
+  - @verdaccio/search@9.0.0-next-9.46
+  - @verdaccio/config@9.0.0-next-9.46
+  - @verdaccio/core@9.0.0-next-9.46
+  - @verdaccio/loaders@9.0.0-next-9.46
+  - @verdaccio/tarball@14.0.0-next-9.46
+  - @verdaccio/url@14.0.0-next-9.46
+  - @verdaccio/logger@9.0.0-next-9.46
+  - @verdaccio/local-storage@14.0.0-next-9.46
+
+## 9.0.0-next-9.45
+
+### Patch Changes
+
+- 8b3b1ad: chore(store): skip storing secret if it's not changed
+- 3239848: chore(store): type clean-up
+- Updated dependencies [5afb52c]
+  - @verdaccio/proxy@9.0.0-next-9.45
+  - @verdaccio/search@9.0.0-next-9.45
+  - @verdaccio/config@9.0.0-next-9.45
+  - @verdaccio/core@9.0.0-next-9.45
+  - @verdaccio/loaders@9.0.0-next-9.45
+  - @verdaccio/tarball@14.0.0-next-9.45
+  - @verdaccio/url@14.0.0-next-9.45
+  - @verdaccio/logger@9.0.0-next-9.45
+  - @verdaccio/local-storage@14.0.0-next-9.45
+
+## 9.0.0-next-9.44
+
+### Minor Changes
+
+- 7f75311: Add the experimental `flags.tarballMetadata` option, which lets the web UI show the README of the exact version being viewed and fills missing `dist.fileCount`/`dist.unpackedSize` from the tarball itself.
+  
+  The npm registry does not always include READMEs in package metadata: for some large packages (for example `react`) the README field is empty for every version, and Verdaccio by default keeps only the latest README for locally published packages (`publish.keep_readmes`). The web UI then showed "No README data found" or the README of a different version.
+  
+  With the flag on, a tarball is only ever unpacked in two situations: in the background right after a version is published, and when the web UI asks for a README the manifest does not have, reading the cached tarball or fetching it from the uplink. Package installs never unpack tarballs, so install performance is unaffected. The README is kept in memory, and `dist.fileCount`/`dist.unpackedSize` are written into the cached manifest when the uplink did not provide them. At most two tarballs are read at a time, and duplicate requests share one read.
+  
+  Tarballs larger than `tarball_metadata.max_size_mb` (default 20) are never unpacked; those versions keep the previous fallback to the latest README. The flag is off by default and the option may change or be removed in a later prerelease:
+  
+  ```yaml
+  flags:
+    tarballMetadata: true
+  tarball_metadata:
+    max_size_mb: 20
+  ```
+
+### Patch Changes
+
+- Updated dependencies [7f75311]
+  - @verdaccio/config@9.0.0-next-9.44
+  - @verdaccio/tarball@14.0.0-next-9.44
+  - @verdaccio/core@9.0.0-next-9.44
+  - @verdaccio/logger@9.0.0-next-9.44
+  - @verdaccio/local-storage@14.0.0-next-9.44
+  - @verdaccio/proxy@9.0.0-next-9.44
+  - @verdaccio/search@9.0.0-next-9.44
+  - @verdaccio/loaders@9.0.0-next-9.44
+  - @verdaccio/url@14.0.0-next-9.44
+
+## 9.0.0-next-9.43
+
+### Minor Changes
+
+- aeaf4d8: Make `npm audit signatures` work through Verdaccio for packages proxied from an uplink, behind the experimental `flags.signatures` setting.
+  
+  Verdaccio already kept the `dist.signatures` and `dist.attestations` fields that registry.npmjs.org attaches to every version, but it did not serve the two routes the npm CLI reads to verify them. npm resolves signing keys by registry host, so against Verdaccio it requested `GET /-/npm/v1/keys`, received a 404 and aborted the whole command with `EMISSINGSIGNATUREKEY` on the first package coming from npmjs. Attestation bundles are fetched from the registry the package was installed from as well, so `GET /-/npm/v1/attestations/<name>@<version>` also returned 404.
+  
+  Both routes now exist when `flags.signatures: true` is set in the configuration (the feature is experimental and may change). `GET /-/npm/v1/keys` returns the signing keys of every configured uplink merged by key id (refreshed hourly) and answers 404 when none publishes keys. `GET /-/npm/v1/attestations/<name>@<version>` relays the attestations from the first uplink that proxies the package, applying the package `access` rules, and answers 404 when the uplink has none. With this `npm audit signatures` verifies registry signatures and provenance attestations of proxied packages exactly as it does against registry.npmjs.org. Enable it with:
+  
+  ```yaml
+  flags:
+    signatures: true
+  ```
+  
+  Packages published to Verdaccio itself are not signed yet. npm treats any registry that publishes keys as a registry whose packages should all be signed, so once the flag is on `npm audit signatures` lists every locally published package as having a missing registry signature and exits with code 1; proxied packages verify, local ones are reported. Keep the flag off if that report would break a CI gate, until Verdaccio signs local packages. `npm publish --provenance` is still rejected.
+- 8c56d8e: Show the provenance and registry signature of a version in the web UI.
+  
+  The package sidebar gets a "Provenance" section, under "Distribution", when the selected version carries a sigstore attestation or a registry signature, the fields registry.npmjs.org attaches to every version it signs. Its chip reads "Provenance: SLSA v1" for a version with provenance and "Registry signature" for one that only has a signature. Clicking it opens a dialog with the statement type, the signing key ids and a link to the attestation bundle. Nothing is verified in the browser: the dialog states what the registry metadata contains, and verification remains the job of `npm audit signatures`.
+  
+  The dialog also shows what the provenance statement says about the build, read from the attestation bundle by a new web endpoint, `GET /-/verdaccio/data/package/provenance/<name>?v=<version>`: the builder (GitHub Actions, self-hosted or not, or GitLab CI/CD, the two environments npm and Yarn generate provenance in), the source repository, ref and commit, the workflow file or job, the build run and the Sigstore transparency log entry, each linked to its origin. The endpoint relays the bundle from the uplink the version was synced from, applies the package access rules and answers 404 for versions without attestations. The build details therefore need an uplink that serves the npm attestation endpoint, `/-/npm/v1/attestations/<name>@<version>`, as registry.npmjs.org does; a Verdaccio upstream will only do so once it gains the registry signature routes, which are a separate change, and against such upstreams the dialog shows the summary and the bundle link alone. The request is made only when the dialog opens and only when the server announces the endpoint through the new `capabilities.provenance` UI option, so the theme keeps working against older servers without a single failing request: the chip, the dialog summary and the bundle link come from the sidebar data alone, and the build details simply stay out.
+
+### Patch Changes
+
+- Updated dependencies [aeaf4d8]
+- Updated dependencies [8c56d8e]
+  - @verdaccio/config@9.0.0-next-9.43
+  - @verdaccio/core@9.0.0-next-9.43
+  - @verdaccio/proxy@9.0.0-next-9.43
+  - @verdaccio/loaders@9.0.0-next-9.43
+  - @verdaccio/search@9.0.0-next-9.43
+  - @verdaccio/tarball@14.0.0-next-9.43
+  - @verdaccio/url@14.0.0-next-9.43
+  - @verdaccio/logger@9.0.0-next-9.43
+  - @verdaccio/local-storage@14.0.0-next-9.43
+
+## 9.0.0-next-9.42
+
+### Patch Changes
+
+- Updated dependencies [1d1ba47]
+  - @verdaccio/core@9.0.0-next-9.42
+  - @verdaccio/config@9.0.0-next-9.42
+  - @verdaccio/tarball@14.0.0-next-9.42
+  - @verdaccio/url@14.0.0-next-9.42
+  - @verdaccio/loaders@9.0.0-next-9.42
+  - @verdaccio/logger@9.0.0-next-9.42
+  - @verdaccio/local-storage@14.0.0-next-9.42
+  - @verdaccio/proxy@9.0.0-next-9.42
+  - @verdaccio/search@9.0.0-next-9.42
+
 ## 9.0.0-next-9.41
 
 ### Patch Changes
