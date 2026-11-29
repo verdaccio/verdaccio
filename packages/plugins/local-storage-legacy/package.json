@@ -66,7 +66,7 @@
   "devDependencies": {
     "@types/node": "22.20.5",
     "@verdaccio/types": "workspace:*",
-    "minimatch": "10.2.6",
+    "minimatch": "11.0.9",
     "rmdir-sync": "1.0.1",
     "vite": "8.3.8",
     "vitest": "5.1.1"
