@@ -161,8 +161,8 @@ importers:
         specifier: 4.18.1
         version: 4.18.1
       semver:
-        specifier: 7.8.5
-        version: 7.8.5
+        specifier: 7.8.6
+        version: 7.8.6
       verdaccio-audit:
         specifier: 14.0.0-next-9.47
         version: 14.0.0-next-9.47(supports-color@8.1.1)
