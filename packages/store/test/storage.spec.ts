@@ -694,6 +694,25 @@ describe('storage', () => {
           nock.cleanAll();
         });
 
+        test('does not publish over a cached upstream version when the stored manifest cannot be read', async () => {
+          mockUpstream('1.0.0');
+          const storage = await getStorage();
+          const read = storage.getPackageLocalMetadata.bind(storage);
+          let reads = 0;
+          const spy = vi.spyOn(storage, 'getPackageLocalMetadata').mockImplementation((name) => {
+            reads += 1;
+            // the first read finds no package, the second one is the check after the lookup
+            return reads === 2 ? Promise.reject(errorUtils.getInternalError()) : read(name);
+          });
+
+          await expect(publish(storage, '1.0.0')).rejects.toMatchObject({
+            statusCode: HTTP_STATUS.INTERNAL_ERROR,
+          });
+          spy.mockRestore();
+          const manifest = await storage.getPackageLocalMetadata(pkgName);
+          expect(manifest._attachments).toEqual({});
+        });
+
         test('refuses an upstream version even when a filter hides it', async () => {
           mockUpstream('1.0.0');
           const storage = await getStorage();

@@ -1566,7 +1566,13 @@ class Storage {
       const uplinksLook = this.config?.publish?.allow_offline !== true;
       // the lookup caches what the uplinks have; the stored manifest decides, before any filter
       await this.checkPackageRemote(name, localManifest, uplinksLook);
-      const storedManifest = await this.getPackagelocalByName(name);
+      // only a missing package counts as absent, a failed read must not skip the conflict check
+      const storedManifest = await this.getPackageLocalMetadata(name).catch((err: any) => {
+        if (err?.status === HTTP_STATUS.NOT_FOUND) {
+          return null;
+        }
+        throw err;
+      });
       if (storedManifest?.versions[versionToPublish] != null) {
         debug('%s version %s already exists (upstream)', name, versionToPublish);
         throw errorUtils.getConflict();
