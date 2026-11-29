@@ -104,7 +104,7 @@
     "lodash": "4.18.1",
     "lru-cache": "7.18.3",
     "mime": "3.0.0",
-    "semver": "7.8.5",
+    "semver": "7.8.6",
     "verdaccio-audit": "13.1.8",
     "verdaccio-htpasswd": "13.1.7"
   },
