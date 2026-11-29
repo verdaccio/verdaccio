@@ -169,7 +169,7 @@ describe('publish', () => {
         ['scoped', '@scope/lookup-'],
       ])('uplink lookup on publish (%s)', (_label, prefix) => {
         const uplink = 'https://registry.npmjs.org';
-        const uplinkPath = (name: string) => `/${name.replace('/', '%2F')}`;
+        const uplinkPath = (name: string) => `/${name.replaceAll('/', '%2F')}`;
         const mockUpstream = (name: string, version: string) =>
           nock(uplink)
             .get(uplinkPath(name))
