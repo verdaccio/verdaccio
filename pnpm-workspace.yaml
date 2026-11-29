@@ -31,7 +31,7 @@ overrides:
   compression: 1.8.2
   source-map-js: 1.2.2
   markdown-it: 14.3.3
-  qs: 6.16.0
+  qs: 6.17.1
   'js-yaml@^5.0.0': 5.5.0
   # Security: pnpm audit advisories on handlebars, launch-editor and body-parser
   handlebars: 4.7.10
