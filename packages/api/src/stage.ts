@@ -177,7 +177,7 @@ export default function stage(
             version,
             tag: Object.keys(manifest['dist-tags'] ?? {})[0] ?? 'latest',
             actor: username,
-            access: manifest.access === 'private' ? 'private' : 'public',
+            access: manifest.access === 'restricted' ? 'restricted' : 'public',
             shasum: cryptoUtils.createTarballHash().update(tarball).digest('hex'),
             tarballFilename: attachmentName.split('/').pop() as string,
             // the tarball lives next to the record, not inlined as base64
