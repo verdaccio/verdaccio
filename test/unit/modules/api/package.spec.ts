@@ -1,7 +1,9 @@
+import nock from 'nock';
 import supertest from 'supertest';
 import { beforeEach, describe, expect, test } from 'vitest';
 
 import { DIST_TAGS, HEADERS, HEADER_TYPE, HTTP_STATUS } from '@verdaccio/core';
+import { generateRemotePackageMetadata } from '@verdaccio/test-helper';
 
 import { initializeServer, publishVersion } from './_helper';
 
@@ -38,6 +40,35 @@ describe('package', () => {
     });
     test.todo('check content length file header');
     test.todo('fails on file was aborted');
+  });
+
+  describe('get a version of a package cached from an uplink', () => {
+    test('resolves a loose version when the uplink manifest has a key that is not valid semver', async () => {
+      const pkgName = 'invalid-version-key';
+      const uplink = 'https://registry.npmjs.org';
+      const upstream = generateRemotePackageMetadata(pkgName, '1.0.0', uplink, ['1.0.1']);
+      // keys are visited in insertion order, so the invalid one goes first
+      upstream.versions = {
+        '10000000000000000.0.0': {
+          ...upstream.versions['1.0.0'],
+          version: '10000000000000000.0.0',
+        },
+        ...upstream.versions,
+      };
+      nock(uplink).get(`/${pkgName}`).reply(HTTP_STATUS.OK, upstream);
+      const app = await initializeServer('publish-proxy.yaml');
+
+      const response = await supertest(app)
+        .get(`/${pkgName}/v1.0.1`)
+        .set(HEADERS.ACCEPT, HEADERS.JSON)
+        .expect(HTTP_STATUS.OK);
+      expect(response.body.version).toEqual('1.0.1');
+
+      await supertest(app)
+        .get(`/${pkgName}/v9.9.9`)
+        .set(HEADERS.ACCEPT, HEADERS.JSON)
+        .expect(HTTP_STATUS.NOT_FOUND);
+    });
   });
 
   describe('get package', () => {
