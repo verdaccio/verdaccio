@@ -100,6 +100,11 @@ export const PROTO_NAME = '__proto__';
 
 type UplinkFailure = { uplink: string; error: any };
 
+/** True when an uplink failed without saying that the package is missing. */
+function isUplinkUnavailable(error: any): boolean {
+  return error?.status !== HTTP_STATUS.NOT_FOUND;
+}
+
 /** Why an uplink request failed, for the log: a timeout, the status it answered, or the raw error. */
 function describeUplinkFailure(error: any): string {
   if (typeof error?.remoteStatus === 'number') {
@@ -377,19 +382,22 @@ class Storage {
       });
     } else {
       debug('dist file not found, proceed update upstream');
-      // no dist url found, proceed to fetch from upstream
-      // should not be the case
-      // ensure get the latest data
-      const [updatedManifest] = await this.syncUplinksMetadata(name, rawManifest, {
+      // the cached manifest does not know the file, ask the uplinks for a newer one
+      const { manifest, failures, hasUplinks } = await this.syncUplinks(name, rawManifest, {
         uplinksLook: true,
       });
-      const distFile =
-        updatedManifest === null ? null : lookupDistFile(updatedManifest as Manifest, filename);
+      if (manifest === null && hasUplinks) {
+        throw this.uplinksNotFoundError(failures);
+      }
+      const [updatedManifest] = manifest === null ? [null] : await this.applyFilters(manifest);
+      const distFile = updatedManifest === null ? null : lookupDistFile(updatedManifest, filename);
 
       if (updatedManifest === null || !distFile) {
+        if (failures.some(({ error }) => isUplinkUnavailable(error))) {
+          debug('remote tarball unavailable, an uplink could not be checked');
+          throw errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE);
+        }
         debug('remote tarball not found');
-        // TODO: review the error message, it causes unnecessary
-        // error on console
         throw errorUtils.getNotFound(API_ERROR.NO_SUCH_FILE);
       }
 
@@ -1979,7 +1987,7 @@ class Storage {
     debug('checking the uplinks before publishing %o', name);
     const { failures } = await this.syncUplinks(name, cached, { uplinksLook });
     // a 404 says the package is not there; any other failure leaves the version unconfirmed
-    const unchecked = failures.filter(({ error }) => error?.status !== HTTP_STATUS.NOT_FOUND);
+    const unchecked = failures.filter(({ error }) => isUplinkUnavailable(error));
     if (unchecked.length > 0) {
       for (const { uplink, error } of unchecked) {
         debug(
@@ -2149,23 +2157,30 @@ class Storage {
     if (!hasUplinks) {
       return [null, []];
     }
-    // if is not found, calculate the right error to return
-    debug('uplinks sync failed with %o errors', errors.length);
-    for (const err of errors) {
-      const { code } = err;
-      if (code === HTTP_STATUS.SERVICE_UNAVAILABLE) {
+    throw this.uplinksNotFoundError(failures);
+  }
+
+  /** The error for a package that neither the storage nor any uplink could provide. */
+  private uplinksNotFoundError(failures: UplinkFailure[]): Error {
+    debug('uplinks sync failed with %o errors', failures.length);
+    for (const { error } of failures) {
+      if (error?.code === HTTP_STATUS.SERVICE_UNAVAILABLE) {
         debug('uplinks sync failed with timeout error');
-        throw err;
+        return error;
       }
       // we bubble up the 304 special error case
-      if (code === HTTP_STATUS.NOT_MODIFIED) {
+      if (error?.code === HTTP_STATUS.NOT_MODIFIED) {
         debug('uplinks sync failed with 304 error');
-        throw err;
+        return error;
       }
     }
+    // an uplink that could not answer may still have the package: that is not a 404
+    if (failures.some(({ error }) => isUplinkUnavailable(error))) {
+      debug('uplinks sync failed with an unavailable uplink');
+      return errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE);
+    }
     debug('uplinks sync failed with no package found');
-
-    throw errorUtils.getNotFound(API_ERROR.NO_PACKAGE);
+    return errorUtils.getNotFound(API_ERROR.NO_PACKAGE);
   }
 
   /** Merges the uplinks into the cached manifest, unfiltered, and reports every uplink that failed. */
