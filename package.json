@@ -120,7 +120,7 @@
     "nock": "15.0.6",
     "node-mocks-http": "^1.18.1",
     "oxfmt": "0.79.0",
-    "oxlint": "1.94.0",
+    "oxlint": "1.95.0",
     "selfsigned": "5.5.0",
     "supertest": "7.3.2",
     "tsx": "4.23.15",
