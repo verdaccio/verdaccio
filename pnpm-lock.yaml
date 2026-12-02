@@ -601,7 +601,7 @@ importers:
         version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/core/file-locking:
     dependencies:
@@ -944,7 +944,7 @@ importers:
         version: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
       vitest:
         specifier: 5.0.5
-        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+        version: 5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/plugins/auth-memory:
     dependencies:
@@ -1159,7 +1159,7 @@ importers:
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@verdaccio/ui-components':
-        specifier: workspace:5.0.0-next-9.28
+        specifier: workspace:5.0.0-next-9.29
         version: link:../../ui-components
       '@vitejs/plugin-react':
         specifier: 6.1.2
@@ -7704,6 +7704,18 @@ snapshots:
 
   '@msw/url@0.1.3': {}
 
+  '@mswjs/interceptors@0.45.12(supports-color@10.2.2)':
+    dependencies:
+      '@open-draft/until': 3.0.1
+      '@types/debug': 4.1.13
+      debug: 4.4.3(supports-color@10.2.2)
+      is-node-process: 1.2.0
+      outvariant: 1.4.3
+      rettime: 0.11.13
+    transitivePeerDependencies:
+      - supports-color
+    optional: true
+
   '@mswjs/interceptors@0.45.12(supports-color@5.5.0)':
     dependencies:
       '@open-draft/until': 3.0.1
@@ -8710,6 +8722,16 @@ snapshots:
   '@vitest/istanbul-lib-report@1.0.2':
     dependencies:
       '@vitest/istanbul-lib-coverage': 1.0.2
+
+  '@vitest/mocker@5.0.5(msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@vitest/spy': 5.0.5
+      estree-walker: 3.0.3
+      magic-string: 1.4.3
+    optionalDependencies:
+      msw: 3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+      vite: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
 
   '@vitest/mocker@5.0.5(msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))':
     dependencies:
@@ -10620,6 +10642,29 @@ snapshots:
       msw: 3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
       storybook: 10.6.2(@types/react@19.2.18)(react@19.3.1)
 
+  msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)):
+    dependencies:
+      '@inquirer/confirm': 6.4.1(@types/node@26.6.6)
+      '@msw/url': 0.1.3
+      '@mswjs/interceptors': 0.45.12(supports-color@10.2.2)
+      cookie: 2.0.2
+      headers-polyfill: 5.0.1
+      is-node-process: 1.2.0
+      outvariant: 1.4.3
+      rettime: 0.11.13
+      tough-cookie: 6.0.2
+      type-fest: 5.10.0
+      until-async: 3.0.2
+      yargs: 18.2.0
+    optionalDependencies:
+      graphql: 16.13.1
+      typescript: 7.0.2
+      vite: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+    transitivePeerDependencies:
+      - '@types/node'
+      - supports-color
+    optional: true
+
   msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)):
     dependencies:
       '@inquirer/confirm': 6.4.1(@types/node@26.6.6)
@@ -12009,6 +12054,29 @@ snapshots:
       fsevents: 2.3.3
       tsx: 4.22.4
       yaml: 2.9.0
+
+  vitest@5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)):
+    dependencies:
+      '@types/chai': 5.2.3
+      '@vitest/mocker': 5.0.5(msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@10.2.2)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0))
+      chai: 6.3.0
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 1.4.3
+      obug: 3.0.0
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 6.2.2
+      tinyexec: 1.3.1
+      tinyglobby: 0.2.17
+      vite: 8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)
+      why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 26.6.6
+      '@vitest/coverage-v8': 5.0.5(vitest@5.0.5)
+      jsdom: 31.0.1(@noble/hashes@2.2.0)
+    transitivePeerDependencies:
+      - msw
 
   vitest@5.0.5(@types/node@26.6.6)(@vitest/coverage-v8@5.0.5)(jsdom@31.0.1(@noble/hashes@2.2.0))(msw@3.0.7(@types/node@26.6.6)(graphql@16.13.1)(supports-color@5.5.0)(typescript@7.0.2)(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.4(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.22.4)(yaml@2.9.0)):
     dependencies:
