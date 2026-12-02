@@ -980,8 +980,22 @@ class Storage {
       const items = await this.localStorage.getStoragePlugin().search(query);
       try {
         for (const searchItem of items) {
+          let manifest: Manifest;
           try {
-            const manifest = await this.getPackageLocalMetadata(searchItem.package.name);
+            manifest = await this.getPackageLocalMetadata(searchItem.package.name);
+          } catch (err: any) {
+            // a name the plugin still lists after the package is gone is skipped;
+            // any other read error fails the search instead of returning partial results
+            if (err?.status !== HTTP_STATUS.NOT_FOUND) {
+              throw err;
+            }
+            this.logger.warn(
+              { packageName: searchItem.package.name },
+              'package @{packageName} listed by the storage plugin was not found, skipping it'
+            );
+            continue;
+          }
+          try {
             const [filteredManifest] = await this.applyFilters(manifest);
             if (isEmpty(filteredManifest?.versions) === false) {
               const searchPackage = mapManifestToSearchPackageBody(filteredManifest, searchItem);
