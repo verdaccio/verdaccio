@@ -24,7 +24,8 @@ import i18nConfig from './i18n-config';
  * @returns
  */
 const withSWRConfig = (ui: React.ReactElement<any>) => (
-  <SWRConfig value={{ provider: () => new Map() }}>{ui}</SWRConfig>
+  // Error retries must not outlive the test's DOM.
+  <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>{ui}</SWRConfig>
 );
 
 export const renderProviders = (

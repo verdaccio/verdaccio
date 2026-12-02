@@ -7,7 +7,6 @@ import { configure } from '@testing-library/react';
 import createDebugger from 'debug';
 import 'mutationobserver-shim';
 import { vi } from 'vitest';
-import { Headers, Request, Response, fetch } from 'whatwg-fetch';
 
 import { server } from './server';
 
@@ -18,17 +17,11 @@ debug('Setting up Vitest environment for ui-components package.');
 // The msw handlers answer after a deliberate 500ms delay, which the 1s default cannot absorb on CI.
 configure({ asyncUtilTimeout: 5000 });
 
-// Configure the test environment URL
+// Keep reload replaceable for the existing session tests.
 Object.defineProperty(window, 'location', {
   writable: true,
   value: new URL('http://localhost:9000/'),
 });
-
-// Override the global fetch and related APIs
-global.fetch = fetch;
-global.Headers = Headers;
-global.Request = Request;
-global.Response = Response;
 
 // @ts-ignore : Property '__VERDACCIO_BASENAME_UI_OPTIONS' does not exist on type 'Global'.
 global.__VERDACCIO_BASENAME_UI_OPTIONS = {
@@ -58,8 +51,7 @@ if (global.document) {
 
 beforeAll(() => {
   server.listen({
-    // This will warn you in the console if a request doesn't match a mock
-    onUnhandledRequest: 'warn',
+    onUnhandledFrame: 'error',
   });
 
   server.events.on('request:start', ({ request }) => {

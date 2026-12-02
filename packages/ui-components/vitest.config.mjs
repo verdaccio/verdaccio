@@ -13,6 +13,9 @@ export default defineConfig({
      * @see https://vitest.dev/config/#environment
      */
     environment: 'jsdom',
+    environmentOptions: {
+      jsdom: { url: 'http://localhost:9000/' },
+    },
     /**
      * Whether to expose global variables like `describe`, `it`, `expect`.
      * @see https://vitest.dev/config/#globals

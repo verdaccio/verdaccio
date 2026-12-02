@@ -1,5 +1,7 @@
 import type { Preview, StoryFn } from '@storybook/react-vite';
-import { initialize, mswLoader } from 'msw-storybook-addon';
+import { mswLoader } from 'msw-storybook-addon/csf3';
+import { setupWorker } from 'msw/browser';
+import type { HttpNetworkFrame } from 'msw/experimental';
 import React from 'react';
 
 import {
@@ -31,21 +33,19 @@ export const withMuiTheme = (Story: StoryFn) => (
   </TranslatorProvider>
 );
 
-/*
- * Initializes MSW
- */
-initialize({
-  onUnhandledRequest: ({ url, method }) => {
-    const pathname = new URL(url).pathname;
-    if (pathname.startsWith('/my-specific-api-path')) {
-      console.error(`Unhandled ${method} request to ${url}.
-
-        This exception has been only logged in the console, however, it's strongly recommended to resolve this error as you don't want unmocked data in Storybook stories.
-
-        If you wish to mock an error response, please refer to this guide: https://mswjs.io/docs/recipes/mocking-error-responses
-      `);
-    }
-  },
+const loadMsw = mswLoader(async () => {
+  const worker = setupWorker();
+  await worker.start({
+    async onUnhandledFrame({ frame, defaults }) {
+      if (frame.protocol !== 'http') return;
+      const { request } = (frame as HttpNetworkFrame).data;
+      if (new URL(request.url).pathname.includes('/-/verdaccio/')) {
+        await defaults.error();
+        throw new Error(`Missing Storybook handler for ${request.method} ${request.url}`);
+      }
+    },
+  });
+  return worker;
 });
 
 /*
@@ -62,7 +62,7 @@ const preview: Preview = {
     },
   },
   decorators: [withMuiTheme],
-  loaders: [mswLoader],
+  loaders: [loadMsw],
 };
 
 export default preview;
