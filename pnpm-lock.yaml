@@ -351,6 +351,9 @@ importers:
         specifier: 4.0.0-rc.4
         version: 4.0.0-rc.4(typanion@3.14.0)
     devDependencies:
+      '@verdaccio/test-helper':
+        specifier: workspace:5.0.0-next-9.48
+        version: link:../tools/helpers
       '@verdaccio/types':
         specifier: workspace:14.0.0-next-9.20
         version: link:../core/types

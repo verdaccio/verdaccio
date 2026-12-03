@@ -32,6 +32,28 @@ const checkDefaultUplink = (config) => {
 };
 
 describe('check basic content parsed file', () => {
+  test('keeps signing keys and security overrides isolated between configurations', () => {
+    const defaults = structuredClone(defaultSecurity);
+    const first = new Config({
+      ...getDefaultConfig(),
+      configPath: '/config/first.yaml',
+      security: { signing: { key: 'first.pem', previous: [{ key: 'old.pem' }] } },
+    } as any);
+    const second = new Config({
+      ...getDefaultConfig(),
+      configPath: '/config/second.yaml',
+      security: { signing: { key: 'second.pem' } },
+    } as any);
+    const unsigned = new Config({
+      ...getDefaultConfig(),
+      configPath: '/config/unsigned.yaml',
+    } as any);
+    expect(first.security.signing?.key).toBe('first.pem');
+    expect(second.security.signing).toEqual({ key: 'second.pem' });
+    expect(unsigned.security.signing).toBeUndefined();
+    expect(defaultSecurity).toEqual(defaults);
+  });
+
   const checkDefaultConfPackages = (config) => {
     // auth
     expect(isObject(config.auth)).toBeTruthy();

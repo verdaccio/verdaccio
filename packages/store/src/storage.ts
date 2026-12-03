@@ -66,6 +66,13 @@ import { cleanUpReadme, isDeprecatedManifest, tagVersion, tagVersionNext } from 
 import { type Filters, applyManifestFilters, loadFilterPlugins } from './filter-pipeline';
 import { isPublishablePackage } from './lib/publish-utils';
 import {
+  type RegistrySigner,
+  checkTarballIntegrity,
+  hashTarball,
+  loadRegistryPublicKey,
+  loadRegistrySigner,
+} from './lib/signing';
+import {
   STORAGE,
   cleanUpLinksRef,
   generatePackageTemplate,
@@ -93,6 +100,12 @@ import type { IGetPackageOptionsNext, OwnerManifestBody } from './type';
 const debug = buildDebug('verdaccio:storage');
 // registry signing keys rotate every few years; refresh hourly
 const REGISTRY_KEYS_TTL = 60 * 60 * 1000;
+
+export interface SignPackageResult {
+  signed: string[];
+  skipped: string[];
+  errors: { version: string; message: string }[];
+}
 
 export const noSuchFile = 'ENOENT';
 export const resourceNotAvailable = 'EAGAIN';
@@ -123,6 +136,8 @@ class Storage {
   public readonly logger: Logger;
   public readonly uplinks: ProxyInstanceList;
   private registryKeysCache?: { keys: RegistryKey[] | null; expires: number };
+  private signer?: RegistrySigner;
+  private signingKeys: RegistryKey[] = [];
   private searchService: Search;
   private stageStorage: StageStorage | null = null;
   private tarballMetadata: TarballMetadataService | null = null;
@@ -870,6 +885,20 @@ class Storage {
    */
   public async init(config: Config): Promise<void> {
     if (this.localStorage === null) {
+      if (config.flags?.signatures && config.security?.signing?.key !== undefined) {
+        const signing = config.security.signing;
+        this.signer = await loadRegistrySigner(signing, config.configPath);
+        if (signing.previous !== undefined && !Array.isArray(signing.previous)) {
+          throw new Error('security.signing.previous must be an array of keys');
+        }
+        this.signingKeys = [
+          this.signer.registryKey,
+          ...(await Promise.all(
+            (signing.previous ?? []).map((key) => loadRegistryPublicKey(key, config.configPath))
+          )),
+        ];
+        this.logger.info({ keyid: this.signingKeyId }, 'registry signing key loaded @{keyid}');
+      }
       this.localStorage = new LocalStorage(this.config, this.logger);
       await this.localStorage.init();
       debug('local init storage initialized');
@@ -1156,13 +1185,88 @@ class Storage {
     });
   }
 
-  /** Signing keys of every uplink merged by keyid, for `GET /-/npm/v1/keys`; null when none has keys. */
+  public get signingKeyId(): string | undefined {
+    return this.signer?.registryKey.keyid;
+  }
+
+  /** Signs only locally published versions, keeping the package lock through the metadata write. */
+  public async signPackage(name: string, { dryRun = false } = {}): Promise<SignPackageResult> {
+    const signer = this.signer;
+    if (!signer) {
+      throw errorUtils.getBadRequest('flags.signatures and security.signing.key are required');
+    }
+    const result: SignPackageResult = { signed: [], skipped: [], errors: [] };
+    const signVersions = async (manifest: Manifest): Promise<Manifest | undefined> => {
+      for (const [version, metadata] of Object.entries(manifest.versions)) {
+        try {
+          const filename = tarballUtils.extractTarballFromUrl(metadata.dist.tarball);
+          if (
+            !Object.hasOwn(manifest._attachments ?? {}, filename) ||
+            Object.hasOwn(manifest._distfiles ?? {}, filename)
+          ) {
+            result.skipped.push(version);
+            continue;
+          }
+          this.checkSigningMetadata(name, version, metadata);
+          const stream = await this.getLocalTarball(name, filename, {
+            signal: new AbortController().signal,
+          });
+          const hashes = await hashTarball(stream);
+          checkTarballIntegrity(metadata.dist, hashes);
+          checkTarballIntegrity({ shasum: manifest._attachments[filename].shasum }, hashes);
+          if (
+            metadata.dist.signatures?.length === 1 &&
+            metadata.dist.integrity === hashes.integrity &&
+            signer.verify(name, version, hashes.integrity, metadata.dist.signatures[0])
+          ) {
+            result.skipped.push(version);
+            continue;
+          }
+          const signature = await signer.sign(name, version, hashes.integrity);
+          if (!dryRun) {
+            metadata.dist = { ...metadata.dist, ...hashes, signatures: [signature] };
+          }
+          result.signed.push(version);
+        } catch (err: any) {
+          result.errors.push({ version, message: err.message });
+          this.logger.warn(
+            { name, version, err },
+            'could not sign @{name}@@{version}: @{err.message}'
+          );
+        }
+      }
+      return result.signed.length > 0 ? manifest : undefined;
+    };
+    if (dryRun) {
+      await signVersions(await this.getPackageLocalMetadata(name));
+    } else {
+      await this.updatePackage(name, signVersions);
+    }
+    return result;
+  }
+
+  private checkSigningMetadata(name: string, version: string, metadata: Version): void {
+    if (
+      metadata.name !== name ||
+      metadata.version !== version ||
+      !validationUtils.isObject(metadata.dist)
+    ) {
+      throw errorUtils.getBadRequest('package identity and dist are required for registry signing');
+    }
+  }
+
+  /** Registry keys precede uplink keys; the first occurrence of a keyid wins. */
   public async getRegistryKeys(): Promise<RegistryKey[] | null> {
     if (this.registryKeysCache && this.registryKeysCache.expires > Date.now()) {
       return this.registryKeysCache.keys;
     }
     // a complete answer is cached for the TTL, with or without keys; failures are retried
     const byKeyId = new Map<string, RegistryKey>();
+    for (const key of this.signingKeys ?? []) {
+      if (!byKeyId.has(key.keyid)) {
+        byKeyId.set(key.keyid, key);
+      }
+    }
     let complete = true;
     let lastError: Error | undefined;
     for (const uplinkName of Object.keys(this.uplinks)) {
@@ -1562,6 +1666,23 @@ class Storage {
     }
     const buffer = this.getBufferManifest(body._attachments[firstAttachmentKey].data as string);
 
+    if (this.signer) {
+      const metadata = versions[versionToPublish];
+      this.checkSigningMetadata(name, versionToPublish, metadata);
+      let filename: string;
+      try {
+        filename = tarballUtils.extractTarballFromUrl(metadata.dist.tarball);
+      } catch {
+        throw errorUtils.getBadRequest('invalid dist.tarball for registry signing');
+      }
+      if (filename !== tarballName) {
+        throw errorUtils.getBadRequest('dist.tarball does not match the published attachment');
+      }
+      const hashes = await hashTarball(buffer);
+      checkTarballIntegrity(metadata.dist, hashes);
+      Object.assign(metadata.dist, hashes);
+    }
+
     try {
       // we check if package exist already locally
       const localManifest = await this.getPackagelocalByName(name);
@@ -1858,6 +1979,11 @@ class Storage {
         metadata.dist.fileCount = tarballStats.fileCount;
         metadata.dist.unpackedSize = tarballStats.unpackedSize;
       }
+      if (this.signer) {
+        metadata.dist.signatures = [
+          await this.signer.sign(name, version, metadata.dist.integrity!),
+        ];
+      }
 
       // if uploaded tarball has a different shasum, it's very likely that we
       // have some kind of error
@@ -2039,7 +2165,7 @@ class Storage {
    */
   private async updatePackage(
     name: string,
-    updateHandler: (manifest: Manifest) => Promise<Manifest>
+    updateHandler: (manifest: Manifest) => Promise<Manifest | undefined>
   ): Promise<Manifest> {
     const storage: pluginUtils.StorageHandler = this.getPrivatePackageStorage(name);
 
@@ -2051,6 +2177,9 @@ class Storage {
     // then, so a later write can overwrite an owner change committed in between.
     return storage.updatePackage(name, async (manifest: Manifest): Promise<Manifest> => {
       const updated = await updateHandler(manifest);
+      if (!updated) {
+        return manifest;
+      }
       try {
         await this.writePackage(name, normalizePackage(updated));
       } catch (err: any) {
