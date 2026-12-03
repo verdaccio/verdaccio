@@ -63,7 +63,6 @@ export function generatePublishNewVersionManifest(
         },
       },
     },
-    access: null,
     readme,
     _attachments: {
       [`${pkgName}-${version}.tgz`]: {

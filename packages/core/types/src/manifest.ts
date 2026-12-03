@@ -196,8 +196,8 @@ export interface FullRemoteManifest {
   readme?: string;
   /** store star assigned to this packages by users */
   users?: PackageUsers;
-  // TODO: not clear what access exactly means
-  access?: any;
+  /** access level of the package, either public or restricted */
+  access?: 'public' | 'restricted';
   bugs?: { url: string };
   license?: string;
   homepage?: string;
