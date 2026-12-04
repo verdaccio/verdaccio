@@ -260,9 +260,16 @@ export interface APITokenOptions {
   basicLogin?: boolean;
 }
 
+export interface SigningKeyConf {
+  /** Path to a PEM key, relative to the configuration file. */
+  key: string;
+  expires?: string;
+}
+
 export interface Security {
   web: JWTOptions;
   api: APITokenOptions;
+  signing?: SigningKeyConf & { previous?: SigningKeyConf[] };
 }
 
 export type ReadmeOptions = 'latest' | 'tagged' | 'all';

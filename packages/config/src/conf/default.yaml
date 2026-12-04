@@ -189,6 +189,12 @@ server:
 # Security settings
 # https://verdaccio.org/docs/configuration#security
 # security:
+#   signing: # requires flags.signatures; paths are relative to this config file
+#     key: ./keys/registry-private.pem # EC P-256 private key, supplied by the operator
+#     expires: '2030-01-01T00:00:00Z' # optional; rotate before this date
+#     previous:
+#       - key: ./keys/previous-public.pem # retain keys needed by older signatures
+#         expires: '2029-01-01T00:00:00Z'
 #   api:
 #     legacy: true
 #     basicLogin: true # accept Basic auth on the login endpoint only, set false to disable
@@ -301,7 +307,7 @@ log:
 #  stage: false
 #  # Two-factor authentication (TOTP). Requires a storage plugin with token support.
 #  tfa: false
-#  # Serve the uplinks' signing keys and attestations so `npm audit signatures` works through the registry.
+#  # Serve uplink keys/attestations; security.signing.key also enables signing local publications.
 #  signatures: false
 #  # Experimental: read tarballs in the background for dist.fileCount/unpackedSize
 #  # and per-version READMEs in the web UI.

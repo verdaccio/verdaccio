@@ -73,7 +73,7 @@ class Config implements AppConfig {
     this.configPath = config.configPath;
     debug('config path: %s', this.configPath);
     this.plugins = config.plugins;
-    this.security = merge(defaultSecurity, config.security);
+    this.security = merge({}, defaultSecurity, config.security);
     this.server = merge({}, defaultServerSettings, config.server);
     this.flags = {
       changePassword: config.flags?.changePassword ?? false,

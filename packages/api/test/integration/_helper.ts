@@ -27,7 +27,7 @@ import {
   generatePackageMetadata,
   initializeServer as initializeServerHelper,
 } from '@verdaccio/test-helper';
-import type { Author, GenericBody } from '@verdaccio/types';
+import type { Author, ConfigYaml, GenericBody } from '@verdaccio/types';
 
 import apiMiddleware from '../../src';
 
@@ -46,8 +46,11 @@ export async function initializeServer(configName: string): Promise<Application>
   return initializeServerHelper(config, [apiMiddleware], Storage);
 }
 
-export async function initializeServerWithContext(configName: string) {
-  const configObject = getConf(configName);
+export async function initializeServerWithContext(
+  configName: string,
+  overrides: Partial<ConfigYaml> = {}
+) {
+  const configObject = { ...getConf(configName), ...overrides };
   const app = express();
   const logger = await setup(configObject.log ?? {});
   const config = new Config(configObject);
