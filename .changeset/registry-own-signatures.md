@@ -13,7 +13,9 @@ Verdaccio computes SHA-512 integrity from each published tarball, rejects
 mismatched client checksums before saving the version, and creates the registry
 signature, including when approving staged publications. It exposes its public
 keys ahead of uplink keys at `/-/npm/v1/keys`. Uplink versions retain their
-original signatures. Publication behavior is unchanged without the flag or key.
+original signatures. Publication behavior is unchanged without the flag or key;
+a `security.signing` section configured while the flag is off is ignored and
+reported with a warning at startup.
 
 Before enabling a live registry with existing local packages, back up storage
 and run `verdaccio-admin storage sign --dry-run`, then `storage sign --yes`, with

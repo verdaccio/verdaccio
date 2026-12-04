@@ -900,6 +900,10 @@ class Storage {
           )),
         ];
         this.logger.info({ keyid: this.signingKeyId }, 'registry signing key loaded @{keyid}');
+      } else if (!config.flags?.signatures && config.security?.signing !== undefined) {
+        this.logger.warn(
+          'security.signing is ignored while flags.signatures is disabled: published packages are not signed'
+        );
       }
       this.localStorage = new LocalStorage(this.config, this.logger);
       await this.localStorage.init();

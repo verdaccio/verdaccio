@@ -150,6 +150,31 @@ describe('registry key configuration', () => {
     ).rejects.toThrow('security.signing.previous[0].expires must be an ISO 8601');
   });
 
+  test.each([
+    [false, { key }, true],
+    [false, undefined, false],
+    [true, { key }, false],
+  ])(
+    'warns about an ignored signing key (flag %s, signing %o): %s',
+    async (flag, signing, warns) => {
+      const config = new Config({
+        ...getDefaultConfig(),
+        configPath: path.join(directory, 'config.yaml'),
+        storage: path.join(directory, 'storage'),
+        flags: { signatures: flag },
+        security: { signing },
+      } as any);
+      const instance = new Storage(config, await setup({ level: 'fatal' }));
+      const warn = vi.spyOn(instance.logger, 'warn');
+      await instance.init(config);
+      const ignored = warn.mock.calls.filter(([message]) =>
+        String(message).includes('security.signing is ignored')
+      );
+      expect(ignored).toHaveLength(warns ? 1 : 0);
+      expect(instance.signingKeyId).toBe(flag ? keyid : undefined);
+    }
+  );
+
   test('stops signing when the active key expires after startup', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2030-01-01T00:00:00Z'));
