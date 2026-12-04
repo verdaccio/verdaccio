@@ -36,12 +36,12 @@ function sshFingerprint(publicKey: KeyObject): string {
   return `SHA256:${createHash('sha256').update(blob).digest('base64').replace(/=+$/, '')}`;
 }
 
-function registryKeyOf(publicKey: KeyObject, expires?: string): RegistryKey {
+function registryKeyOf(publicKey: KeyObject, option: string, expires?: string): RegistryKey {
   if (
     publicKey.asymmetricKeyType !== 'ec' ||
     publicKey.asymmetricKeyDetails?.namedCurve !== 'prime256v1'
   ) {
-    throw new Error('security.signing requires EC P-256 (prime256v1) keys');
+    throw new Error(`${option}.key must be an EC P-256 (prime256v1) key`);
   }
   if (
     expires !== undefined &&
@@ -50,7 +50,7 @@ function registryKeyOf(publicKey: KeyObject, expires?: string): RegistryKey {
       !Number.isFinite(Date.parse(expires)) ||
       new Date(expires).toISOString().slice(0, 19) !== expires.slice(0, 19))
   ) {
-    throw new Error('security.signing.expires must be an ISO 8601 UTC timestamp');
+    throw new Error(`${option}.expires must be an ISO 8601 UTC timestamp`);
   }
   return {
     expires: expires ?? null,
@@ -61,20 +61,40 @@ function registryKeyOf(publicKey: KeyObject, expires?: string): RegistryKey {
   };
 }
 
-async function readKey(config: SigningKeyConf, configPath: string): Promise<Buffer> {
+async function readKey(
+  config: SigningKeyConf,
+  configPath: string,
+  option: string
+): Promise<Buffer> {
   if (typeof config?.key !== 'string' || !config.key) {
-    throw new Error('security.signing.key must be a path to a PEM key');
+    throw new Error(`${option}.key must be a path to a PEM key`);
   }
-  return readFile(resolve(dirname(configPath), config.key));
+  const file = resolve(dirname(configPath), config.key);
+  try {
+    return await readFile(file);
+  } catch (err: any) {
+    throw new Error(`${option}.key cannot be read from ${file}: ${err.message}`, { cause: err });
+  }
+}
+
+// names the option in the error: the raw OpenSSL message does not say which key failed
+function parseKey(option: string, parse: () => KeyObject): KeyObject {
+  try {
+    return parse();
+  } catch (err: any) {
+    throw new Error(`${option}.key is not a valid PEM key: ${err.message}`, { cause: err });
+  }
 }
 
 export async function loadRegistrySigner(
   config: SigningKeyConf,
-  configPath: string
+  configPath: string,
+  option = 'security.signing'
 ): Promise<RegistrySigner> {
-  const privateKey = createPrivateKey(await readKey(config, configPath));
+  const pem = await readKey(config, configPath, option);
+  const privateKey = parseKey(option, () => createPrivateKey(pem));
   const publicKey = createPublicKey(privateKey);
-  const registryKey = registryKeyOf(publicKey, config.expires);
+  const registryKey = registryKeyOf(publicKey, option, config.expires);
   const assertActive = () => {
     if (registryKey.expires && Date.now() >= Date.parse(registryKey.expires)) {
       throw errorUtils.getServiceUnavailable('registry signing key has expired');
@@ -108,9 +128,20 @@ export async function loadRegistrySigner(
 /** Previous keys may be public PEMs; their private material is never needed for rotation. */
 export async function loadRegistryPublicKey(
   config: SigningKeyConf,
-  configPath: string
+  configPath: string,
+  option = 'security.signing'
 ): Promise<RegistryKey> {
-  return registryKeyOf(createPublicKey(await readKey(config, configPath)), config.expires);
+  const pem = await readKey(config, configPath, option);
+  return registryKeyOf(
+    parseKey(option, () => createPublicKey(pem)),
+    option,
+    config.expires
+  );
+}
+
+/** True when `declared` is, or lists among several hashes, the sha512 `integrity`. */
+export function matchesIntegrity(declared: unknown, integrity: string): boolean {
+  return typeof declared === 'string' && declared.split(/\s+/).includes(integrity);
 }
 
 export async function hashTarball(content: Buffer | AsyncIterable<Uint8Array>) {
@@ -132,7 +163,7 @@ export function checkTarballIntegrity(
   dist: Partial<Pick<Dist, 'integrity' | 'shasum'>>,
   hashes: { integrity: string; shasum: string }
 ) {
-  if (dist.integrity !== undefined && dist.integrity !== hashes.integrity) {
+  if (dist.integrity !== undefined && !matchesIntegrity(dist.integrity, hashes.integrity)) {
     throw errorUtils.getBadRequest('tarball does not match dist.integrity');
   }
   if (dist.shasum !== undefined && dist.shasum !== hashes.shasum) {

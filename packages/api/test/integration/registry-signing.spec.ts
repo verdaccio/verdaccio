@@ -40,6 +40,23 @@ async function server() {
   return { ...context, authorization: `Bearer ${token}` };
 }
 
+// signatures.yaml proxies npmjs and a mirror, whose keys are mocked per test
+async function serverWithUplinks() {
+  const context = await initializeServerWithContext('signatures.yaml', {
+    security: { signing: { key } } as any,
+  });
+  directories.push(context.config.storage!);
+  return context;
+}
+
+const uplinkKey = (keyid: string) => ({
+  expires: null,
+  keyid,
+  keytype: 'ecdsa-sha2-nistp256',
+  scheme: 'ecdsa-sha2-nistp256',
+  key: `key-${keyid}`,
+});
+
 async function verify(app: any, name: string, dist: Dist) {
   const response = await supertest(app).get('/-/npm/v1/keys').expect(200);
   expect(response.body.keys).toHaveLength(1);
@@ -59,6 +76,28 @@ async function verify(app: any, name: string, dist: Dist) {
 }
 
 describe('registry signing over HTTP', () => {
+  test('serves the registry key ahead of the uplink keys and never an uplink key under its id', async () => {
+    const { app, storage } = await serverWithUplinks();
+    const own = storage.signingKeyId;
+    nock('https://registry.npmjs.org')
+      .get('/-/npm/v1/keys')
+      .reply(200, { keys: [uplinkKey('SHA256:npmjs'), uplinkKey(own!)] });
+    nock('https://mirror.example.test').get('/-/npm/v1/keys').reply(404);
+
+    const response = await supertest(app).get('/-/npm/v1/keys').expect(200);
+    expect(response.body.keys.map((item: any) => item.keyid)).toEqual([own, 'SHA256:npmjs']);
+    expect(response.body.keys[0].key).not.toBe(`key-${own}`);
+  });
+
+  test('serves the registry key when no uplink publishes keys', async () => {
+    const { app, storage } = await serverWithUplinks();
+    nock('https://registry.npmjs.org').get('/-/npm/v1/keys').reply(404);
+    nock('https://mirror.example.test').get('/-/npm/v1/keys').reply(404);
+
+    const response = await supertest(app).get('/-/npm/v1/keys').expect(200);
+    expect(response.body.keys.map((item: any) => item.keyid)).toEqual([storage.signingKeyId]);
+  });
+
   test.each(['local-signed', '@scope/local-signed'])(
     'serves verifiable full and abbreviated metadata for %s and preserves it on deprecation',
     async (name) => {

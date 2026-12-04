@@ -894,7 +894,9 @@ class Storage {
         this.signingKeys = [
           this.signer.registryKey,
           ...(await Promise.all(
-            (signing.previous ?? []).map((key) => loadRegistryPublicKey(key, config.configPath))
+            (signing.previous ?? []).map((key, index) =>
+              loadRegistryPublicKey(key, config.configPath, `security.signing.previous[${index}]`)
+            )
           )),
         ];
         this.logger.info({ keyid: this.signingKeyId }, 'registry signing key loaded @{keyid}');

@@ -123,6 +123,33 @@ describe('registry key configuration', () => {
     await expect(storage(true, { key: 'missing.pem' })).rejects.toThrow('ENOENT');
   });
 
+  test('names the option of the key that cannot be used', async () => {
+    const rsa = path.join(directory, 'rsa.pem');
+    await writeFile(
+      rsa,
+      generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
+        type: 'pkcs8',
+        format: 'pem',
+      })
+    );
+    await writeFile(path.join(directory, 'text.pem'), 'not a key');
+    await expect(storage(true, { key: rsa })).rejects.toThrow(
+      'security.signing.key must be an EC P-256'
+    );
+    await expect(storage(true, { key: 'text.pem' })).rejects.toThrow(
+      'security.signing.key is not a valid PEM key'
+    );
+    await expect(storage(true, { key: 'missing.pem' })).rejects.toThrow(
+      `security.signing.key cannot be read from ${path.join(directory, 'missing.pem')}`
+    );
+    await expect(
+      storage(true, { key, previous: [{ key: publicKey }, { key: rsa }] })
+    ).rejects.toThrow('security.signing.previous[1].key must be an EC P-256');
+    await expect(
+      storage(true, { key, previous: [{ key: publicKey, expires: 'soon' }] })
+    ).rejects.toThrow('security.signing.previous[0].expires must be an ISO 8601');
+  });
+
   test('stops signing when the active key expires after startup', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2030-01-01T00:00:00Z'));
@@ -153,6 +180,27 @@ describe('publishing and backfilling signatures', () => {
       expect(signer.verify(name, '1.0.0', dist.integrity!, dist.signatures![0])).toBe(true);
     }
   );
+
+  test('accepts an integrity listing several hashes and stores the sha512 it signed', async () => {
+    const instance = await storage();
+    const data = manifest();
+    const { integrity, shasum } = data.versions['1.0.0'].dist;
+    const sha1 = `sha1-${Buffer.from(shasum, 'hex').toString('base64')}`;
+    data.versions['1.0.0'].dist.integrity = `${sha1} ${integrity}`;
+    await publish(instance, data);
+    const dist = (await stored(instance)).versions['1.0.0'].dist;
+    expect(dist.integrity).toBe(integrity);
+    const signer = await loadRegistrySigner({ key }, '');
+    expect(signer.verify('local-package', '1.0.0', integrity!, dist.signatures![0])).toBe(true);
+  });
+
+  test('rejects an integrity whose hashes do not include the sha512 of the tarball', async () => {
+    const instance = await storage();
+    const data = manifest();
+    const sha1 = `sha1-${Buffer.from(data.versions['1.0.0'].dist.shasum, 'hex').toString('base64')}`;
+    data.versions['1.0.0'].dist.integrity = `${sha1} sha512-wrong`;
+    await expect(publish(instance, data)).rejects.toMatchObject({ statusCode: 400 });
+  });
 
   test.each(['integrity', 'shasum', 'name', 'version', 'tarball'])(
     'rejects a mismatched %s before persisting a version or tag',
