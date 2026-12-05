@@ -68,9 +68,8 @@ export function getLatestVersion(manifest: Manifest, versions: string[]): string
  * Set the latest tag if dist-tags/latest is missing.
  * The last stable version available is used when possible.
  * Otherwise, it uses the latest version not found in dist-tags.
- * When the original latest version is known, only stable versions of its major
- * line are considered, so latest never jumps to another release track or to a
- * pre-release; if none remains, latest stays unset.
+ * When the original latest version is known, the newest stable version of its
+ * major line is preferred; otherwise the rules above apply, so latest is kept.
  */
 export function setupLatestTag(manifest: Manifest, originalLatest?: string): void {
   const distTags = manifest[DIST_TAGS];
@@ -84,32 +83,39 @@ export function setupLatestTag(manifest: Manifest, originalLatest?: string): voi
     return;
   }
 
+  // Prefer the newest stable version on the original latest's major line, even
+  // when a custom tag (e.g. latest-5) also points to it.
+  if (originalLatest && semver.valid(originalLatest)) {
+    const originalMajor = semver.major(originalLatest);
+    const sameLineVersion = getLatestVersion(
+      manifest,
+      versions.filter(
+        (v) => semver.valid(v) && semver.major(v) === originalMajor && !semver.prerelease(v)
+      )
+    );
+    if (sameLineVersion) {
+      debug(
+        'reassigned latest tag to same-major version %s for %s',
+        sameLineVersion,
+        manifest.name
+      );
+      distTags.latest = sameLineVersion;
+      return;
+    }
+  }
+
   const distTagsVersions = Object.values(distTags);
-  const originalMajor =
-    originalLatest && semver.valid(originalLatest) ? semver.major(originalLatest) : undefined;
-  const sameLineVersions = versions.filter(
-    (v) => semver.valid(v) && (originalMajor === undefined || semver.major(v) === originalMajor)
-  );
-  const untaggedVersions = sameLineVersions.filter((v) => !distTagsVersions.includes(v));
-  if (untaggedVersions.length === 0 && originalMajor === undefined) {
+  const untaggedVersions = versions.filter((v) => semver.valid(v) && !distTagsVersions.includes(v));
+  if (untaggedVersions.length === 0) {
     return;
   }
 
-  // Try stable versions first (no "-next" or "-beta", etc.).
-  // Within the original latest's major line, a stable version may be latest
-  // even when a custom tag (e.g. latest-5) also points to it.
-  const stableVersions = (originalMajor === undefined ? untaggedVersions : sameLineVersions).filter(
-    (v) => !semver.prerelease(v)
-  );
+  // Try stable versions first (no "-next" or "-beta", etc.)
+  const stableVersions = untaggedVersions.filter((v) => !semver.prerelease(v));
   const latestStableVersion = getLatestVersion(manifest, stableVersions);
   if (latestStableVersion) {
     debug('reassigned latest tag to stable version %s for %s', latestStableVersion, manifest.name);
     distTags.latest = latestStableVersion;
-    return;
-  }
-
-  // No same-major stable version: leave latest unset rather than pick a pre-release
-  if (originalMajor !== undefined) {
     return;
   }
 

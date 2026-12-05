@@ -157,11 +157,11 @@ describe('setupLatestTag', () => {
       expect(manifest[DIST_TAGS].latest).toBe('5.2.0');
     });
 
-    test('removes latest when no version of the same major line remains', () => {
+    test('falls back to another major line when none of the same major remains', () => {
       const manifest = multiTrack();
       delete manifest.versions['5.2.0'];
       setupLatestTag(manifest, '5.2.1');
-      expect(manifest[DIST_TAGS].latest).toBeUndefined();
+      expect(manifest[DIST_TAGS].latest).toBe('4.22.2');
     });
 
     test('picks a same-major stable version even when a custom tag references it', () => {
@@ -172,13 +172,13 @@ describe('setupLatestTag', () => {
       expect(manifest[DIST_TAGS]['latest-5']).toBe('5.2.0');
     });
 
-    test('removes latest instead of picking a same-major pre-release', () => {
+    test('prefers a stable version of another major over a same-major pre-release', () => {
       const manifest = multiTrack();
       delete manifest.versions['5.2.0'];
       manifest.versions['5.3.0-beta.1'] = { name: 'test-pkg', version: '5.3.0-beta.1' } as any;
       manifest.time['5.3.0-beta.1'] = '2026-06-01T00:00:00.000Z';
       setupLatestTag(manifest, '5.2.1');
-      expect(manifest[DIST_TAGS].latest).toBeUndefined();
+      expect(manifest[DIST_TAGS].latest).toBe('4.22.2');
     });
 
     test('ignores the major line when the original latest is not a valid version', () => {
