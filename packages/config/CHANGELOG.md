@@ -1,5 +1,12 @@
 # @verdaccio/config
 
+## 8.4.2
+
+### Patch Changes
+
+- Updated dependencies [a9918ab]
+  - @verdaccio/core@8.4.2
+
 ## 8.4.1
 
 ### Patch Changes

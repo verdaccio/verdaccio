@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/hooks",
-  "version": "8.1.9",
+  "version": "8.1.10",
   "description": "Verdaccio Hooks",
   "keywords": [
     "enterprise",
@@ -55,14 +55,14 @@
     "build": "vite build && tsc --emitDeclarationOnly -p tsconfig.build.json"
   },
   "dependencies": {
-    "@verdaccio/core": "workspace:8.4.1",
-    "@verdaccio/logger": "workspace:8.1.8",
+    "@verdaccio/core": "workspace:8.4.2",
+    "@verdaccio/logger": "workspace:8.1.9",
     "debug": "4.4.3",
     "got": "15.1.0",
     "handlebars": "4.7.10"
   },
   "devDependencies": {
-    "@verdaccio/config": "workspace:8.4.1",
+    "@verdaccio/config": "workspace:8.4.2",
     "@verdaccio/test-helper": "workspace:*",
     "@verdaccio/types": "workspace:13.1.1",
     "nock": "14.0.17",

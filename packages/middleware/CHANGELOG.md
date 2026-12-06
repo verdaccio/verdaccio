@@ -1,5 +1,14 @@
 # @verdaccio/middleware
 
+## 8.2.3
+
+### Patch Changes
+
+- Updated dependencies [a9918ab]
+  - @verdaccio/core@8.4.2
+  - @verdaccio/config@8.4.2
+  - @verdaccio/url@13.1.9
+
 ## 8.2.2
 
 ### Patch Changes
