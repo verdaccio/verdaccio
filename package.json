@@ -73,7 +73,7 @@
     "nock": "13.5.6",
     "npm-run-all2": "8.0.4",
     "oxfmt": "0.73.0",
-    "oxlint": "1.88.0",
+    "oxlint": "1.95.0",
     "rimraf": "5.0.10",
     "semver": "7.8.6",
     "supertest": "7.3.1",
