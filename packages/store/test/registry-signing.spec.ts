@@ -150,6 +150,18 @@ describe('registry key configuration', () => {
     ).rejects.toThrow('security.signing.previous[0].expires must be an ISO 8601');
   });
 
+  test('rejects a key that is not a path and previous keys that are not a list', async () => {
+    await expect(storage(true, { key: 42 } as any)).rejects.toThrow(
+      'security.signing.key must be a path to a PEM key'
+    );
+    await expect(storage(true, { key: '' })).rejects.toThrow(
+      'security.signing.key must be a path to a PEM key'
+    );
+    await expect(storage(true, { key, previous: { key: publicKey } } as any)).rejects.toThrow(
+      'security.signing.previous must be an array of keys'
+    );
+  });
+
   test.each([
     [false, { key }, true],
     [false, undefined, false],
@@ -242,6 +254,17 @@ describe('publishing and backfilling signatures', () => {
     }
   );
 
+  test('rejects a dist.tarball that is not a URL', async () => {
+    const instance = await storage();
+    const data = manifest();
+    data.versions['1.0.0'].dist.tarball = 'not a url';
+    await expect(publish(instance, data)).rejects.toMatchObject({
+      statusCode: 400,
+      message: 'invalid dist.tarball for registry signing',
+    });
+    await expect(stored(instance)).rejects.toMatchObject({ statusCode: 404 });
+  });
+
   test.each([false, true])(
     'preserves existing behavior without an active signer (flag %s)',
     async (flag) => {
@@ -307,6 +330,26 @@ describe('publishing and backfilling signatures', () => {
       errors: [],
     });
     expect((await stored(instance)).versions['2.0.0']).toEqual(mixed.versions['2.0.0']);
+  });
+
+  test('tolerates a manifest without attachment or distfile records', async () => {
+    const original = await storage(false);
+    await publish(original);
+    const local = await stored(original);
+    const instance = await storage();
+    const read = vi.spyOn(instance, 'getPackageLocalMetadata');
+    read.mockResolvedValueOnce({ ...local, _attachments: undefined } as unknown as Manifest);
+    expect(await instance.signPackage(local.name, { dryRun: true })).toEqual({
+      signed: [],
+      skipped: ['1.0.0'],
+      errors: [],
+    });
+    read.mockResolvedValueOnce({ ...local, _distfiles: undefined } as unknown as Manifest);
+    expect(await instance.signPackage(local.name, { dryRun: true })).toEqual({
+      signed: ['1.0.0'],
+      skipped: [],
+      errors: [],
+    });
   });
 
   test.each(['missing', 'corrupted'])(

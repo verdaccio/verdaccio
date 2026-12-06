@@ -127,6 +127,25 @@ describe('storage sign command', () => {
     expect(await readFile(file, 'utf8')).toBe(before);
   });
 
+  test('fails without signing when the operator cannot be authenticated', async () => {
+    const file = await fixture();
+    const before = await readFile(file, 'utf8');
+    const result = await run('--yes', '--user', 'nobody', '--password', 'wrong');
+    expect(result.code).toBe(1);
+    expect(result.err).not.toBe('');
+    expect(result.out).not.toContain('signed');
+    expect(await readFile(file, 'utf8')).toBe(before);
+  });
+
+  test('reports a package whose metadata cannot be read', async () => {
+    const file = await fixture();
+    await writeFile(file, '{ not json');
+    const result = await run('--yes');
+    expect(result.code).toBe(1);
+    expect(result.err).toContain('failed local-history:');
+    expect(result.out).toContain('0 signed, 0 skipped, 1 failed');
+  });
+
   test('fails clearly when signing is disabled', async () => {
     await configure(false);
     const result = await run('--yes');
