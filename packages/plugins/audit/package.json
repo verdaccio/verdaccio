@@ -63,7 +63,7 @@
     "@verdaccio/logger": "workspace:8.1.8",
     "@verdaccio/types": "workspace:13.1.1",
     "nock": "13.5.6",
-    "supertest": "7.3.1",
+    "supertest": "7.3.2",
     "vite": "8.3.8",
     "vitest": "5.1.1"
   },
