@@ -61,7 +61,7 @@
     "lodash": "4.18.1",
     "lowdb": "1.0.0",
     "mkdirp": "1.0.4",
-    "sanitize-filename": "1.6.4"
+    "sanitize-filename": "1.6.5"
   },
   "devDependencies": {
     "@types/node": "22.20.5",
