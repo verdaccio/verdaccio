@@ -30,6 +30,6 @@ An optional UTC `security.signing.expires` limits the active key's lifetime.
 Rotate before expiry and retain former public PEMs and their original expiry
 under `security.signing.previous`. Restart to load new keys. Invalid or expired
 active keys fail startup, and an active key that expires while running stops
-creating signatures. See `docs/registry-signatures.md` for the migration and
+creating signatures. See https://verdaccio.org/docs/signatures for the migration and
 rotation steps. Configurations in the same process now keep their security
 settings isolated rather than sharing mutated defaults.
