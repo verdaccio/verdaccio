@@ -48,6 +48,8 @@ minimumReleaseAgeExclude:
   - '@verdaccio/*'
   - '@verdaccio-scope/*'
   - 'verdaccio-*'
+  # Renovate security update: minimatch@11.0.10
+  - minimatch@11.0.10
   # Renovate security update: vite@8.0.16 || 8.2.4
   - vite@8.0.16 || 8.2.4
   # Security update: fast-uri GHSA-v2hh-gcrm-f6hx / GHSA-7p8r-x3mc-p8w7 (via ajv)
