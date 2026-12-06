@@ -1,5 +1,12 @@
 # @verdaccio/logger-commons
 
+## 8.1.9
+
+### Patch Changes
+
+- Updated dependencies [a9918ab]
+  - @verdaccio/core@8.4.2
+
 ## 8.1.8
 
 ### Patch Changes

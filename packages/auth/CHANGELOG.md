@@ -1,5 +1,16 @@
 # @verdaccio/auth
 
+## 8.1.9
+
+### Patch Changes
+
+- Updated dependencies [a9918ab]
+  - @verdaccio/core@8.4.2
+  - @verdaccio/config@8.4.2
+  - @verdaccio/loaders@8.1.9
+  - verdaccio-htpasswd@13.1.9
+  - @verdaccio/signature@8.1.9
+
 ## 8.1.8
 
 ### Patch Changes

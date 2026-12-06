@@ -1,5 +1,13 @@
 # @verdaccio/e2e-shared
 
+## 1.0.15
+
+### Patch Changes
+
+- Updated dependencies [a9918ab]
+  - @verdaccio/core@8.4.2
+  - @verdaccio/config@8.4.2
+
 ## 1.0.14
 
 ### Patch Changes
