@@ -30,8 +30,8 @@ minimumReleaseAgeExclude:
   - '@verdaccio/*'
   - '@verdaccio-scope/*'
   - 'verdaccio-*'
-  # Renovate security update: dompurify@3.4.16 || 3.4.17
-  - dompurify@3.4.16 || 3.4.17
+  # Renovate security update: dompurify@3.5.1
+  - dompurify@3.5.1
   # Renovate security update: handlebars@4.7.10
   - handlebars@4.7.10
   # Renovate security update: storybook@10.6.2
