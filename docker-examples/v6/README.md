@@ -11,6 +11,7 @@
 - [Docker + Nginx + Verdaccio](reverse_proxy/nginx/README.md)
 - [Docker + Apache + Verdaccio](proxy/apache-verdaccio/README.md)
 - [Docker + HTTPS Portal + Verdaccio](proxy/https-portal-example/README.md)
+- [Docker + Weeny.Cloud + Verdaccio](https://weeny.cloud/deploy/verdaccio)
 
 > Looking forward more examples with proxies.
 
