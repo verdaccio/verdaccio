@@ -103,20 +103,20 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(vitest@5.1.1)
       concurrently:
-        specifier: 10.0.7
-        version: 10.0.7
+        specifier: 10.1.0
+        version: 10.1.0
       cross-env:
         specifier: 7.0.3
         version: 7.0.3
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       husky:
         specifier: 8.0.3
         version: 8.0.3
       nock:
         specifier: 13.5.6
-        version: 13.5.6(supports-color@10.2.2)
+        version: 13.5.6(supports-color@11.0.0)
       npm-run-all2:
         specifier: 8.0.4
         version: 8.0.4
@@ -134,7 +134,7 @@ importers:
         version: 7.8.6
       supertest:
         specifier: 7.3.2
-        version: 7.3.2(supports-color@10.2.2)
+        version: 7.3.2(supports-color@11.0.0)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -158,7 +158,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/auth:
     dependencies:
@@ -176,7 +176,7 @@ importers:
         version: link:../signature
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       lodash:
         specifier: 4.18.1
         version: 4.18.1
@@ -195,16 +195,16 @@ importers:
         version: link:../core/types
       express:
         specifier: 4.22.3
-        version: 4.22.3(supports-color@10.2.2)
+        version: 4.22.3(supports-color@11.0.0)
       supertest:
         specifier: 7.3.2
-        version: 7.3.2(supports-color@10.2.2)
+        version: 7.3.2(supports-color@11.0.0)
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/config:
     dependencies:
@@ -213,7 +213,7 @@ importers:
         version: link:../core/core
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       js-yaml:
         specifier: 5.5.0
         version: 5.5.0
@@ -229,7 +229,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/core/core:
     dependencies:
@@ -260,7 +260,7 @@ importers:
         version: link:../types
       express:
         specifier: 4.22.3
-        version: 4.22.3(supports-color@10.2.2)
+        version: 4.22.3(supports-color@11.0.0)
       typedoc:
         specifier: 0.28.20
         version: 0.28.20(typescript@7.0.2)
@@ -269,7 +269,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/core/file-locking:
     dependencies:
@@ -285,7 +285,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/core/streams:
     devDependencies:
@@ -297,7 +297,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/core/tarball:
     dependencies:
@@ -309,7 +309,7 @@ importers:
         version: link:../url
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       gunzip-maybe:
         specifier: 1.4.2
         version: 1.4.2
@@ -328,7 +328,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/core/types:
     devDependencies:
@@ -349,7 +349,7 @@ importers:
         version: link:../core
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       validator:
         specifier: 13.15.35
         version: 13.15.35
@@ -362,7 +362,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/e2e/auth-memory:
     dependencies:
@@ -371,7 +371,7 @@ importers:
         version: link:../../core/core
       '@verdaccio/e2e-cli':
         specifier: ^2.10.4
-        version: 2.10.4(supports-color@10.2.2)
+        version: 2.10.4(supports-color@11.0.0)
       '@verdaccio/e2e-shared':
         specifier: workspace:*
         version: link:../shared
@@ -384,16 +384,16 @@ importers:
         version: 22.20.5
       verdaccio:
         specifier: 6.10.5
-        version: 6.10.5(supports-color@10.2.2)(typanion@3.14.0)
+        version: 6.10.5(supports-color@11.0.0)(typanion@3.14.0)
       vitest:
         specifier: ^5.0.5
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/e2e/local-storage-legacy:
     dependencies:
       '@verdaccio/e2e-cli':
         specifier: ^2.10.4
-        version: 2.10.4(supports-color@10.2.2)
+        version: 2.10.4(supports-color@11.0.0)
       '@verdaccio/e2e-shared':
         specifier: workspace:*
         version: link:../shared
@@ -403,10 +403,10 @@ importers:
         version: 22.20.5
       verdaccio:
         specifier: 6.10.5
-        version: 6.10.5(supports-color@10.2.2)(typanion@3.14.0)
+        version: 6.10.5(supports-color@11.0.0)(typanion@3.14.0)
       vitest:
         specifier: ^5.0.5
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/e2e/shared:
     dependencies:
@@ -425,7 +425,7 @@ importers:
     devDependencies:
       verdaccio:
         specifier: 6.10.5
-        version: 6.10.5(supports-color@10.2.2)(typanion@3.14.0)
+        version: 6.10.5(supports-color@11.0.0)(typanion@3.14.0)
 
   packages/hooks:
     dependencies:
@@ -437,7 +437,7 @@ importers:
         version: link:../logger/logger
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       got:
         specifier: 15.1.0
         version: 15.1.0
@@ -462,7 +462,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/loaders:
     dependencies:
@@ -471,7 +471,7 @@ importers:
         version: link:../core/core
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       lodash:
         specifier: 4.18.1
         version: 4.18.1
@@ -493,7 +493,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/logger/logger:
     dependencies:
@@ -524,7 +524,7 @@ importers:
         version: 2.0.20
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
     devDependencies:
       '@verdaccio/types':
         specifier: workspace:13.1.1
@@ -537,7 +537,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/logger/logger-prettify:
     dependencies:
@@ -568,7 +568,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/middleware:
     dependencies:
@@ -583,10 +583,10 @@ importers:
         version: link:../core/url
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       express:
         specifier: 4.22.3
-        version: 4.22.3(supports-color@10.2.2)
+        version: 4.22.3(supports-color@11.0.0)
       express-rate-limit:
         specifier: 5.5.1
         version: 5.5.1
@@ -608,16 +608,16 @@ importers:
         version: 2.0.1
       jsdom:
         specifier: 26.1.0
-        version: 26.1.0(supports-color@10.2.2)
+        version: 26.1.0(supports-color@11.0.0)
       supertest:
         specifier: 7.3.2
-        version: 7.3.2(supports-color@10.2.2)
+        version: 7.3.2(supports-color@11.0.0)
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/plugins/audit:
     dependencies:
@@ -629,10 +629,10 @@ importers:
         version: link:../../core/core
       express:
         specifier: 4.22.3
-        version: 4.22.3(supports-color@10.2.2)
+        version: 4.22.3(supports-color@11.0.0)
       https-proxy-agent:
         specifier: 5.0.1
-        version: 5.0.1(supports-color@10.2.2)
+        version: 5.0.1(supports-color@11.0.0)
       node-fetch:
         specifier: cjs
         version: 2.6.7
@@ -648,16 +648,16 @@ importers:
         version: link:../../core/types
       nock:
         specifier: 13.5.6
-        version: 13.5.6(supports-color@10.2.2)
+        version: 13.5.6(supports-color@11.0.0)
       supertest:
         specifier: 7.3.2
-        version: 7.3.2(supports-color@10.2.2)
+        version: 7.3.2(supports-color@11.0.0)
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/plugins/auth-memory:
     dependencies:
@@ -666,7 +666,7 @@ importers:
         version: link:../../core/core
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
     devDependencies:
       '@types/debug':
         specifier: 4.1.13
@@ -697,7 +697,7 @@ importers:
         version: 2.4.3
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       http-errors:
         specifier: 2.0.1
         version: 2.0.1
@@ -722,7 +722,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/plugins/local-storage-legacy:
     dependencies:
@@ -737,7 +737,7 @@ importers:
         version: link:../../core/streams
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       globby:
         specifier: 11.1.0
         version: 11.1.0
@@ -771,7 +771,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/plugins/memory:
     dependencies:
@@ -793,7 +793,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/plugins/package-filter:
     dependencies:
@@ -802,7 +802,7 @@ importers:
         version: link:../../core/core
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       minimatch:
         specifier: 11.0.10
         version: 11.0.10
@@ -827,13 +827,13 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/search-indexer:
     dependencies:
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       fuse.js:
         specifier: 7.5.0
         version: 7.5.0
@@ -846,7 +846,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/signature:
     dependencies:
@@ -858,7 +858,7 @@ importers:
         version: link:../core/core
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       jsonwebtoken:
         specifier: 9.0.3
         version: 9.0.3
@@ -871,7 +871,7 @@ importers:
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+        version: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   packages/test-helper:
     dependencies:
@@ -895,19 +895,19 @@ importers:
         version: link:../core/types
       body-parser:
         specifier: 1.20.9
-        version: 1.20.9(supports-color@10.2.2)
+        version: 1.20.9(supports-color@11.0.0)
       debug:
         specifier: 4.4.3
-        version: 4.4.3(supports-color@10.2.2)
+        version: 4.4.3(supports-color@11.0.0)
       express:
         specifier: 4.22.3
-        version: 4.22.3(supports-color@10.2.2)
+        version: 4.22.3(supports-color@11.0.0)
       fs-extra:
         specifier: 11.4.1
         version: 11.4.1
       supertest:
         specifier: 7.3.2
-        version: 7.3.2(supports-color@10.2.2)
+        version: 7.3.2(supports-color@11.0.0)
     devDependencies:
       vite:
         specifier: 8.3.8
@@ -2072,9 +2072,9 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  chalk@5.6.2:
-    resolution: {integrity: sha512-7NzBL0rN6fMUW+f7A6Io4h40qQlG+xGmtMxfbnH/K7TAtt8JQWVQK+6g0UXKMeVJoyV5EkkNsErQ8pVD3bLHbA==}
-    engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
+  chalk@6.0.1:
+    resolution: {integrity: sha512-/Ce6KNm3vIbWdMlNna6RVIZ/ICQxnJxCicet5LBKK9ZffBkqzDw0xh9EiKSljdRtiIQ1S1z4YgcscUUGzNCWrA==}
+    engines: {node: '>=22'}
 
   chunk-data@0.1.0:
     resolution: {integrity: sha512-zFyPtyC0SZ6Zu79b9sOYtXZcgrsXe0RpePrzRyj52hYVFG1+Rk6rBqjjOEk+GNQwc3PIX+86teQMok970pod1g==}
@@ -2118,8 +2118,8 @@ packages:
     resolution: {integrity: sha512-o8vI5RE5A6EVVOd9o41jKp41aJom+QTEO/Bx8MYNjexMo/Bv2WOjUfZr+aL0WnYSgymUy6zeguqLTsIhV0gMvQ==}
     engines: {node: '>= 0.8.0'}
 
-  concurrently@10.0.7:
-    resolution: {integrity: sha512-zMCeLhawVIj3SLbpg0/BWCdJl1wcBSpcHKbNrhaM01P3xAlEWcH30Lea2q+F4uGZ7YM0scDK0dgpWyn1uCJj6w==}
+  concurrently@10.1.0:
+    resolution: {integrity: sha512-Zg+cmqvXKtvYnrticZHTusSBbkerXjBJUjvta/ujFIskBX3luCQrKIX/yTuFC42XS/6x6Voe/NeAjwsfrdFz0g==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -3405,6 +3405,10 @@ packages:
     resolution: {integrity: sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ==}
     engines: {node: '>=18'}
 
+  string-width@8.3.0:
+    resolution: {integrity: sha512-ZbmZM0JCihQN91dWnxoipT2KOEyHqEyfRXUyjuRhW8b/xnqPDoq4gWEVApTVa9db2wN8mmoikgFBbjh71+cGeQ==}
+    engines: {node: '>=20'}
+
   string_decoder@1.1.1:
     resolution: {integrity: sha512-n/ShnvDi6FHbbVfviro+WojiFzv+s8MPMHBczVePfUpDJLwoLT0ht1l4YwBCbi8pJAveEEdnkHyPyTP/mzRfwg==}
 
@@ -3427,9 +3431,9 @@ packages:
     resolution: {integrity: sha512-hR0dKRUE+PwZhHLdq/GRhf97HbUQte+AhbpWBQ9nh02tpjujVJj0GY4aygd1dAKdNZ7UZexWHpeItyJi/jLsgw==}
     engines: {node: '>=14.18.0'}
 
-  supports-color@10.2.2:
-    resolution: {integrity: sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==}
-    engines: {node: '>=18'}
+  supports-color@11.0.0:
+    resolution: {integrity: sha512-/zyImLdxhdygBIaVX0xTlQhKaCDLCrm665aqHk8xqK/Pa6k61fL6gwQGQq1k31yNyz6x55PppQgF2DMyPQa5xw==}
+    engines: {node: '>=22'}
 
   symbol-tree@3.2.4:
     resolution: {integrity: sha512-9QNk5KwDF+Bvz+PyObkmSYjI5ksVUYtjW7AU22r2NKcfLJcXp96hkDWU3+XndOsUb+AQ9QhfzfCT2O+CNWT5Tw==}
@@ -3802,8 +3806,8 @@ packages:
     resolution: {integrity: sha512-rwu/ClNdSMpkSrUb+d6BRsSkLUq1fmfsY6TOpYzTwvwkg1/NRG85KBy3kq++A8LKQwX6lsu+aWad+2khvuXrqw==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=23}
 
-  yargs@18.0.0:
-    resolution: {integrity: sha512-4UEqdc2RYGHZc7Doyqkrqiln3p9X2DZVxaGbwhn2pi7MrRagKaOcIKe8L3OxYcbhXLgLFUS3zAYuQjKBQgmuNg==}
+  yargs@18.2.0:
+    resolution: {integrity: sha512-9OpKOLeaoNFecEp7P6iYbzze/5CqWoH7N3SMs/6y1XF4nMvFMspEGZzJ6uFi9MmQwXhyzqYoSEKO3tvA3Z/o2w==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=23}
 
 snapshots:
@@ -4462,15 +4466,15 @@ snapshots:
     dependencies:
       '@verdaccio/commons-api': 10.2.0
 
-  '@verdaccio/auth@8.1.5(supports-color@10.2.2)':
+  '@verdaccio/auth@8.1.5(supports-color@11.0.0)':
     dependencies:
-      '@verdaccio/config': 8.3.2(supports-color@10.2.2)
+      '@verdaccio/config': 8.3.2(supports-color@11.0.0)
       '@verdaccio/core': 8.3.2
-      '@verdaccio/loaders': 8.1.5(supports-color@10.2.2)
-      '@verdaccio/signature': 8.1.5(supports-color@10.2.2)
-      debug: 4.4.3(supports-color@10.2.2)
+      '@verdaccio/loaders': 8.1.5(supports-color@11.0.0)
+      '@verdaccio/signature': 8.1.5(supports-color@11.0.0)
+      debug: 4.4.3(supports-color@11.0.0)
       lodash: 4.18.1
-      verdaccio-htpasswd: 13.1.5(supports-color@10.2.2)
+      verdaccio-htpasswd: 13.1.5(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -4479,10 +4483,10 @@ snapshots:
       http-errors: 2.0.0
       http-status-codes: 2.2.0
 
-  '@verdaccio/config@8.3.2(supports-color@10.2.2)':
+  '@verdaccio/config@8.3.2(supports-color@11.0.0)':
     dependencies:
       '@verdaccio/core': 8.3.2
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       js-yaml: 5.5.0
       lodash: 4.18.1
     transitivePeerDependencies:
@@ -4498,10 +4502,10 @@ snapshots:
       process-warning: 1.0.0
       semver: 7.8.5
 
-  '@verdaccio/e2e-cli@2.10.4(supports-color@10.2.2)':
+  '@verdaccio/e2e-cli@2.10.4(supports-color@11.0.0)':
     dependencies:
       '@verdaccio/registry-cli': 1.1.0
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       get-port: 7.2.0
       js-yaml: 4.3.2
     transitivePeerDependencies:
@@ -4511,30 +4515,30 @@ snapshots:
     dependencies:
       lockfile: 1.0.4
 
-  '@verdaccio/hooks@8.1.6(supports-color@10.2.2)':
+  '@verdaccio/hooks@8.1.6(supports-color@11.0.0)':
     dependencies:
       '@verdaccio/core': 8.3.2
-      '@verdaccio/logger': 8.1.5(supports-color@10.2.2)
-      debug: 4.4.3(supports-color@10.2.2)
+      '@verdaccio/logger': 8.1.5(supports-color@11.0.0)
+      debug: 4.4.3(supports-color@11.0.0)
       got: 15.1.0
       handlebars: 4.7.10
     transitivePeerDependencies:
       - supports-color
 
-  '@verdaccio/loaders@8.1.5(supports-color@10.2.2)':
+  '@verdaccio/loaders@8.1.5(supports-color@11.0.0)':
     dependencies:
       '@verdaccio/core': 8.3.2
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       lodash: 4.18.1
     transitivePeerDependencies:
       - supports-color
 
-  '@verdaccio/local-storage-legacy@11.4.5(supports-color@10.2.2)':
+  '@verdaccio/local-storage-legacy@11.4.5(supports-color@11.0.0)':
     dependencies:
       '@verdaccio/core': 8.3.2
       '@verdaccio/file-locking': 13.1.0
       '@verdaccio/streams': 10.3.0
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       globby: 11.1.0
       lodash: 4.18.1
       lowdb: 1.0.0
@@ -4543,12 +4547,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@verdaccio/logger-commons@8.1.5(supports-color@10.2.2)':
+  '@verdaccio/logger-commons@8.1.5(supports-color@11.0.0)':
     dependencies:
       '@verdaccio/core': 8.3.2
       '@verdaccio/logger-prettify': 8.1.0
       colorette: 2.0.20
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -4561,59 +4565,59 @@ snapshots:
       pino-abstract-transport: 1.2.0
       sonic-boom: 3.8.1
 
-  '@verdaccio/logger@8.1.5(supports-color@10.2.2)':
+  '@verdaccio/logger@8.1.5(supports-color@11.0.0)':
     dependencies:
-      '@verdaccio/logger-commons': 8.1.5(supports-color@10.2.2)
+      '@verdaccio/logger-commons': 8.1.5(supports-color@11.0.0)
       pino: 9.14.0
     transitivePeerDependencies:
       - supports-color
 
-  '@verdaccio/middleware@8.1.6(supports-color@10.2.2)':
+  '@verdaccio/middleware@8.1.6(supports-color@11.0.0)':
     dependencies:
-      '@verdaccio/config': 8.3.2(supports-color@10.2.2)
+      '@verdaccio/config': 8.3.2(supports-color@11.0.0)
       '@verdaccio/core': 8.3.2
-      '@verdaccio/url': 13.1.5(supports-color@10.2.2)
-      debug: 4.4.3(supports-color@10.2.2)
-      express: 4.22.3(supports-color@10.2.2)
+      '@verdaccio/url': 13.1.5(supports-color@11.0.0)
+      debug: 4.4.3(supports-color@11.0.0)
+      express: 4.22.3(supports-color@11.0.0)
       express-rate-limit: 5.5.1
       lodash: 4.18.1
       lru-cache: 7.18.3
     transitivePeerDependencies:
       - supports-color
 
-  '@verdaccio/package-filter@13.2.3(supports-color@10.2.2)':
+  '@verdaccio/package-filter@13.2.3(supports-color@11.0.0)':
     dependencies:
       '@verdaccio/core': 8.3.2
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       semver: 7.8.5
     transitivePeerDependencies:
       - supports-color
 
   '@verdaccio/registry-cli@1.1.0': {}
 
-  '@verdaccio/search-indexer@8.1.0(supports-color@10.2.2)':
+  '@verdaccio/search-indexer@8.1.0(supports-color@11.0.0)':
     dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       fuse.js: 7.3.0
     transitivePeerDependencies:
       - supports-color
 
-  '@verdaccio/signature@8.1.5(supports-color@10.2.2)':
+  '@verdaccio/signature@8.1.5(supports-color@11.0.0)':
     dependencies:
-      '@verdaccio/config': 8.3.2(supports-color@10.2.2)
+      '@verdaccio/config': 8.3.2(supports-color@11.0.0)
       '@verdaccio/core': 8.3.2
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       jsonwebtoken: 9.0.3
     transitivePeerDependencies:
       - supports-color
 
   '@verdaccio/streams@10.3.0': {}
 
-  '@verdaccio/tarball@13.1.5(supports-color@10.2.2)':
+  '@verdaccio/tarball@13.1.5(supports-color@11.0.0)':
     dependencies:
       '@verdaccio/core': 8.3.2
-      '@verdaccio/url': 13.1.5(supports-color@10.2.2)
-      debug: 4.4.3(supports-color@10.2.2)
+      '@verdaccio/url': 13.1.5(supports-color@11.0.0)
+      debug: 4.4.3(supports-color@11.0.0)
       gunzip-maybe: 1.4.2
       tar-stream: 3.2.0
     transitivePeerDependencies:
@@ -4622,16 +4626,16 @@ snapshots:
       - react-native-b4a
       - supports-color
 
-  '@verdaccio/ui-theme@9.0.0-next-9.33(supports-color@10.2.2)':
+  '@verdaccio/ui-theme@9.0.0-next-9.33(supports-color@11.0.0)':
     dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
-  '@verdaccio/url@13.1.5(supports-color@10.2.2)':
+  '@verdaccio/url@13.1.5(supports-color@11.0.0)':
     dependencies:
       '@verdaccio/core': 8.3.2
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       validator: 13.15.26
     transitivePeerDependencies:
       - supports-color
@@ -4646,7 +4650,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
+      vitest: 5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
 
   '@vitest/istanbul-lib-coverage@2.1.1': {}
 
@@ -4679,9 +4683,9 @@ snapshots:
       mime-types: 2.1.35
       negotiator: 0.6.3
 
-  agent-base@6.0.2(supports-color@10.2.2):
+  agent-base@6.0.2(supports-color@11.0.0):
     dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -4798,11 +4802,11 @@ snapshots:
 
   bcryptjs@2.4.3: {}
 
-  body-parser@1.20.9(supports-color@10.2.2):
+  body-parser@1.20.9(supports-color@11.0.0):
     dependencies:
       bytes: 3.1.2
       content-type: 1.0.5
-      debug: 2.6.9(supports-color@10.2.2)
+      debug: 2.6.9(supports-color@11.0.0)
       depd: 2.0.0
       destroy: 1.2.0
       http-errors: 2.0.1
@@ -4872,7 +4876,7 @@ snapshots:
 
   chai@6.3.0: {}
 
-  chalk@5.6.2: {}
+  chalk@6.0.1: {}
 
   chunk-data@0.1.0: {}
 
@@ -4909,11 +4913,11 @@ snapshots:
     dependencies:
       mime-db: 1.54.0
 
-  compression@1.8.2(supports-color@10.2.2):
+  compression@1.8.2(supports-color@11.0.0):
     dependencies:
       bytes: 3.1.2
       compressible: 2.0.18
-      debug: 2.6.9(supports-color@10.2.2)
+      debug: 2.6.9(supports-color@11.0.0)
       destroy: 1.2.0
       negotiator: 0.6.4
       on-headers: 1.1.0
@@ -4922,14 +4926,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  concurrently@10.0.7:
+  concurrently@10.1.0:
     dependencies:
-      chalk: 5.6.2
+      chalk: 6.0.1
       rxjs: 7.8.2
       shell-quote: 1.11.0
-      supports-color: 10.2.2
+      supports-color: 11.0.0
       tree-kill: 1.2.2
-      yargs: 18.0.0
+      yargs: 18.2.0
 
   content-disposition@0.5.4:
     dependencies:
@@ -4982,17 +4986,17 @@ snapshots:
 
   dayjs@1.11.23: {}
 
-  debug@2.6.9(supports-color@10.2.2):
+  debug@2.6.9(supports-color@11.0.0):
     dependencies:
       ms: 2.0.0
     optionalDependencies:
-      supports-color: 10.2.2
+      supports-color: 11.0.0
 
-  debug@4.4.3(supports-color@10.2.2):
+  debug@4.4.3(supports-color@11.0.0):
     dependencies:
       ms: 2.1.3
     optionalDependencies:
-      supports-color: 10.2.2
+      supports-color: 11.0.0
 
   decimal.js@10.6.0: {}
 
@@ -5110,21 +5114,21 @@ snapshots:
 
   express-rate-limit@5.5.1: {}
 
-  express@4.22.3(supports-color@10.2.2):
+  express@4.22.3(supports-color@11.0.0):
     dependencies:
       accepts: 1.3.8
       array-flatten: 1.1.1
-      body-parser: 1.20.9(supports-color@10.2.2)
+      body-parser: 1.20.9(supports-color@11.0.0)
       content-disposition: 0.5.4
       content-type: 1.0.5
       cookie: 0.7.2
       cookie-signature: 1.0.7
-      debug: 2.6.9(supports-color@10.2.2)
+      debug: 2.6.9(supports-color@11.0.0)
       depd: 2.0.0
       encodeurl: 2.0.0
       escape-html: 1.0.3
       etag: 1.8.1
-      finalhandler: 1.3.2(supports-color@10.2.2)
+      finalhandler: 1.3.2(supports-color@11.0.0)
       fresh: 0.5.2
       http-errors: 2.0.1
       merge-descriptors: 1.0.3
@@ -5136,8 +5140,8 @@ snapshots:
       qs: 6.17.1
       range-parser: 1.2.1
       safe-buffer: 5.2.1
-      send: 0.19.2(supports-color@10.2.2)
-      serve-static: 1.16.3(supports-color@10.2.2)
+      send: 0.19.2(supports-color@11.0.0)
+      serve-static: 1.16.3(supports-color@11.0.0)
       setprototypeof: 1.2.0
       statuses: 2.0.2
       type-is: 1.6.18
@@ -5188,9 +5192,9 @@ snapshots:
     dependencies:
       to-regex-range: 5.0.1
 
-  finalhandler@1.3.2(supports-color@10.2.2):
+  finalhandler@1.3.2(supports-color@11.0.0):
     dependencies:
-      debug: 2.6.9(supports-color@10.2.2)
+      debug: 2.6.9(supports-color@11.0.0)
       encodeurl: 2.0.0
       escape-html: 1.0.3
       on-finished: 2.4.1
@@ -5366,10 +5370,10 @@ snapshots:
       statuses: 2.0.2
       toidentifier: 1.0.1
 
-  http-proxy-agent@7.0.2(supports-color@10.2.2):
+  http-proxy-agent@7.0.2(supports-color@11.0.0):
     dependencies:
       agent-base: 7.1.4
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -5388,17 +5392,17 @@ snapshots:
       quick-lru: 5.1.1
       resolve-alpn: 1.2.1
 
-  https-proxy-agent@5.0.1(supports-color@10.2.2):
+  https-proxy-agent@5.0.1(supports-color@11.0.0):
     dependencies:
-      agent-base: 6.0.2(supports-color@10.2.2)
-      debug: 4.4.3(supports-color@10.2.2)
+      agent-base: 6.0.2(supports-color@11.0.0)
+      debug: 4.4.3(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
-  https-proxy-agent@7.0.6(supports-color@10.2.2):
+  https-proxy-agent@7.0.6(supports-color@11.0.0):
     dependencies:
       agent-base: 7.1.4
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -5476,14 +5480,14 @@ snapshots:
 
   jsbn@0.1.1: {}
 
-  jsdom@26.1.0(supports-color@10.2.2):
+  jsdom@26.1.0(supports-color@11.0.0):
     dependencies:
       cssstyle: 4.6.0
       data-urls: 5.0.0
       decimal.js: 10.6.0
       html-encoding-sniffer: 4.0.0
-      http-proxy-agent: 7.0.2(supports-color@10.2.2)
-      https-proxy-agent: 7.0.6(supports-color@10.2.2)
+      http-proxy-agent: 7.0.2(supports-color@11.0.0)
+      https-proxy-agent: 7.0.6(supports-color@11.0.0)
       is-potential-custom-element-name: 1.0.1
       nwsapi: 2.2.23
       parse5: 7.3.0
@@ -5744,9 +5748,9 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  nock@13.5.6(supports-color@10.2.2):
+  nock@13.5.6(supports-color@11.0.0):
     dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       json-stringify-safe: 5.0.1
       propagate: 2.0.1
     transitivePeerDependencies:
@@ -6083,9 +6087,9 @@ snapshots:
 
   semver@7.8.6: {}
 
-  send@0.19.2(supports-color@10.2.2):
+  send@0.19.2(supports-color@11.0.0):
     dependencies:
-      debug: 2.6.9(supports-color@10.2.2)
+      debug: 2.6.9(supports-color@11.0.0)
       depd: 2.0.0
       destroy: 1.2.0
       encodeurl: 2.0.0
@@ -6101,12 +6105,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  serve-static@1.16.3(supports-color@10.2.2):
+  serve-static@1.16.3(supports-color@11.0.0):
     dependencies:
       encodeurl: 2.0.0
       escape-html: 1.0.3
       parseurl: 1.3.3
-      send: 0.19.2(supports-color@10.2.2)
+      send: 0.19.2(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -6232,6 +6236,11 @@ snapshots:
       get-east-asian-width: 1.6.0
       strip-ansi: 7.2.0
 
+  string-width@8.3.0:
+    dependencies:
+      get-east-asian-width: 1.6.0
+      strip-ansi: 7.2.0
+
   string_decoder@1.1.1:
     dependencies:
       safe-buffer: 5.1.2
@@ -6248,11 +6257,11 @@ snapshots:
     dependencies:
       ansi-regex: 6.2.2
 
-  superagent@10.4.2(supports-color@10.2.2):
+  superagent@10.4.2(supports-color@11.0.0):
     dependencies:
       component-emitter: 1.3.1
       cookiejar: 2.1.4
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       fast-safe-stringify: 2.1.1
       form-data: 4.0.6
       formidable: 3.5.4
@@ -6262,15 +6271,15 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  supertest@7.3.2(supports-color@10.2.2):
+  supertest@7.3.2(supports-color@11.0.0):
     dependencies:
       cookie-signature: 1.2.2
       methods: 1.1.2
-      superagent: 10.4.2(supports-color@10.2.2)
+      superagent: 10.4.2(supports-color@11.0.0)
     transitivePeerDependencies:
       - supports-color
 
-  supports-color@10.2.2: {}
+  supports-color@11.0.0: {}
 
   symbol-tree@3.2.4: {}
 
@@ -6452,61 +6461,61 @@ snapshots:
 
   vary@1.1.2: {}
 
-  verdaccio-audit@13.1.6(supports-color@10.2.2):
+  verdaccio-audit@13.1.6(supports-color@11.0.0):
     dependencies:
-      '@verdaccio/config': 8.3.2(supports-color@10.2.2)
+      '@verdaccio/config': 8.3.2(supports-color@11.0.0)
       '@verdaccio/core': 8.3.2
-      express: 4.22.3(supports-color@10.2.2)
-      https-proxy-agent: 5.0.1(supports-color@10.2.2)
+      express: 4.22.3(supports-color@11.0.0)
+      https-proxy-agent: 5.0.1(supports-color@11.0.0)
       node-fetch: 2.6.7
     transitivePeerDependencies:
       - encoding
       - supports-color
 
-  verdaccio-htpasswd@13.1.5(supports-color@10.2.2):
+  verdaccio-htpasswd@13.1.5(supports-color@11.0.0):
     dependencies:
       '@verdaccio/core': 8.3.2
       '@verdaccio/file-locking': 13.1.0
       apache-md5: 1.1.8
       bcryptjs: 2.4.3
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       http-errors: 2.0.1
       unix-crypt-td-js: 1.1.4
     transitivePeerDependencies:
       - supports-color
 
-  verdaccio@6.10.5(supports-color@10.2.2)(typanion@3.14.0):
+  verdaccio@6.10.5(supports-color@11.0.0)(typanion@3.14.0):
     dependencies:
       '@cypress/request': 4.0.1
-      '@verdaccio/auth': 8.1.5(supports-color@10.2.2)
-      '@verdaccio/config': 8.3.2(supports-color@10.2.2)
+      '@verdaccio/auth': 8.1.5(supports-color@11.0.0)
+      '@verdaccio/config': 8.3.2(supports-color@11.0.0)
       '@verdaccio/core': 8.3.2
-      '@verdaccio/hooks': 8.1.6(supports-color@10.2.2)
-      '@verdaccio/loaders': 8.1.5(supports-color@10.2.2)
-      '@verdaccio/local-storage-legacy': 11.4.5(supports-color@10.2.2)
-      '@verdaccio/logger': 8.1.5(supports-color@10.2.2)
-      '@verdaccio/middleware': 8.1.6(supports-color@10.2.2)
-      '@verdaccio/package-filter': 13.2.3(supports-color@10.2.2)
-      '@verdaccio/search-indexer': 8.1.0(supports-color@10.2.2)
-      '@verdaccio/signature': 8.1.5(supports-color@10.2.2)
+      '@verdaccio/hooks': 8.1.6(supports-color@11.0.0)
+      '@verdaccio/loaders': 8.1.5(supports-color@11.0.0)
+      '@verdaccio/local-storage-legacy': 11.4.5(supports-color@11.0.0)
+      '@verdaccio/logger': 8.1.5(supports-color@11.0.0)
+      '@verdaccio/middleware': 8.1.6(supports-color@11.0.0)
+      '@verdaccio/package-filter': 13.2.3(supports-color@11.0.0)
+      '@verdaccio/search-indexer': 8.1.0(supports-color@11.0.0)
+      '@verdaccio/signature': 8.1.5(supports-color@11.0.0)
       '@verdaccio/streams': 10.3.0
-      '@verdaccio/tarball': 13.1.5(supports-color@10.2.2)
-      '@verdaccio/ui-theme': 9.0.0-next-9.33(supports-color@10.2.2)
-      '@verdaccio/url': 13.1.5(supports-color@10.2.2)
+      '@verdaccio/tarball': 13.1.5(supports-color@11.0.0)
+      '@verdaccio/ui-theme': 9.0.0-next-9.33(supports-color@11.0.0)
+      '@verdaccio/url': 13.1.5(supports-color@11.0.0)
       JSONStream: 1.3.5
       async: 3.2.6
       clipanion: 4.0.0-rc.4(typanion@3.14.0)
-      compression: 1.8.2(supports-color@10.2.2)
+      compression: 1.8.2(supports-color@11.0.0)
       cors: 2.8.6
-      debug: 4.4.3(supports-color@10.2.2)
+      debug: 4.4.3(supports-color@11.0.0)
       envinfo: 7.21.0
-      express: 4.22.3(supports-color@10.2.2)
+      express: 4.22.3(supports-color@11.0.0)
       lodash: 4.18.1
       lru-cache: 7.18.3
       mime: 3.0.0
       semver: 7.8.5
-      verdaccio-audit: 13.1.6(supports-color@10.2.2)
-      verdaccio-htpasswd: 13.1.5(supports-color@10.2.2)
+      verdaccio-audit: 13.1.6(supports-color@11.0.0)
+      verdaccio-htpasswd: 13.1.5(supports-color@11.0.0)
     transitivePeerDependencies:
       - bare-abort-controller
       - bare-buffer
@@ -6533,7 +6542,7 @@ snapshots:
       fsevents: 2.3.3
       yaml: 2.9.1
 
-  vitest@5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@10.2.2))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1)):
+  vitest@5.1.1(@types/node@22.20.5)(@vitest/coverage-v8@5.1.1)(jsdom@26.1.0(supports-color@11.0.0))(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.1(vite@8.3.8(@types/node@22.20.5)(yaml@2.9.1))
@@ -6552,7 +6561,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 22.20.5
       '@vitest/coverage-v8': 5.1.1(vitest@5.1.1)
-      jsdom: 26.1.0(supports-color@10.2.2)
+      jsdom: 26.1.0(supports-color@11.0.0)
     transitivePeerDependencies:
       - msw
 
@@ -6628,11 +6637,11 @@ snapshots:
 
   yargs-parser@22.0.0: {}
 
-  yargs@18.0.0:
+  yargs@18.2.0:
     dependencies:
       cliui: 9.0.1
       escalade: 3.2.0
       get-caller-file: 2.0.5
-      string-width: 7.2.0
+      string-width: 8.3.0
       y18n: 5.0.8
       yargs-parser: 22.0.0
