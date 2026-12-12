@@ -1,5 +1,14 @@
 # @verdaccio/search
 
+## 9.0.0-next-9.49
+
+### Patch Changes
+
+- @verdaccio/config@9.0.0-next-9.49
+  - @verdaccio/core@9.0.0-next-9.49
+  - @verdaccio/proxy@9.0.0-next-9.49
+  - @verdaccio/logger@9.0.0-next-9.49
+
 ## 9.0.0-next-9.48
 
 ### Patch Changes
