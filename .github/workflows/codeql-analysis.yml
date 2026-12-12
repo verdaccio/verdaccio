@@ -2,6 +2,9 @@ name: 'CodeQL Analysis'
 
 on:
   push:
+    # changesets deletes these branches before the analysis can upload its results
+    branches-ignore:
+      - 'changesets-ghcommit-temp/**'
     paths:
       - .github/workflows/codeql-analysis.yml
       - 'packages/**'
