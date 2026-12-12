@@ -1,5 +1,5 @@
 ---
-'@verdaccio/ui-components': patch
+'@verdaccio/ui-components': major
 '@verdaccio/ui-theme': patch
 ---
 
