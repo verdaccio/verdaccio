@@ -4,9 +4,11 @@ import React, { useState } from 'react';
 
 import type { PackageMetaInterface } from '../../types/packageMeta';
 import { url, utils } from '../../utils';
-import RawViewer from '../RawViewer';
+import loadable from '../../utils/loadable';
 import type { ActionBarActionProps } from './ActionBarAction';
 import ActionBarAction from './ActionBarAction';
+
+const RawViewer = loadable(() => import('../RawViewer'));
 
 export type Props = {
   showRaw?: boolean;
