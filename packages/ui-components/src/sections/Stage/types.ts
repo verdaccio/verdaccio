@@ -11,7 +11,7 @@ export interface StagePackageVersion {
   createdAt: string;
   actor: string;
   actorType: string;
-  access: 'public' | 'private';
+  access: 'public' | 'restricted';
   shasum: string;
 }
 

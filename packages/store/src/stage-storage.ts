@@ -47,7 +47,7 @@ export interface StageRecord {
   /** Username of whoever staged the version. */
   actor: string;
   actorType: 'user';
-  access: 'public' | 'private';
+  access: 'public' | 'restricted';
   /** sha1 of the tarball, as reported by `npm stage list`. */
   shasum: string;
   /** Internal: name of the tarball inside the staged item folder. */
@@ -81,7 +81,7 @@ export interface AddStageInput {
   version: string;
   tag: string;
   actor: string;
-  access: 'public' | 'private';
+  access: 'public' | 'restricted';
   shasum: string;
   tarballFilename: string;
   packument: StagedPackument;

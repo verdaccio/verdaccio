@@ -160,6 +160,25 @@ describe('stage', () => {
       ).expect(HTTP_STATUS.OK);
       expect(item.body).toMatchObject({ packageName: '@scope/foo', status: 'staged' });
     });
+
+    test('should preserve restricted access', async () => {
+      const { app, token } = await buildApp();
+      const metadata = generatePackageMetadata('foo-restricted', '1.0.0');
+
+      const response = await authed(
+        supertest(app)
+          .post('/-/stage/package/foo-restricted')
+          .set(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON)
+          .send({ ...metadata, access: 'restricted' }),
+        token
+      ).expect(HTTP_STATUS.CREATED);
+
+      const item = await authed(
+        supertest(app).get(`/-/stage/${response.body.stageId}`),
+        token
+      ).expect(HTTP_STATUS.OK);
+      expect(item.body.access).toBe('restricted');
+    });
   });
 
   describe('list', () => {
