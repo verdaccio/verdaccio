@@ -1,8 +1,9 @@
 import Divider from '@mui/material/Divider';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 
 import { DownloadProvider, Help, Package, useConfig } from '../..';
+import { useScrollMargin } from '../../hooks/useScrollMargin';
 import type { ManifestWeb } from '../../providers/ManifestsProvider/ManifestsProvider';
 import { utils } from '../../utils';
 
@@ -15,15 +16,9 @@ const ESTIMATED_ROW_HEIGHT = 100;
 const PackageList: React.FC<Props> = ({ packages }) => {
   const { configOptions } = useConfig();
   const listRef = useRef<HTMLDivElement>(null);
-  // distance from the top of the page: the window scrolls, not the list
-  const [scrollMargin, setScrollMargin] = useState(0);
+  // the window scrolls, not the list
+  const scrollMargin = useScrollMargin(listRef);
   const count = packages?.length ?? 0;
-
-  useLayoutEffect(() => {
-    if (listRef.current) {
-      setScrollMargin(listRef.current.getBoundingClientRect().top + window.scrollY);
-    }
-  }, []);
 
   // the virtualizer is not memoizable; nothing here is compiled with React Compiler
   // oxlint-disable-next-line react/incompatible-library

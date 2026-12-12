@@ -34,6 +34,15 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
   useEffect(() => {
     setTextSearch('');
   }, [packageName]);
+  // one debounced handler for the component's life, so keystrokes share a single timer
+  const handleSearchChange = useMemo(
+    () =>
+      debounce((e: React.ChangeEvent<HTMLInputElement>) => {
+        setTextSearch(e.target.value);
+      }, 200),
+    []
+  );
+  useEffect(() => handleSearchChange.cancel, [handleSearchChange]);
   const packageVersions = useMemo(() => {
     if (textSearch === '') {
       return versions;
@@ -78,9 +87,7 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
               // uncontrolled input: remount on navigation to clear its text
               key={packageName}
               helperText={t('versions.search.placeholder')}
-              onChange={debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-                setTextSearch(e.target.value);
-              }, 200)}
+              onChange={handleSearchChange}
               size="small"
               variant="standard"
               sx={{ width: { xs: '100%', sm: '50%' } }}
