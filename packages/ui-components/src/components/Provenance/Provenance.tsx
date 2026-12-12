@@ -88,7 +88,7 @@ const Detail: FC<{ label: string; children: React.ReactNode }> = ({ label, child
     <ListItemText
       primary={label}
       secondary={children}
-      secondaryTypographyProps={{ component: 'div' }}
+      slotProps={{ secondary: { component: 'div' } }}
     />
   </ListItem>
 );

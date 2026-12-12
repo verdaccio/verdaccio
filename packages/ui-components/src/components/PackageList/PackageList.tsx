@@ -1,10 +1,6 @@
 import Divider from '@mui/material/Divider';
-import React, { useState } from 'react';
-import { AutoSizer } from 'react-virtualized/dist/commonjs/AutoSizer';
-import { CellMeasurer, CellMeasurerCache } from 'react-virtualized/dist/commonjs/CellMeasurer';
-import type { ListRowProps } from 'react-virtualized/dist/commonjs/List';
-import { List } from 'react-virtualized/dist/commonjs/List';
-import { WindowScroller } from 'react-virtualized/dist/commonjs/WindowScroller';
+import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 
 import { DownloadProvider, Help, Package, useConfig } from '../..';
 import type { ManifestWeb } from '../../providers/ManifestsProvider/ManifestsProvider';
@@ -14,68 +10,74 @@ interface Props {
   packages: ManifestWeb[];
 }
 
+const ESTIMATED_ROW_HEIGHT = 100;
+
 const PackageList: React.FC<Props> = ({ packages }) => {
   const { configOptions } = useConfig();
-  // heights are cached by row index: callers remount the list (key) when its rows change
-  const [cache] = useState(() => new CellMeasurerCache({ fixedWidth: true, defaultHeight: 100 }));
-  const renderRow = ({ index, key, parent, style }: ListRowProps) => {
-    const { name, version, description, time, keywords, dist, homepage, bugs, author, license } =
-      packages[index];
-    // TODO: move format license to API side.
-    const formattedLicense = utils.formatLicense(license);
-    return (
-      <CellMeasurer cache={cache} columnIndex={0} key={key} parent={parent} rowIndex={index}>
-        <div style={style}>
-          {index !== 0 && <Divider />}
-          <Package
-            author={author}
-            bugs={bugs}
-            description={description}
-            dist={dist}
-            homepage={homepage}
-            keywords={keywords}
-            license={formattedLicense}
-            name={name}
-            showDownload={configOptions.showDownloadTarball}
-            time={time}
-            version={version}
-          />
-        </div>
-      </CellMeasurer>
-    );
-  };
+  const listRef = useRef<HTMLDivElement>(null);
+  // distance from the top of the page: the window scrolls, not the list
+  const [scrollMargin, setScrollMargin] = useState(0);
+  const count = packages?.length ?? 0;
 
-  const hasPackages = packages?.length > 0;
+  useLayoutEffect(() => {
+    if (listRef.current) {
+      setScrollMargin(listRef.current.getBoundingClientRect().top + window.scrollY);
+    }
+  }, []);
 
-  if (!hasPackages) {
+  // the virtualizer is not memoizable; nothing here is compiled with React Compiler
+  // oxlint-disable-next-line react/incompatible-library
+  const virtualizer = useWindowVirtualizer({
+    count,
+    estimateSize: () => ESTIMATED_ROW_HEIGHT,
+    getItemKey: (index) => packages[index].name,
+    overscan: 3,
+    scrollMargin,
+  });
+
+  if (count === 0) {
     return <Help />;
   }
 
   return (
     <DownloadProvider>
-      <WindowScroller>
-        {({ height, isScrolling, scrollTop, onChildScroll }) => (
-          <AutoSizer disableHeight={true}>
-            {({ width }) => {
-              return (
-                <List
-                  autoHeight={true}
-                  deferredMeasurementCache={cache}
-                  height={height}
-                  isScrolling={isScrolling}
-                  onScroll={onChildScroll}
-                  overscanRowCount={3}
-                  rowCount={packages?.length}
-                  rowHeight={cache.rowHeight}
-                  rowRenderer={renderRow}
-                  scrollTop={scrollTop}
-                  width={width}
-                />
-              );
-            }}
-          </AutoSizer>
-        )}
-      </WindowScroller>
+      <div ref={listRef} style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
+        {virtualizer.getVirtualItems().map((row) => {
+          const { name, version, description, time, keywords, dist, homepage, bugs, author } =
+            packages[row.index];
+          // TODO: move format license to API side.
+          const formattedLicense = utils.formatLicense(packages[row.index].license);
+          return (
+            <div
+              data-index={row.index}
+              key={row.key}
+              ref={virtualizer.measureElement}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                transform: `translateY(${row.start - scrollMargin}px)`,
+              }}
+            >
+              {row.index !== 0 && <Divider />}
+              <Package
+                author={author}
+                bugs={bugs}
+                description={description}
+                dist={dist}
+                homepage={homepage}
+                keywords={keywords}
+                license={formattedLicense}
+                name={name}
+                showDownload={configOptions.showDownloadTarball}
+                time={time}
+                version={version}
+              />
+            </div>
+          );
+        })}
+      </div>
     </DownloadProvider>
   );
 };

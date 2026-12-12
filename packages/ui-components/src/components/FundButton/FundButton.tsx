@@ -5,6 +5,7 @@ import React from 'react';
 import { Trans } from 'react-i18next';
 
 import type { Theme } from '../../Theme';
+import type { PackageMetaInterface } from '../../types/packageMeta';
 import { url, utils } from '../../utils';
 import LinkExternal from '../LinkExternal';
 
@@ -23,7 +24,7 @@ const StyledFundStrong = styled('strong')({
   marginRight: 3,
 });
 
-const FundButton: React.FC<{ packageMeta: any }> = ({ packageMeta }) => {
+const FundButton: React.FC<{ packageMeta?: PackageMetaInterface }> = ({ packageMeta }) => {
   // funding can be a string, an object or an array of both
   const fundingUrl = utils.getFundingUrl(packageMeta?.latest?.funding);
 

@@ -6,7 +6,6 @@
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     "sourceMap": true,
-    "preserveSymlinks": true,
     "rootDir": "./src",
     "outDir": "./build",
     "skipLibCheck": true,

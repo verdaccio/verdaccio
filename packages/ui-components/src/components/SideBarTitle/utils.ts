@@ -7,6 +7,5 @@ export function formatDate(lastUpdate: string | number): string {
 }
 
 export function formatDateDistance(lastUpdate: Date | string | number): string {
-  // @ts-ignore
   return dayjs(new Date(lastUpdate)).fromNow();
 }

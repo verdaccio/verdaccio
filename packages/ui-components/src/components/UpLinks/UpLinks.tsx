@@ -6,12 +6,13 @@ import ListItem from '@mui/material/ListItem';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { PackageMetaInterface } from '../../types/packageMeta';
 import { utils } from '../../utils';
 import NoItems from '../NoItems';
 import UpLinkLink from './UplinkLink';
 import { ListItemText, Spacer, StyledText } from './styles';
 
-const UpLinks: React.FC<{ packageMeta: any }> = ({ packageMeta }) => {
+const UpLinks: React.FC<{ packageMeta?: PackageMetaInterface }> = ({ packageMeta }) => {
   const { t } = useTranslation();
 
   if (!packageMeta?._uplinks || !packageMeta.latest) {

@@ -1,4 +1,7 @@
-import type { AutocompleteRenderGroupParams } from '@mui/material/Autocomplete';
+import type {
+  AutocompleteRenderGroupParams,
+  AutocompleteRenderInputParams,
+} from '@mui/material/Autocomplete';
 import Autocomplete from '@mui/material/Autocomplete';
 import type { FC } from 'react';
 import React, { useState } from 'react';
@@ -20,7 +23,7 @@ interface Props {
   hasError?: boolean;
   placeholder: string;
   renderOption?: (props: any, option: any) => React.JSX.Element;
-  renderInput: (params: any) => React.JSX.Element;
+  renderInput: (params: AutocompleteRenderInputParams) => React.JSX.Element;
   onSuggestionsFetch: any;
   getOptionLabel: (option: any) => any;
   onCleanSuggestions: (event: React.SyntheticEvent) => void;
@@ -61,11 +64,9 @@ const AutoComplete: FC<Props> = ({
     setInputValue('');
   };
 
-  // @ts-ignore
   return (
     <Wrapper>
       <Autocomplete
-        /* @ts-ignore */
         clearOnBlur={true}
         disablePortal={true}
         filterOptions={(options, state) => (state.inputValue.trim() ? options : [])}
@@ -85,7 +86,6 @@ const AutoComplete: FC<Props> = ({
         renderInput={renderInput}
         renderGroup={renderGroup}
         renderOption={renderOption}
-        renderTags={() => null}
       />
     </Wrapper>
   );

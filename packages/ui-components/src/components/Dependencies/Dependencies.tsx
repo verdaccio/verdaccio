@@ -4,11 +4,12 @@ import CardContent from '@mui/material/CardContent';
 import React, { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { PackageMetaInterface } from '../../types/packageMeta';
 import NoItems from '../NoItems';
 import { DependencyBlock } from './DependencyBlock';
-import { hasKeys } from './utits';
+import { hasKeys } from './utils';
 
-const Dependencies: React.FC<{ packageMeta: any }> = ({ packageMeta }) => {
+const Dependencies: React.FC<{ packageMeta?: PackageMetaInterface }> = ({ packageMeta }) => {
   const { t } = useTranslation();
 
   if (!packageMeta?.latest) {
@@ -16,8 +17,6 @@ const Dependencies: React.FC<{ packageMeta: any }> = ({ packageMeta }) => {
   }
 
   const { latest } = packageMeta;
-  // FIXME: add dependencies to package meta type
-  // @ts-ignore
   const {
     dependencies,
     devDependencies,

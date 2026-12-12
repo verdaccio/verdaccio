@@ -52,6 +52,11 @@ export type Latest = {
   maintainers?: Developer[];
   contributors?: Developer[];
   keywords?: string | string[];
+  dependencies?: PackageDependencies;
+  devDependencies?: PackageDependencies;
+  peerDependencies?: PackageDependencies;
+  optionalDependencies?: PackageDependencies;
+  bundleDependencies?: PackageDependencies;
 };
 
 export interface PackageMetaInterface {

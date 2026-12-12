@@ -33,7 +33,7 @@ export const NODE_MANAGER = {
 
 const renderNpmTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard
         dataTestId="copy"
         text={getCLISetConfigRegistry(`${NODE_MANAGER.npm} set`, scope, registryUrl)}
@@ -49,7 +49,7 @@ const renderNpmTab = (scope: string | undefined, registryUrl: string): React.JSX
 
 const renderPnpmTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard
         dataTestId="copy"
         text={getCLISetConfigRegistry(`${NODE_MANAGER.pnpm} set`, scope, registryUrl)}
@@ -68,7 +68,7 @@ const renderPnpmTab = (scope: string | undefined, registryUrl: string): React.JS
 
 const renderYarnTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard
         dataTestId="copy"
         text={getCLISetConfigRegistry(`${NODE_MANAGER.yarn} config set`, scope, registryUrl)}
@@ -79,7 +79,7 @@ const renderYarnTab = (scope: string | undefined, registryUrl: string): React.JS
 
 const renderYarnBerryTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard dataTestId="copy" text={getCLISBerryYamlRegistry(scope, registryUrl)} />
     </Box>
   );
@@ -87,7 +87,7 @@ const renderYarnBerryTab = (scope: string | undefined, registryUrl: string): Rea
 
 const renderBunTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard dataTestId="copy" text={getBunfigRegistry(scope, registryUrl)} />
       <CopyClipboard
         dataTestId="copy"
@@ -105,7 +105,7 @@ const renderMinReleaseAgeTab = (
   scope: string,
   t: (key: string) => string
 ): React.JSX.Element => (
-  <Box display="flex" flexDirection="column">
+  <Box sx={{ display: 'flex', flexDirection: 'column' }}>
     {managers.map((manager) => (
       <Box data-testid={`min-release-age-${manager}`} key={manager} sx={{ mb: 2 }}>
         <Typography sx={{ fontWeight: 'bold' }}>{manager}</Typography>

@@ -9,6 +9,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Theme } from '../../Theme';
+import type { PackageMetaInterface } from '../../types/packageMeta';
 import { url as urlUtils, utils } from '../../utils';
 import CopyClipboard from '../CopyClipboard';
 import { Git } from '../Icons';
@@ -37,7 +38,7 @@ const RepositoryAvatar = styled(Avatar)({
   backgroundColor: 'transparent',
 });
 
-const Repository: React.FC<{ packageMeta: any }> = ({ packageMeta }) => {
+const Repository: React.FC<{ packageMeta?: PackageMetaInterface }> = ({ packageMeta }) => {
   const { t } = useTranslation();
   // repository can be the object form or a plain string, both valid in npm;
   // `git+ssh://git@host/...` and `git://host/...` are valid manifest urls but

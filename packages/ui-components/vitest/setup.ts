@@ -47,6 +47,8 @@ if (global.document) {
     selectNodeContents: (): void => {},
   }));
   document.execCommand = vi.fn();
+  // jsdom does not implement scrollTo, which the package list virtualizer calls
+  window.scrollTo = vi.fn();
 }
 
 beforeAll(() => {

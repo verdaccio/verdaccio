@@ -35,7 +35,6 @@ const HeaderRight: React.FC<Props> = ({
   onOpenRegistryInfoDialog,
   onOpenSettingsDialog,
 }) => {
-  // @ts-ignore
   const { isDarkMode, setIsDarkMode } = useCustomTheme();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);

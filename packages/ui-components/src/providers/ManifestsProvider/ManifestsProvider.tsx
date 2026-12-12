@@ -6,6 +6,7 @@ import type { Manifest } from '@verdaccio/types';
 import { useData } from '../../api/use-data';
 import { getConfiguration } from '../../configuration';
 import { stripTrailingSlash } from '../../store/utils';
+import type { Latest } from '../../types/packageMeta';
 import { APIRoute } from '../../utils/routes';
 
 export interface ManifestsContextProps {
@@ -25,7 +26,7 @@ export interface ManifestWeb extends Omit<Manifest, 'time' | 'author'> {
   time: string;
   author: Author;
   version: string;
-  dist: any;
+  dist?: Latest['dist'];
 }
 
 export const ManifestsContext = createContext<Partial<ManifestsContextProps>>({});

@@ -10,10 +10,8 @@ import Versions from './Versions';
 
 const VersionsComponent: React.FC<Props> = (props) => <Versions {...props} />;
 
-vi.mock('lodash-es', async () => {
-  const actual = await vi.importActual('lodash-es');
+vi.mock('../../utils/debounce', () => {
   return {
-    ...actual,
     debounce: vi.fn((fn) => {
       // Immediately execute the function for testing
       return (...args: any[]) => fn(...args);

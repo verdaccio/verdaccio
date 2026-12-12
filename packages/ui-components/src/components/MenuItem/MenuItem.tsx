@@ -15,12 +15,11 @@ const MenuItem = function MenuItem({
   component = 'li',
   ...props
 }: Props & { ref?: React.RefObject<MenuItemRef | null> }) {
-  // it seems typescript has some discrimination type limitions. Please see: https://github.com/mui-org/material-ui/issues/14971
-  // @ts-ignore Type Types of property 'button' are incompatible.
-  return <StyledMaterialUIMenuItem component={component} {...props} ref={ref as any} />;
+  return <StyledMaterialUIMenuItem component={component} {...props} ref={ref} />;
 };
 
 export default MenuItem;
+// the cast keeps the polymorphic `component` prop that styled() drops
 const StyledMaterialUIMenuItem = styled(MaterialUIMenuItem)({
   outline: 'none',
-});
+}) as typeof MaterialUIMenuItem;

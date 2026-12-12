@@ -5,17 +5,18 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { debounce } from 'lodash-es';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import semver from 'semver';
 
 import type { Theme } from '../../Theme';
+import type { PackageMetaInterface } from '../../types/packageMeta';
 import { useConfig } from '../../providers';
+import { debounce } from '../../utils/debounce';
 import VersionsHistoryList from './HistoryList';
 import VersionsTagList from './TagList';
 
-export type Props = { packageMeta: any; packageName: string };
+export type Props = { packageMeta?: PackageMetaInterface; packageName: string };
 
 export const StyledText = styled(Typography)<{ theme?: Theme }>((props) => ({
   fontWeight: props.theme && props.theme.fontWeight.bold,
@@ -77,7 +78,7 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
               // uncontrolled input: remount on navigation to clear its text
               key={packageName}
               helperText={t('versions.search.placeholder')}
-              onChange={debounce((e) => {
+              onChange={debounce((e: React.ChangeEvent<HTMLInputElement>) => {
                 setTextSearch(e.target.value);
               }, 200)}
               size="small"
@@ -88,7 +89,6 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
           {hasVersionHistory ? (
             <>
               {hideDeprecatedVersions === true && (
-                // @ts-ignore - Alert does accept children despite the type error
                 <Alert severity="info" sx={{ marginTop: 1, marginBottom: 1 }}>
                   {t('versions.hide-deprecated')}
                 </Alert>
