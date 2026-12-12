@@ -1,5 +1,12 @@
 # @verdaccio/hooks
 
+## 9.0.0-next-9.48
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.48
+  - @verdaccio/logger@9.0.0-next-9.48
+
 ## 9.0.0-next-9.47
 
 ### Patch Changes

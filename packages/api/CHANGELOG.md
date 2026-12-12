@@ -1,5 +1,18 @@
 # @verdaccio/api
 
+## 9.0.0-next-9.48
+
+### Patch Changes
+
+- Updated dependencies [ad7c804]
+  - @verdaccio/store@9.0.0-next-9.48
+  - @verdaccio/config@9.0.0-next-9.48
+  - @verdaccio/auth@9.0.0-next-9.48
+  - @verdaccio/hooks@9.0.0-next-9.48
+  - @verdaccio/middleware@9.0.0-next-9.48
+  - @verdaccio/core@9.0.0-next-9.48
+  - @verdaccio/logger@9.0.0-next-9.48
+
 ## 9.0.0-next-9.47
 
 ### Patch Changes

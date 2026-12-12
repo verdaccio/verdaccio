@@ -1,5 +1,12 @@
 # Change Log
 
+## 14.0.0-next-9.48
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.48
+  - @verdaccio/url@14.0.0-next-9.48
+
 ## 14.0.0-next-9.47
 
 ### Patch Changes

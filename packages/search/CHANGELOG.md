@@ -1,5 +1,15 @@
 # @verdaccio/search
 
+## 9.0.0-next-9.48
+
+### Patch Changes
+
+- Updated dependencies [ad7c804]
+  - @verdaccio/config@9.0.0-next-9.48
+  - @verdaccio/proxy@9.0.0-next-9.48
+  - @verdaccio/core@9.0.0-next-9.48
+  - @verdaccio/logger@9.0.0-next-9.48
+
 ## 9.0.0-next-9.47
 
 ### Patch Changes
