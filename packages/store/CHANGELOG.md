@@ -1,5 +1,22 @@
 # @verdaccio/store
 
+## 9.0.0-next-9.49
+
+### Patch Changes
+
+- 3a69c94: Fail the search when a package listed by the storage plugin cannot be read.
+  
+  Search skips a package whose manifest cannot be read or mapped, so one bad package does not break the results for every other one. That skip also hid I/O errors: a failed manifest read returned `200` with partial results. Now only a package that is not found is skipped, for example a name left in the plugin's package list after an unpublish, with a warning in the log. Any other error reading a package fails the search. A manifest that cannot be mapped is still skipped.
+- @verdaccio/config@9.0.0-next-9.49
+  - @verdaccio/core@9.0.0-next-9.49
+  - @verdaccio/loaders@9.0.0-next-9.49
+  - @verdaccio/proxy@9.0.0-next-9.49
+  - @verdaccio/search@9.0.0-next-9.49
+  - @verdaccio/tarball@14.0.0-next-9.49
+  - @verdaccio/url@14.0.0-next-9.49
+  - @verdaccio/logger@9.0.0-next-9.49
+  - @verdaccio/local-storage@14.0.0-next-9.49
+
 ## 9.0.0-next-9.48
 
 ### Minor Changes
