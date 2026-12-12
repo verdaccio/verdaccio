@@ -56,7 +56,7 @@ export type Latest = {
   devDependencies?: PackageDependencies;
   peerDependencies?: PackageDependencies;
   optionalDependencies?: PackageDependencies;
-  bundleDependencies?: PackageDependencies;
+  bundleDependencies?: string[];
 };
 
 export interface PackageMetaInterface {

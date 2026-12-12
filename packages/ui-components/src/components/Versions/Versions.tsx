@@ -29,11 +29,6 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
   const { versions = {}, time = {}, ['dist-tags']: distTags = {} } = packageMeta ?? {};
 
   const [textSearch, setTextSearch] = useState('');
-  // the detail routes reuse this mounted component across packages: reset the
-  // filter so the previous package's text does not apply to the next one
-  useEffect(() => {
-    setTextSearch('');
-  }, [packageName]);
   // one debounced handler for the component's life, so keystrokes share a single timer
   const handleSearchChange = useMemo(
     () =>
@@ -43,6 +38,12 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
     []
   );
   useEffect(() => handleSearchChange.cancel, [handleSearchChange]);
+  // the detail routes reuse this mounted component across packages: drop the filter,
+  // typed or still pending, so the previous package's text does not apply to the next one
+  useEffect(() => {
+    handleSearchChange.cancel();
+    setTextSearch('');
+  }, [packageName, handleSearchChange]);
   const packageVersions = useMemo(() => {
     if (textSearch === '') {
       return versions;

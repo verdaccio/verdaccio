@@ -12,7 +12,8 @@ import { Route } from '../../utils';
 
 interface DependencyBlockProps {
   title: string;
-  dependencies: PackageDependencies;
+  // bundleDependencies is a list of names in the manifest, the rest are name → range maps
+  dependencies: PackageDependencies | string[];
 }
 
 export const StyledText = styled(Typography)<{ theme?: Theme }>((props) => ({

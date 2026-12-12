@@ -14,7 +14,9 @@ vi.mock('../../utils/debounce', () => {
   return {
     debounce: vi.fn((fn) => {
       // Immediately execute the function for testing
-      return (...args: any[]) => fn(...args);
+      const debounced = (...args: any[]) => fn(...args);
+      debounced.cancel = vi.fn();
+      return debounced;
     }),
   };
 });
