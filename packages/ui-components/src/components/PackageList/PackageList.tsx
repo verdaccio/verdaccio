@@ -1,6 +1,6 @@
 import Divider from '@mui/material/Divider';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import React, { useRef } from 'react';
+import React, { useCallback, useRef } from 'react';
 
 import { DownloadProvider, Help, Package, useConfig } from '../..';
 import { useScrollMargin } from '../../hooks/useScrollMargin';
@@ -20,12 +20,15 @@ const PackageList: React.FC<Props> = ({ packages }) => {
   const scrollMargin = useScrollMargin(listRef);
   const count = packages?.length ?? 0;
 
+  // a stable key callback: a new identity makes the virtualizer rebuild every row offset
+  const getItemKey = useCallback((index: number) => packages[index].name, [packages]);
+
   // the virtualizer is not memoizable; nothing here is compiled with React Compiler
   // oxlint-disable-next-line react/incompatible-library
   const virtualizer = useWindowVirtualizer({
     count,
     estimateSize: () => ESTIMATED_ROW_HEIGHT,
-    getItemKey: (index) => packages[index].name,
+    getItemKey,
     overscan: 3,
     scrollMargin,
   });

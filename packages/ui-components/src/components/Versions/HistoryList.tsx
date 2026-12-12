@@ -2,7 +2,7 @@ import Chip from '@mui/material/Chip';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import React, { useMemo, useRef } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useScrollMargin } from '../../hooks/useScrollMargin';
@@ -48,12 +48,15 @@ const VersionsHistoryList: React.FC<Props> = ({ versions, packageName, time }) =
       .map(({ version }) => version);
   }, [versions, time, hideDeprecatedVersions]);
 
+  // a stable key callback: a new identity makes the virtualizer rebuild every row offset
+  const getItemKey = useCallback((index: number) => sortedVersions[index], [sortedVersions]);
+
   // the virtualizer is not memoizable; nothing here is compiled with React Compiler
   // oxlint-disable-next-line react/incompatible-library
   const virtualizer = useWindowVirtualizer({
     count: sortedVersions.length,
     estimateSize: () => ESTIMATED_ROW_HEIGHT,
-    getItemKey: (index) => sortedVersions[index],
+    getItemKey,
     overscan: 10,
     scrollMargin,
   });
