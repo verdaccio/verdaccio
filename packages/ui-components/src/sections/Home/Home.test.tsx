@@ -18,10 +18,8 @@ import {
 } from '../../test/test-react-testing-library';
 import Home from './Home';
 
-// force the windows to expand to display items
-// https://github.com/bvaughn/react-virtualized/issues/493#issuecomment-640084107
+// jsdom has no layout: give rows a height so the list virtualizes instead of rendering every row
 vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(600);
-vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(600);
 
 const ComponentHome: React.FC = () => (
   <ManifestsProvider>

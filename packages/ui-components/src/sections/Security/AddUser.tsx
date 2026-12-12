@@ -135,7 +135,7 @@ const AddUser: React.FC = () => {
             {...register('email')}
           />
 
-          <Typography color="text.secondary" paragraph={true} sx={{ fontSize: 12 }} variant="body2">
+          <Typography color="text.secondary" sx={{ fontSize: 12, mb: 2 }} variant="body2">
             {t('security.addUser.emailDescription')}
           </Typography>
           {errors.root && <LoginDialogFormError error={errors.root} />}

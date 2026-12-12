@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import React, { useState } from 'react';
 
+import type { PackageMetaInterface } from '../../types/packageMeta';
 import { url, utils } from '../../utils';
 import RawViewer from '../RawViewer';
 import type { ActionBarActionProps } from './ActionBarAction';
@@ -10,7 +11,7 @@ import ActionBarAction from './ActionBarAction';
 export type Props = {
   showRaw?: boolean;
   showDownloadTarball?: boolean;
-  packageMeta: any;
+  packageMeta?: PackageMetaInterface;
 };
 
 const ActionBar: React.FC<Props> = ({ showRaw, showDownloadTarball = true, packageMeta }) => {
@@ -43,7 +44,7 @@ const ActionBar: React.FC<Props> = ({ showRaw, showDownloadTarball = true, packa
   }
 
   return (
-    <Box alignItems="center" display="flex" sx={{ my: 2 }}>
+    <Box sx={{ alignItems: 'center', display: 'flex', my: 2 }}>
       <Stack direction="row" spacing={1}>
         {actions.map((action) => (
           <ActionBarAction key={action.type} {...action} />

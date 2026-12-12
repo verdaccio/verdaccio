@@ -7,11 +7,6 @@ import { Route } from '../utils';
 // Import AppRoute after mocks
 import AppRoute from './AppRoute';
 
-// force the windows to expand to display items
-// https://github.com/bvaughn/react-virtualized/issues/493#issuecomment-640084107
-vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(600);
-vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(600);
-
 // Mock page components to avoid React.lazy/Suspense resolution issues in tests
 vi.mock('../pages/Front', () => ({ default: () => <div data-testid="front-page" /> }));
 vi.mock('../pages/Version', () => ({ default: () => <div data-testid="version-page" /> }));

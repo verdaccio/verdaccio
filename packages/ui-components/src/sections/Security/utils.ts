@@ -1,5 +1,3 @@
-import { isEmpty } from 'lodash-es';
-
 import { Route } from '../../utils';
 
 export interface SecurityUrlParams {
@@ -43,7 +41,7 @@ export const validateCredentials = (
   t: TranslationFunction,
   dispatchAction: DispatchAction
 ): boolean => {
-  if (!username || !password || isEmpty(username) || isEmpty(password)) {
+  if (!username || !password) {
     dispatchAction({
       type: 'error',
       description: t('security.error.username-or-password-cant-be-empty'),

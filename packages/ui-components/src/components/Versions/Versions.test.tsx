@@ -1,5 +1,5 @@
 import React from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import data from '../../../vitest/components/Versions/data.json';
 import dataDeprecated from '../../../vitest/components/Versions/deprecated-versions.json';
@@ -10,13 +10,13 @@ import Versions from './Versions';
 
 const VersionsComponent: React.FC<Props> = (props) => <Versions {...props} />;
 
-vi.mock('lodash-es', async () => {
-  const actual = await vi.importActual('lodash-es');
+vi.mock('../../utils/debounce', () => {
   return {
-    ...actual,
     debounce: vi.fn((fn) => {
       // Immediately execute the function for testing
-      return (...args: any[]) => fn(...args);
+      const debounced = (...args: any[]) => fn(...args);
+      debounced.cancel = vi.fn();
+      return debounced;
     }),
   };
 });
@@ -26,6 +26,17 @@ const renderVersions = (props: Props) => {
 };
 
 describe('<Version /> component', () => {
+  // jsdom has no layout: sized rows in a tall viewport keep every row of these fixtures rendered
+  const viewportHeight = window.innerHeight;
+  beforeEach(() => {
+    window.innerHeight = 10_000;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(37);
+  });
+  afterEach(() => {
+    window.innerHeight = viewportHeight;
+    vi.restoreAllMocks();
+  });
+
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -144,6 +155,33 @@ describe('<Version /> component', () => {
     // and it recovers when the filter is cleared
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '' } });
     expect(screen.queryAllByTestId('version-list-text')).toHaveLength(65);
+  });
+
+  test('should render only the versions near the viewport', () => {
+    window.innerHeight = 768;
+    const versions = Object.fromEntries(
+      Array.from({ length: 2000 }, (_, index) => [
+        `1.0.${index}`,
+        { name: 'big-package', version: `1.0.${index}` },
+      ])
+    );
+    const time = Object.fromEntries(
+      Object.keys(versions).map((version, index) => [
+        version,
+        new Date(Date.UTC(2020, 0, 1) + index * 86_400_000).toISOString(),
+      ])
+    );
+
+    renderVersions({
+      packageMeta: { latest: { name: 'big-package', version: '1.0.1999' }, versions, time },
+      packageName: 'big-package',
+    });
+
+    const rendered = screen.getAllByTestId('version-list-link').map((el) => el.textContent);
+    expect(rendered.length).toBeLessThan(100);
+    // newest first, and the oldest is far outside the viewport
+    expect(rendered[0]).toBe('1.0.1999');
+    expect(rendered).not.toContain('1.0.0');
   });
 
   test.todo('should click on version link');

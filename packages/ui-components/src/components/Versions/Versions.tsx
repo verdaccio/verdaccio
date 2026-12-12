@@ -5,17 +5,18 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { debounce } from 'lodash-es';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import semver from 'semver';
 
 import type { Theme } from '../../Theme';
+import type { PackageMetaInterface } from '../../types/packageMeta';
 import { useConfig } from '../../providers';
+import { debounce } from '../../utils/debounce';
 import VersionsHistoryList from './HistoryList';
 import VersionsTagList from './TagList';
 
-export type Props = { packageMeta: any; packageName: string };
+export type Props = { packageMeta?: PackageMetaInterface; packageName: string };
 
 export const StyledText = styled(Typography)<{ theme?: Theme }>((props) => ({
   fontWeight: props.theme && props.theme.fontWeight.bold,
@@ -28,11 +29,21 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
   const { versions = {}, time = {}, ['dist-tags']: distTags = {} } = packageMeta ?? {};
 
   const [textSearch, setTextSearch] = useState('');
-  // the detail routes reuse this mounted component across packages: reset the
-  // filter so the previous package's text does not apply to the next one
+  // one debounced handler for the component's life, so keystrokes share a single timer
+  const handleSearchChange = useMemo(
+    () =>
+      debounce((e: React.ChangeEvent<HTMLInputElement>) => {
+        setTextSearch(e.target.value);
+      }, 200),
+    []
+  );
+  useEffect(() => handleSearchChange.cancel, [handleSearchChange]);
+  // the detail routes reuse this mounted component across packages: drop the filter,
+  // typed or still pending, so the previous package's text does not apply to the next one
   useEffect(() => {
+    handleSearchChange.cancel();
     setTextSearch('');
-  }, [packageName]);
+  }, [packageName, handleSearchChange]);
   const packageVersions = useMemo(() => {
     if (textSearch === '') {
       return versions;
@@ -77,9 +88,7 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
               // uncontrolled input: remount on navigation to clear its text
               key={packageName}
               helperText={t('versions.search.placeholder')}
-              onChange={debounce((e) => {
-                setTextSearch(e.target.value);
-              }, 200)}
+              onChange={handleSearchChange}
               size="small"
               variant="standard"
               sx={{ width: { xs: '100%', sm: '50%' } }}
@@ -88,7 +97,6 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
           {hasVersionHistory ? (
             <>
               {hideDeprecatedVersions === true && (
-                // @ts-ignore - Alert does accept children despite the type error
                 <Alert severity="info" sx={{ marginTop: 1, marginBottom: 1 }}>
                   {t('versions.hide-deprecated')}
                 </Alert>

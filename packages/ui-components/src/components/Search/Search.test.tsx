@@ -1,4 +1,3 @@
-import { debounce } from 'lodash-es';
 import React from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -12,14 +11,13 @@ import {
   screen,
   waitFor,
 } from '../../test/test-react-testing-library';
+import { debounce } from '../../utils/debounce';
 import Search from './Search';
 import SearchItem from './SearchItem';
 import { SearchOrigin, cleanDescription, normalizeSearchOption, sortByOrigin } from './utils';
 
-vi.mock('lodash-es', async () => {
-  const actual = await vi.importActual('lodash-es');
+vi.mock('../../utils/debounce', () => {
   return {
-    ...actual,
     debounce: vi.fn((fn) => {
       // Immediately execute the function for testing
       const debounced = (...args: any[]) => fn(...args);
@@ -48,6 +46,11 @@ describe('<Search /> component', () => {
   test('should load the component in default state', () => {
     renderWithRouteDetail(<ComponentToBeRendered />);
     expect(screen.getByPlaceholderText('search.packages')).toBeInTheDocument();
+  });
+
+  test('should render the search icon inside the input', () => {
+    renderWithRouteDetail(<ComponentToBeRendered />);
+    expect(screen.getByTestId('SearchIcon')).toBeInTheDocument();
   });
 
   test('handleSearch: when user type package name in search component, show suggestions', async () => {

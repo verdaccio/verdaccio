@@ -256,7 +256,6 @@ const Help: React.FC = () => {
           </Box>
         </Box>
         <HelpGuide labelledBy="help-card__title" withWaitStep={true} />
-        {/* @ts-ignore - Alert does accept children despite the type error */}
         <Alert data-testid="help-uplinks-note" severity="info" sx={{ mt: 3 }}>
           {t('help.uplinks-note')}{' '}
           <Link href={DOCS_UPLINKS_URL} rel="noopener noreferrer" target="_blank">

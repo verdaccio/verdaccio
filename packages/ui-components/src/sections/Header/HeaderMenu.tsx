@@ -11,9 +11,6 @@ import { useConfig } from '../../providers/AppConfigurationProvider/AppConfigura
 import { Route } from '../../utils';
 import HeaderGreetings from './HeaderGreetings';
 
-// Workaround: MUI v7 MenuProps type resolution breaks inherited PopoverProps.
-const TypedMenu = Menu as React.FC<any>;
-
 interface Props {
   username: string;
   isMenuOpen: boolean;
@@ -47,7 +44,7 @@ const HeaderMenu: React.FC<Props> = ({
       >
         <AccountCircle />
       </IconButton>
-      <TypedMenu
+      <Menu
         anchorEl={anchorEl}
         anchorOrigin={{
           vertical: 'bottom',
@@ -90,7 +87,7 @@ const HeaderMenu: React.FC<Props> = ({
         <MenuItem data-testid="logOutDialogIcon" id="logOutDialogIcon" onClick={onLogout}>
           {t('button.logout')}
         </MenuItem>
-      </TypedMenu>
+      </Menu>
     </>
   );
 };

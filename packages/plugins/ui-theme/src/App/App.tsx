@@ -93,11 +93,11 @@ const AppContent: React.FC = () => {
   ].includes(location.pathname as Route);
 
   return (
-    <StyledBox display="flex" flexDirection="column" height="100%">
+    <StyledBox sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <SearchProvider>
         <Header HeaderInfoDialog={CustomInfoDialog} isPlainHeader={isPlainHeader} />
       </SearchProvider>
-      <StyledBoxContent flexGrow={1}>
+      <StyledBoxContent sx={{ flexGrow: 1 }}>
         <AppRoute />
       </StyledBoxContent>
       {configOptions.showFooter && <Footer />}

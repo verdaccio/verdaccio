@@ -28,11 +28,6 @@ vi.mock('react-router', async (importOriginal) => {
 
 const { AppContent } = await import('./App');
 
-// force the windows to expand to display items
-// https://github.com/bvaughn/react-virtualized/issues/493#issuecomment-640084107
-vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(600);
-vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(600);
-
 describe('<App />', () => {
   describe('footer', () => {
     test('should display the Footer component', async () => {

@@ -1,3 +1,4 @@
+import type { CollapsedFieldProps } from '@microlink/react-json-view';
 import ReactJsonView from '@microlink/react-json-view';
 import CloseIcon from '@mui/icons-material/Close';
 import Dialog from '@mui/material/Dialog';
@@ -9,6 +10,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Theme } from '../../Theme';
+import type { PackageMetaInterface } from '../../types/packageMeta';
 
 export interface ViewerTitleProps {
   id: string;
@@ -41,10 +43,17 @@ const ViewerTitle = (props: ViewerTitleProps) => {
   );
 };
 
+export const MAX_EXPANDED_ENTRIES = 100;
+
+// the viewer is not virtualized: a manifest with thousands of versions must open folded
+export function shouldCollapseField({ src, namespace }: CollapsedFieldProps): boolean {
+  return namespace.length > 1 && Object.keys(src).length > MAX_EXPANDED_ENTRIES;
+}
+
 type Props = {
   isOpen: boolean;
   onClose: () => void;
-  packageMeta: any;
+  packageMeta: PackageMetaInterface;
 };
 
 const RawViewer: React.FC<Props> = ({ isOpen = false, onClose, packageMeta }) => {
@@ -61,7 +70,8 @@ const RawViewer: React.FC<Props> = ({ isOpen = false, onClose, packageMeta }) =>
           collapsed={2}
           enableClipboard={true}
           groupArraysAfterLength={10}
-          src={packageMeta as any}
+          shouldCollapse={shouldCollapseField}
+          src={packageMeta}
           theme={theme.palette.mode == 'light' ? 'bright:inverted' : 'bright'}
         />
       </DialogContent>
