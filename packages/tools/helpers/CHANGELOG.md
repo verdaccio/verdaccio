@@ -1,5 +1,15 @@
 # Change Log
 
+## 5.0.0-next-9.51
+
+### Patch Changes
+
+- @verdaccio/config@9.0.0-next-9.50
+  - @verdaccio/core@9.0.0-next-9.50
+  - @verdaccio/auth@9.0.0-next-9.50
+  - @verdaccio/middleware@9.0.0-next-9.50
+  - @verdaccio/logger@9.0.0-next-9.50
+
 ## 5.0.0-next-9.50
 
 ### Patch Changes

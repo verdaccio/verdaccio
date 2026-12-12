@@ -1,5 +1,13 @@
 # @verdaccio/middleware
 
+## 9.0.0-next-9.50
+
+### Patch Changes
+
+- @verdaccio/config@9.0.0-next-9.50
+  - @verdaccio/core@9.0.0-next-9.50
+  - @verdaccio/url@14.0.0-next-9.50
+
 ## 9.0.0-next-9.49
 
 ### Patch Changes

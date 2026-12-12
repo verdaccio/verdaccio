@@ -1,5 +1,19 @@
 # verdaccio
 
+## 9.0.0-next-9.50
+
+### Patch Changes
+
+- Updated dependencies [fadb9ae]
+  - @verdaccio/ui-theme@9.0.0-next-9.50
+  - @verdaccio/server@9.0.0-next-9.50
+  - @verdaccio/cli@9.0.0-next-9.50
+  - @verdaccio/config@9.0.0-next-9.50
+  - @verdaccio/node-api@9.0.0-next-9.50
+  - verdaccio-audit@14.0.0-next-9.50
+  - verdaccio-htpasswd@14.0.0-next-9.50
+  - @verdaccio/package-filter@14.0.0-next-9.74
+
 ## 9.0.0-next-9.49
 
 ### Patch Changes
