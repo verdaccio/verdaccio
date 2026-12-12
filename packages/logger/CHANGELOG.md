@@ -1,5 +1,11 @@
 # @verdaccio/logger
 
+## 9.0.0-next-9.50
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.50
+
 ## 9.0.0-next-9.49
 
 ### Patch Changes
