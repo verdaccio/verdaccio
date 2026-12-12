@@ -17,6 +17,12 @@
       "verdaccio-ui/utils/*": ["./src/utils/*"]
     }
   },
-  "include": ["src/**/*.ts", "types/*.d.ts", "i18n/**/*.json"],
+  "include": [
+    "src/**/*.ts",
+    "src/index.tsx",
+    "src/entry-server.tsx",
+    "types/*.d.ts",
+    "i18n/**/*.json"
+  ],
   "exclude": ["src/**/*.test.ts"]
 }

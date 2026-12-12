@@ -72,6 +72,18 @@ const getTarballReadme = async (
   return storage.getTarballReadme(manifest.name, manifest.versions[version]);
 };
 
+export async function getPackageReadme(
+  storage: Storage,
+  config: Config,
+  manifest: Manifest,
+  requestedVersion?: string
+) {
+  const readme =
+    (await getTarballReadme(storage, config, manifest, requestedVersion)) ??
+    getReadmeFromManifest(manifest, requestedVersion);
+  return getReadme(readme);
+}
+
 function addReadmeWebApi(storage: Storage, auth: Auth, config: Config): Router {
   debug('initialized readme web api');
   const pkgRouter = Router(); /* eslint new-cap: 0 */
@@ -110,10 +122,7 @@ function addReadmeWebApi(storage: Storage, auth: Auth, config: Config): Router {
           }
         }
         res.set(HEADER_TYPE.CONTENT_TYPE, HEADERS.TEXT_PLAIN_UTF8);
-        const readme =
-          (await getTarballReadme(storage, config, manifest, requestedVersion)) ??
-          getReadmeFromManifest(manifest, requestedVersion);
-        next(getReadme(readme));
+        next(await getPackageReadme(storage, config, manifest, requestedVersion));
       } catch (err) {
         next(err);
       }

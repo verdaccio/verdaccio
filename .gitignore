@@ -35,6 +35,7 @@ packages/standalone/dist/
 
 ## ui
 packages/plugins/ui-theme/static
+packages/plugins/ui-theme/server
 packages/ui-components/src/components/Readme/github-markdown.css
 /packages/ui-components/src/i18n/download_translations/
 

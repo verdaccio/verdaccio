@@ -12,14 +12,20 @@ export function hasSearch(config: ConfigYaml) {
   return config?.web?.showSearch !== false;
 }
 
-export function sortByName(packages: any[], orderAscending: boolean | void = true): string[] {
+export function sortByName<T extends { name: string }>(
+  packages: T[],
+  orderAscending: boolean | void = true
+): T[] {
   return packages.slice().sort(function (a, b): number {
     const comparatorNames = a.name.toLowerCase() < b.name.toLowerCase();
     return orderAscending ? (comparatorNames ? -1 : 1) : comparatorNames ? 1 : -1;
   });
 }
 
-export function sortByTime(packages: any[], orderAscending: boolean | void = true): string[] {
+export function sortByTime<T extends Record<string, any>>(
+  packages: T[],
+  orderAscending: boolean | void = true
+): T[] {
   return packages.slice().sort(function (a, b): number {
     const comparatorTime = a.time < b.time;
     return orderAscending ? (comparatorTime ? -1 : 1) : comparatorTime ? 1 : -1;

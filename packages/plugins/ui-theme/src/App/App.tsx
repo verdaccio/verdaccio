@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import { BrowserRouter, useLocation } from 'react-router';
 
+import type { WebPageData } from '@verdaccio/types';
 import {
   ErrorBoundary,
   Footer,
@@ -82,7 +83,9 @@ function CustomInfoDialog({ onCloseDialog, title, isOpen }) {
   );
 }
 
-const AppContent: React.FC = () => {
+type AppProps = { initialData?: WebPageData };
+
+const AppContent: React.FC<AppProps> = ({ initialData }) => {
   const { configOptions } = useConfig();
   const location = useLocation();
   const isPlainHeader = [
@@ -98,7 +101,7 @@ const AppContent: React.FC = () => {
         <Header HeaderInfoDialog={CustomInfoDialog} isPlainHeader={isPlainHeader} />
       </SearchProvider>
       <StyledBoxContent sx={{ flexGrow: 1 }}>
-        <AppRoute />
+        <AppRoute initialData={initialData} />
       </StyledBoxContent>
       {configOptions.showFooter && <Footer />}
     </StyledBox>
@@ -111,14 +114,14 @@ const AppContent: React.FC = () => {
 // @ts-ignore
 const basename = window?.__VERDACCIO_BASENAME_UI_OPTIONS?.basename;
 
-const App: React.FC = () => {
+const App: React.FC<AppProps> = ({ initialData }) => {
   return (
     <StrictMode>
       <ErrorBoundary>
         <TranslatorProvider i18n={i18n} listLanguages={listLanguages} onMount={loadDayJSLocale}>
           <Suspense fallback={<Loading />}>
             <BrowserRouter basename={basename}>
-              <AppContent />
+              <AppContent initialData={initialData} />
             </BrowserRouter>
           </Suspense>
         </TranslatorProvider>

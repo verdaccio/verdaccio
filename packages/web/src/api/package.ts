@@ -1,6 +1,5 @@
 import buildDebug from 'debug';
 import { Router } from 'express';
-import { isNil } from 'lodash-es';
 
 import type { Auth } from '@verdaccio/auth';
 import { createAnonymousRemoteUser } from '@verdaccio/config';
@@ -31,68 +30,67 @@ const getOrder = (order = 'asc') => {
 
 const debug = buildDebug('verdaccio:web:api:package');
 
-function addPackageWebApi(storage: Storage, auth: Auth, config: Config): Router {
-  const isLoginEnabled = hasLogin(config);
-  debug('is login enabled: %o', isLoginEnabled);
-  const pkgRouter = Router(); /* eslint new-cap: 0 */
-  const anonymousRemoteUser: RemoteUser = createAnonymousRemoteUser();
+export function canAccess(auth: Auth, name: string, user: RemoteUser): Promise<boolean> {
+  return new Promise((resolve) => {
+    auth.allow_access({ packageName: name }, user, (err, allowed) => resolve(!err && !!allowed));
+  });
+}
 
-  debug('initialized package web api');
-  const checkAllow = (name: string, remoteUser: RemoteUser): Promise<boolean> =>
-    new Promise((resolve, reject): void => {
-      const remoteUserAccess = !isLoginEnabled ? anonymousRemoteUser : remoteUser;
-      try {
-        auth.allow_access({ packageName: name }, remoteUserAccess, (err, allowed): void => {
-          if (err) {
-            resolve(false);
-          }
-          return resolve(allowed as boolean);
-        });
-      } catch (err: any) {
-        reject(err);
+export async function visiblePackages(
+  storage: Storage,
+  auth: Auth,
+  config: Config,
+  remoteUser: RemoteUser,
+  requestOptions: ReturnType<typeof getRequestOptions>,
+  signal?: AbortSignal,
+  limit = Infinity
+): Promise<Version[]> {
+  const packages = await storage.getLocalDatabase(signal);
+  const permissions: Version[] = [];
+  const order = getOrder(config.web?.sort_packages);
+  const packagesToProcess =
+    getField(config.web?.sort_field) === 'name'
+      ? sortByName(packages, order)
+      : sortByTime(packages, order);
+  debug('process packages %o', packagesToProcess.length);
+  for (const pkg of packagesToProcess) {
+    signal?.throwIfAborted();
+    if (permissions.length >= limit) break;
+    try {
+      if (!(await canAccess(auth, pkg.name, remoteUser))) continue;
+      const author = formatAuthor(pkg.author);
+      const pkgCopy = { ...pkg, author };
+      if (config.web) {
+        author.avatar = generateGravatarUrl(author.email, config.web.gravatar);
       }
-    });
-
-  async function processPackages(packages: Version[] = [], req): Promise<Version[]> {
-    const permissions: Version[] = [];
-    const packagesToProcess = packages.slice();
-    debug('process packages %o', packagesToProcess.length);
-    const requestOptions = getRequestOptions(req);
-    for (const pkg of packagesToProcess) {
-      const pkgCopy = { ...pkg };
-      pkgCopy.author = formatAuthor(pkg.author);
-      try {
-        if (await checkAllow(pkg.name, req.remote_user)) {
-          if (config.web) {
-            // @ts-ignore
-            pkgCopy.author.avatar = generateGravatarUrl(pkgCopy.author.email, config.web.gravatar);
-          }
-          // convert any remote dist to a local reference
-          // eg: if the dist points to npmjs, switch to localhost:4873/prefix/etc.tar.gz
-          if (!isNil(pkgCopy.dist) && pkgCopy.dist.tarball !== null) {
-            pkgCopy.dist.tarball = getLocalRegistryTarballUri(
-              pkgCopy.dist.tarball,
-              pkg.name,
-              requestOptions,
-              config?.url_prefix
-            );
-          }
-          permissions.push(pkgCopy);
-        }
-      } catch (err: any) {
-        debug('process packages error %o', err);
-        logger.error(
-          { name: pkg.name, error: err },
-          'permission process for @{name} has failed: @{error}'
-        );
-        throw err;
+      if (pkg.dist?.tarball) {
+        pkgCopy.dist = {
+          ...pkg.dist,
+          tarball: getLocalRegistryTarballUri(
+            pkg.dist.tarball,
+            pkg.name,
+            requestOptions,
+            config?.url_prefix
+          ),
+        };
       }
+      permissions.push(pkgCopy);
+    } catch (err: any) {
+      debug('process packages error %o', err);
+      logger.error(
+        { name: pkg.name, error: err },
+        'permission process for @{name} has failed: @{error}'
+      );
+      throw err;
     }
-
-    debug('allowed %o packages', permissions.length);
-    return permissions;
   }
 
+  debug('allowed %o packages', permissions.length);
+  return permissions;
+}
+
+function addPackageWebApi(storage: Storage, auth: Auth, config: Config): Router {
+  const pkgRouter = Router();
   // Get list of all visible package
   pkgRouter.get(
     WebUrls.packages_all,
@@ -104,14 +102,8 @@ function addPackageWebApi(storage: Storage, auth: Auth, config: Config): Router 
       debug('hit package web api %o');
 
       try {
-        const localPackages: Version[] = await storage.getLocalDatabase();
-
-        const field = getField(config?.web?.sort_field);
-        const order = getOrder(config?.web?.sort_packages);
-        debug('order by %o %o', field, order);
-        const pkgs = await processPackages(localPackages, req);
-        if (field === 'name') next(sortByName(pkgs, order));
-        else next(sortByTime(pkgs, order));
+        const user = hasLogin(config) ? req.remote_user : createAnonymousRemoteUser();
+        next(await visiblePackages(storage, auth, config, user, getRequestOptions(req)));
       } catch (error: any) {
         next(error);
       }

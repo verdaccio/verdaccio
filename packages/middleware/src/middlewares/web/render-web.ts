@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { HEADERS } from '@verdaccio/core';
+import type { TemplateUIOptions, ThemeRenderResult } from '@verdaccio/types';
 import { isURLhasValidProtocol } from '@verdaccio/url';
 
 import { setSecurityWebHeaders } from './security';
@@ -14,7 +15,18 @@ import { WebUrlsNamespace } from './web-urls';
 
 const debug = buildDebug('verdaccio:middleware:web:render');
 
-export function renderWebMiddleware(config, tokenMiddleware, pluginOptions) {
+type RenderPage = (
+  req: express.Request,
+  options: TemplateUIOptions,
+  signal: AbortSignal
+) => Promise<ThemeRenderResult | undefined>;
+
+export function renderWebMiddleware(
+  config,
+  tokenMiddleware,
+  pluginOptions,
+  renderPage?: RenderPage
+) {
   const { staticPath, manifest, manifestFiles } = pluginOptions;
   debug('static path %o', staticPath);
 
@@ -103,17 +115,34 @@ export function renderWebMiddleware(config, tokenMiddleware, pluginOptions) {
     res.send(script);
   });
 
-  // Handle all web routes including security routes
-  router.get(WebUrlsNamespace.web, function (req, res) {
+  router.get([WebUrlsNamespace.web, WebUrlsNamespace.root], async function (req, res) {
     const options = getUIOptions(config, req, res);
-    renderHTML(config, manifest, manifestFiles, options, res);
-    debug('render html section');
-  });
-
-  router.get(WebUrlsNamespace.root, function (req, res) {
-    const options = getUIOptions(config, req, res);
-    renderHTML(config, manifest, manifestFiles, options, res);
-    debug('render root');
+    if (renderPage && req.method === 'GET') {
+      const controller = new AbortController();
+      const abort = () => controller.abort();
+      res.once('close', abort);
+      const timeout = setTimeout(abort, 3000);
+      try {
+        const rendered = await Promise.race([
+          renderPage(req, options, controller.signal),
+          new Promise<undefined>((resolve) => {
+            controller.signal.addEventListener('abort', () => resolve(undefined), { once: true });
+          }),
+        ]);
+        if (rendered?.html && !controller.signal.aborted) {
+          renderHTML(config, manifest, manifestFiles, options, res, rendered);
+          return;
+        }
+      } catch (error) {
+        debug('server rendering failed, using client rendering: %o', error);
+      } finally {
+        clearTimeout(timeout);
+        res.off('close', abort);
+      }
+    }
+    if (!res.destroyed && !res.headersSent) {
+      renderHTML(config, manifest, manifestFiles, options, res);
+    }
   });
 
   // any match within the asset folder is routed to the file system

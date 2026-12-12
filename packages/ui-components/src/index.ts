@@ -35,7 +35,7 @@ export { default as Package } from './components/Package';
 export { default as Help } from './components/Help';
 export { default as PackageList } from './components/PackageList';
 export { default as ErrorBoundary } from './components/ErrorBoundary';
-export { default as AppRoute } from './components/AppRoute/AppRoute';
+export { default as AppRoute, preloadPage } from './components/AppRoute/AppRoute';
 // sections
 export { default as SideBar } from './sections/SideBar';
 export { default as Detail } from './sections/Detail';

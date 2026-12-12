@@ -19,6 +19,41 @@
 
 [Verdaccio](https://verdaccio.org/) UI is a [theme plugin](https://verdaccio.org/docs/plugin-theme) build in React, Typescript and Emotion. It uses Vitest and Testing Library for Unit testing.
 
+### Experimental server rendering
+
+Set `web.experimental_ssr` in `config.yaml` and restart Verdaccio to serve a first view of public packages before JavaScript loads.
+
+```yaml
+web:
+  experimental_ssr: true
+```
+
+The default is `false`. When this option is enabled, Verdaccio logs a warning at startup that server rendering is experimental. The bundled theme loads its Node renderer on demand. No extra service or production dependency is required.
+
+- The home page includes up to 20 packages visible to an anonymous visitor. Verdaccio reads the local index to sort the list. The browser requests the full list if there are more packages.
+- Package pages support scopes, versions and dist-tags. The first view shows the name, version, description and README as text. React hydrates that view and loads the interactive route, including Markdown formatting, local preferences and the browser session.
+- The browser reuses complete anonymous responses. A signed-in session fetches its own data. Private package pages, requests with an Authorization header or query parameters, and login and staging routes use client rendering.
+- Server-rendered responses bypass `web.html_cache` and send `Cache-Control: private, no-store`. Rendering falls back to the SPA on errors or after three seconds of waiting. The default theme also falls back when the initial JSON exceeds 512 KiB.
+
+To check the result, fetch a public package page with `curl` and look for the package heading inside `#root` and the `verdaccio-state` JSON element. Set `web.experimental_ssr` to `false` to return to client rendering.
+
+#### Custom themes
+
+Existing themes can keep returning `staticPath`, `manifest` and `manifestFiles`. Verdaccio calls the optional `render` function only when server rendering is enabled. Build a separate Node entry with Vite or webpack, keep it outside `staticPath`, and load it on demand.
+
+```js
+// Add this method to the theme plugin object.
+async function render({ options, data, signal }) {
+  const renderer = await import('./server/entry-server.mjs');
+  signal.throwIfAborted();
+  return renderer.render({ options, data, signal });
+}
+```
+
+`ThemeRenderer` in `@verdaccio/types` describes the hook. `options` contains the public UI options, and `data.kind` selects `home` (packages and a `partial` flag) or `detail` (name, optional requested version, sidebar and README). Use `signal` to stop pending work on disconnect or timeout.
+
+Return `{ html, styles?, state? }` or a promise of that object. Verdaccio places the trusted `html` markup inside `#root` and any `styles` markup in the head. Escape package content with your renderer. Return JSON-serializable public data in `state` for Verdaccio to embed in an inert `script` element with ID `verdaccio-state`. Hydrate the same initial view in the browser when the state is present and mount normally otherwise. Returning `{ html: '' }` selects client rendering for that request.
+
 ### Translations
 
 Translations are handled locally. I18n files can be found in the folder `i18n/translations/*` of this repository. We would love to provide translations from other languages, embracing all our users, but unfortunately we cannot do this without your help. Would you like to help us? Please feel **super welcome** to add a locale by opening a pull request.

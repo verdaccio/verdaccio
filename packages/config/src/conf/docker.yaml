@@ -35,6 +35,8 @@ web:
   # Convert your UI to the dark side
   # darkMode: true
   # html_cache: true
+  # Render public package pages and the home page on the server with a compatible theme.
+  # experimental_ssr: false
   # By default, all features are displayed
   # login: true
   # showInfo: true

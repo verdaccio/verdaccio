@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
+import type { WebPageData } from '@verdaccio/types';
 import {
   AppConfigurationProvider,
   AuthProvider,
@@ -18,16 +19,14 @@ if (!container) {
   throw new Error('Root container missing');
 }
 
-const root = createRoot(container);
-
-const AppContainer = () => (
+const AppContainer = ({ initialData }: { initialData?: WebPageData }) => (
   <ErrorBoundary>
     <AppConfigurationProvider>
       <ThemeProvider>
         <StyleBaseline />
         <PersistenceSettingProvider>
           <AuthProvider>
-            <App />
+            <App initialData={initialData} />
           </AuthProvider>
         </PersistenceSettingProvider>
       </ThemeProvider>
@@ -35,4 +34,10 @@ const AppContainer = () => (
   </ErrorBoundary>
 );
 
-root.render(<AppContainer />);
+const state = document.getElementById('verdaccio-state');
+const mount = () => createRoot(container).render(<AppContainer />);
+if (state?.textContent && container.hasChildNodes()) {
+  import('./hydrate').then(({ hydrate }) => hydrate(container, state, AppContainer)).catch(mount);
+} else {
+  mount();
+}

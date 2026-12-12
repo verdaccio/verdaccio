@@ -55,7 +55,7 @@ export function formatAuthor(author?: Person): any {
   return authorDetails;
 }
 
-export function addGravatarSupport(pkgInfo: WebManifest, online: boolean = true): Author {
+export function addGravatarSupport(pkgInfo: WebManifest, online: boolean = true): WebManifest {
   const pkgInfoCopy = { ...pkgInfo } as any;
   const author: any = pkgInfo?.latest?.author ?? null;
   const contributors: Person[] = normalizeAuthors(pkgInfo?.latest?.contributors ?? []);

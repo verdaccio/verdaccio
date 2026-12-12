@@ -1,0 +1,17 @@
+web:
+  experimental_ssr: true
+  title: Public packages
+
+auth:
+  auth-memory:
+    users: {}
+
+uplinks: {}
+
+packages:
+  '@private/*':
+    access: $authenticated
+    publish: $all
+  '**':
+    access: $all
+    publish: $all

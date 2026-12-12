@@ -22,6 +22,35 @@ export { $RequestExtend, $ResponseExtend, $NextFunctionVer }; // Was required by
 
 const debug = buildDebug('verdaccio:web:api:sidebar');
 
+export function getSidebar(
+  info: Manifest,
+  config: Config,
+  requestOptions: ReturnType<typeof getRequestOptions>,
+  requestedVersion?: string
+): WebManifest | undefined {
+  let sideBarInfo: WebManifest = convertDistRemoteToLocalTarballUrls(
+    { ...info, versions: { ...info.versions } },
+    requestOptions,
+    config.url_prefix
+  );
+  const { versions } = sideBarInfo;
+  let version: string | undefined = requestedVersion ?? info[DIST_TAGS]?.latest;
+  if (!version || !Object.hasOwn(versions, version)) {
+    // Partial manifests may lack a valid latest tag. Prefer the highest semver.
+    const keys = Object.keys(versions);
+    version = pkgUtils.semverSort(keys).pop() ?? keys.pop();
+  }
+  if (!version) return;
+  const selected = structuredClone(versions[version]);
+  selected.author = formatAuthor(selected.author);
+  versions[version] = selected;
+  sideBarInfo.latest = selected;
+  sideBarInfo = deleteProperties(['readme', '_attachments', '_rev', 'name'], sideBarInfo);
+  return config.web
+    ? addGravatarSupport(sideBarInfo, config.web.gravatar)
+    : addGravatarSupport(sideBarInfo);
+}
+
 function addSidebarWebApi(config: Config, storage: Storage, auth: Auth): Router {
   debug('initialized sidebar web api');
   const router = Router(); /* eslint new-cap: 0 */
@@ -55,39 +84,12 @@ function addSidebarWebApi(config: Config, storage: Storage, auth: Auth): Router 
             return;
           }
         }
-        let sideBarInfo = { ...info } as WebManifest;
-        sideBarInfo.versions = convertDistRemoteToLocalTarballUrls(
-          info,
-          requestOptions,
-          config.url_prefix
-        ).versions;
-        if (requestedVersion) {
-          sideBarInfo.latest = sideBarInfo.versions[requestedVersion];
-        } else {
-          // a manifest without a resolvable dist-tags.latest (corrupt or partial
-          // uplink data) used to crash here and surface as a 404 for a package
-          // that exists; fall back to the highest available version — semver
-          // sorted, since key insertion order reflects publish order, and if
-          // every key is invalid semver (fully corrupt manifest), last key wins
-          const latestTag = info[DIST_TAGS]?.latest;
-          const versionKeys = Object.keys(sideBarInfo.versions);
-          const latestVersion =
-            typeof latestTag === 'string' && sideBarInfo.versions[latestTag]
-              ? latestTag
-              : (pkgUtils.semverSort(versionKeys).pop() ?? versionKeys.pop());
-          if (!latestVersion) {
-            res.status(HTTP_STATUS.NOT_FOUND);
-            res.end();
-            return;
-          }
-          sideBarInfo.latest = sideBarInfo.versions[latestVersion];
+        const sidebar = getSidebar(info, config, requestOptions, requestedVersion);
+        if (!sidebar) {
+          res.status(HTTP_STATUS.NOT_FOUND).end();
+          return;
         }
-        sideBarInfo.latest.author = formatAuthor(sideBarInfo.latest.author);
-        sideBarInfo = deleteProperties(['readme', '_attachments', '_rev', 'name'], sideBarInfo);
-        const authorAvatar = config.web
-          ? addGravatarSupport(sideBarInfo, config.web.gravatar)
-          : addGravatarSupport(sideBarInfo);
-        next(authorAvatar);
+        next(sidebar);
       } catch {
         res.status(HTTP_STATUS.NOT_FOUND);
         res.end();

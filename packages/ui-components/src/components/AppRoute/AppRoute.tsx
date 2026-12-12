@@ -1,15 +1,26 @@
-import React from 'react';
-import { Outlet, Route as RouterRoute, Routes } from 'react-router';
+import React, { useMemo, useState } from 'react';
+import { Outlet, Route as RouterRoute, Routes, useLocation } from 'react-router';
 import { SWRConfig } from 'swr';
 
-import { ManifestsProvider, VersionProvider } from '../../providers';
+import type { WebPageData } from '@verdaccio/types';
+
+import { buildUrl } from '../../api/use-data';
+import { ManifestsProvider, VersionProvider, useAuth } from '../../providers';
 import { useConfig } from '../../providers/AppConfigurationProvider/AppConfigurationProvider';
-import { Route } from '../../utils';
+import { stripTrailingSlash } from '../../store/utils';
 import loadable from '../../utils/loadable';
+import { APIRoute, Route } from '../../utils/routes';
 import NotFound from '../NotFound';
 
-const VersionPage = loadable(() => import('../../pages/Version'));
-const Front = loadable(() => import('../../pages/Front'));
+const loadVersion = () => import('../../pages/Version');
+const loadFront = () => import('../../pages/Front');
+const VersionPage = loadable(loadVersion);
+const Front = loadable(loadFront);
+
+export function preloadPage(kind: WebPageData['kind']) {
+  return kind === 'home' ? loadFront() : loadVersion();
+}
+
 const Login = loadable(() => import('../../pages/Security/Login'));
 const Success = loadable(() => import('../../pages/Security/Success'));
 const AddUser = loadable(() => import('../../pages/Security/AddUser'));
@@ -23,13 +34,42 @@ const versionElement = (
   </VersionProvider>
 );
 
-const AppRoute: React.FC = () => {
+function initialResponses(base: string, data?: WebPageData) {
+  if (!data) return {};
+  const path = stripTrailingSlash(base);
+  if (data.kind === 'home') {
+    return { [buildUrl(path, APIRoute.PACKAGES)]: data.packages };
+  }
+  return {
+    [buildUrl(path, APIRoute.SIDEBAR, data.name, data.version)]: data.sidebar,
+    [buildUrl(path, APIRoute.README, data.name, data.version)]: data.readme,
+  };
+}
+
+const AppRoute: React.FC<{ initialData?: WebPageData }> = ({ initialData }) => {
   const { configOptions } = useConfig();
+  const { userState } = useAuth();
+  const { pathname } = useLocation();
+  const [firstPath] = useState(pathname);
+  const [initial, setInitial] = useState(initialData);
+  // Search and scope filters change the query but still need the same package list.
+  if (initial && (userState?.token || pathname !== firstPath)) setInitial(undefined);
+  const refresh = initial?.kind === 'home' && (initial.partial || !initial.packages.length);
+  const fallback = useMemo(
+    () => initialResponses(configOptions.base, initial),
+    [configOptions.base, initial]
+  );
   const createUserEnabled = configOptions?.flags?.createUser;
   const changePasswordEnabled = configOptions?.flags?.changePassword;
   const stageEnabled = configOptions?.flags?.stage;
   return (
-    <SWRConfig value={{ revalidateOnFocus: false, revalidateOnReconnect: false }}>
+    <SWRConfig
+      value={{
+        ...(initial && { fallback, revalidateIfStale: refresh }),
+        revalidateOnFocus: false,
+        revalidateOnReconnect: false,
+      }}
+    >
       <Routes>
         <RouterRoute
           element={

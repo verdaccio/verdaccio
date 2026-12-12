@@ -3,7 +3,7 @@ import type { Response } from 'express';
 import { LRUCache } from 'lru-cache';
 
 import { HEADERS } from '@verdaccio/core';
-import type { ConfigYaml, TemplateUIOptions } from '@verdaccio/types';
+import type { ConfigYaml, TemplateUIOptions, ThemeRenderResult } from '@verdaccio/types';
 
 import type { Manifest } from './manifest';
 import renderTemplate from './template';
@@ -25,12 +25,13 @@ export default function renderHTML(
   manifest: AssetManifest,
   manifestFiles: Manifest | null | undefined,
   options: TemplateUIOptions,
-  res: Response
+  res: Response,
+  rendered?: ThemeRenderResult
 ) {
-  // @ts-ignore
-  const needHtmlCache = [undefined, null].includes(config?.web?.html_cache)
-    ? true
-    : config?.web?.html_cache;
+  const needHtmlCache = !rendered && (config?.web?.html_cache ?? true);
+  if (rendered) {
+    res.setHeader(HEADERS.CACHE_CONTROL, 'private, no-store');
+  }
 
   const scriptsBodyBefore = config?.web?.scriptsBodyBefore || config?.web?.scriptsbodyBefore || [];
   const scriptsBodyAfter = config?.web?.scriptsBodyAfter || [];
@@ -41,12 +42,13 @@ export default function renderHTML(
   const cacheKey = `template:${JSON.stringify(options)}`;
 
   try {
-    webPage = cache.get(cacheKey);
+    webPage = needHtmlCache ? cache.get(cacheKey) : undefined;
     if (!webPage) {
       webPage = renderTemplate(
         {
           manifest: manifestFiles ?? defaultManifestFiles,
           options,
+          rendered,
           scriptsBodyAfter,
           metaScripts,
           scriptsBodyBefore,

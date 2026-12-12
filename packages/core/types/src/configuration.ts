@@ -230,6 +230,7 @@ export type WebConf = {
   bodyAfter?: string[];
   rateLimit?: RateLimit;
   html_cache?: boolean;
+  experimental_ssr?: boolean;
 } & CommonWebConf;
 
 export interface UpLinksConfList {

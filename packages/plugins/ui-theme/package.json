@@ -24,6 +24,7 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
+    "@verdaccio/types": "workspace:14.0.0-next-9.21",
     "@verdaccio/ui-components": "workspace:5.0.0-next-9.29",
     "@vitejs/plugin-react": "6.1.2",
     "country-flag-icons": "1.6.20",
@@ -58,9 +59,9 @@
     "start:watch": "vite",
     "test": "cross-env TZ=UTC vitest run --fsModuleCachePath node_modules/.vitest-cache",
     "lint": "oxlint -c ../../../.oxlintrc.json",
-    "clean": "rimraf ./static",
+    "clean": "rimraf ./static ./server",
     "verdaccio:server": "node tools/verdaccio.js",
-    "build": "pnpm clean && vite build"
+    "build": "pnpm clean && vite build && vite build --config vite.ssr.config.mjs"
   },
   "license": "MIT",
   "collective": {

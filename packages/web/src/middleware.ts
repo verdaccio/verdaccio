@@ -8,7 +8,8 @@ import { logger } from '@verdaccio/logger';
 import { webMiddleware } from '@verdaccio/middleware';
 import defaultTheme from '@verdaccio/ui-theme';
 
-import webEndpointsApi from './api';
+import webEndpointsApi, { webDataLimit } from './api';
+import { createPageRenderer } from './render-page';
 
 const debug = buildDebug('verdaccio:web:middleware');
 
@@ -53,11 +54,24 @@ export default async (config, auth, storage, logger) => {
   }
 
   const router = express.Router();
+  const ssrRequested = config.web?.experimental_ssr === true;
+  if (ssrRequested) {
+    logger.warn(
+      'Server-side rendering (web.experimental_ssr) is experimental and may change or be removed.'
+    );
+  }
+  const ssr = ssrRequested && typeof pluginOptions.render === 'function';
+  if (ssr) {
+    router.get(['/', '/-/web/detail/*path'], webDataLimit(config));
+  }
   // load application
   router.use(
     webMiddleware(
       config,
       {
+        renderPage: ssr
+          ? createPageRenderer(config, auth, storage, pluginOptions.render.bind(pluginOptions))
+          : undefined,
         tokenMiddleware: auth.webUIJWTmiddleware(),
         webEndpointsApi: webEndpointsApi(auth, storage, config),
       },

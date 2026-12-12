@@ -32,5 +32,9 @@ module.exports = () => {
     manifest,
     // derived from manifest keys — works with any bundler
     manifestFiles,
+    async render(context) {
+      const { render } = await import('./server/entry-server.mjs');
+      return render(context);
+    },
   };
 };

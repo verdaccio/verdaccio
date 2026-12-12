@@ -816,12 +816,13 @@ class Storage {
     }
   }
 
-  public async getLocalDatabase(): Promise<Version[]> {
+  public async getLocalDatabase(signal?: AbortSignal): Promise<Version[]> {
     debug('get local database');
     const storage = this.localStorage.getStoragePlugin();
     const database = await storage.get();
     const packages: Version[] = [];
     for (const pkg of database) {
+      signal?.throwIfAborted();
       debug('get local database %o', pkg);
       const manifest = await this.getPackageLocalMetadata(pkg);
       const [filteredManifest] = await this.applyFilters(manifest);
