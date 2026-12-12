@@ -7,6 +7,7 @@ import { StorageCacheCommand } from './commands/storage/cache';
 import { StorageDoctorCommand } from './commands/storage/doctor';
 import { StorageMigrateCommand } from './commands/storage/migrate';
 import { StorageStatsCommand } from './commands/storage/stats';
+import { StorageSignCommand } from './commands/storage/sign';
 import { StorageViewCommand } from './commands/storage/view';
 
 /**
@@ -34,6 +35,7 @@ export function runAdminCli(): Promise<void> {
   cli.register(StorageMigrateCommand);
   cli.register(StorageBackupCommand);
   cli.register(StorageStatsCommand);
+  cli.register(StorageSignCommand);
   cli.register(Builtins.HelpCommand);
   cli.register(Builtins.VersionCommand);
 
