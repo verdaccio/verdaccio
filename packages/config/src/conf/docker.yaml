@@ -277,6 +277,7 @@ log:
   format: pretty
   level: http
 #  redact:
+#    # with format json the message text is built before redaction and can still show these values
 #    paths: ['req.headers.authorization','req.headers.cookie','req.remoteAddress','req.remotePort','ip','remoteIP','user']
 #    censor: '<redacted>'
 #  sync: true

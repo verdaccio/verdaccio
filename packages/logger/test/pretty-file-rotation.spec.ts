@@ -35,7 +35,11 @@ describe.skipIf(process.platform === 'win32')('pretty file destination and SIGUS
           pino
         );
         logger.info('before rotation');
-        await sleep(300);
+        // The worker opens the file on its own schedule; rename only once the line is there.
+        for (let attempt = 0; attempt < 100; attempt++) {
+          if (fs.existsSync(outputPath) && fs.readFileSync(outputPath, 'utf8').includes('before rotation')) break;
+          await sleep(50);
+        }
         fs.renameSync(outputPath, outputPath + '.1');
         process.kill(process.pid, 'SIGUSR2');
         await sleep(300);
