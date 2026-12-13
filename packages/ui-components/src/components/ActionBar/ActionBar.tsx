@@ -1,10 +1,13 @@
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { PackageMetaInterface } from '../../types/packageMeta';
 import { url, utils } from '../../utils';
 import loadable from '../../utils/loadable';
+import ErrorBoundary from '../ErrorBoundary';
 import type { ActionBarActionProps } from './ActionBarAction';
 import ActionBarAction from './ActionBarAction';
 
@@ -17,7 +20,9 @@ export type Props = {
 };
 
 const ActionBar: React.FC<Props> = ({ showRaw, showDownloadTarball = true, packageMeta }) => {
+  const { t } = useTranslation();
   const [isRawViewerOpen, setIsRawViewerOpen] = useState(false);
+  const closeViewer = () => setIsRawViewerOpen(false);
 
   if (!packageMeta?.latest) {
     return null;
@@ -46,21 +51,28 @@ const ActionBar: React.FC<Props> = ({ showRaw, showDownloadTarball = true, packa
   }
 
   return (
-    <Box sx={{ alignItems: 'center', display: 'flex', my: 2 }}>
+    <Box sx={{ my: 2 }}>
       <Stack direction="row" spacing={1}>
         {actions.map((action) => (
           <ActionBarAction key={action.type} {...action} />
         ))}
-        {isRawViewerOpen && (
-          <RawViewer
-            isOpen={isRawViewerOpen}
-            onClose={() => {
-              setIsRawViewerOpen(false);
-            }}
-            packageMeta={packageMeta}
-          />
-        )}
       </Stack>
+      {isRawViewerOpen && (
+        <ErrorBoundary
+          fallback={
+            <Alert
+              closeText={t('button.close')}
+              onClose={closeViewer}
+              severity="error"
+              sx={{ mt: 1 }}
+            >
+              {t('action-bar-action.raw-error')}
+            </Alert>
+          }
+        >
+          <RawViewer isOpen onClose={closeViewer} packageMeta={packageMeta} />
+        </ErrorBoundary>
+      )}
     </Box>
   );
 };

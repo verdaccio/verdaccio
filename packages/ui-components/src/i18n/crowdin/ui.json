@@ -9,6 +9,7 @@
     "open-an-issue": "Open an issue",
     "download-tarball": "Download tarball",
     "raw": "View manifest",
+    "raw-error": "Could not load the manifest viewer.",
     "raw-title": "Manifest of {{package}}"
   },
   "dialog": {

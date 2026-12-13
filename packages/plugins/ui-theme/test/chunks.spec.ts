@@ -1,14 +1,21 @@
+import path from 'node:path';
 import { build } from 'vite';
-import { expect, test } from 'vitest';
+import type { Rolldown } from 'vite';
+import { assert, expect, test } from 'vitest';
 
 test('keeps package details, optional tabs and the manifest viewer behind dynamic imports', async () => {
-  const { output } = await build({ build: { write: false }, logLevel: 'error' });
+  const { output } = (await build({
+    configFile: path.resolve(import.meta.dirname, '../vite.config.mjs'),
+    build: { write: false },
+    logLevel: 'error',
+  })) as Rolldown.RolldownOutput;
   const chunks = output.filter((file) => file.type === 'chunk');
-  const lazyChunk = (modulePath) => {
+  const lazyChunk = (modulePath: string) => {
     const chunk = chunks.find((file) =>
       file.moduleIds.some((id) => id.replaceAll('\\', '/').includes(modulePath))
     );
-    expect(chunk?.isDynamicEntry).toBe(true);
+    assert(chunk, `Missing chunk for ${modulePath}`);
+    expect(chunk.isDynamicEntry).toBe(true);
     return chunk;
   };
 
