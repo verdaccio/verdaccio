@@ -133,7 +133,7 @@
       },
       "publish": {
         "title": "Publish your package",
-        "description": "Run it from the folder that contains the package.json."
+        "description": "Run this command from the folder containing your package manifest (package.json)."
       },
       "wait": {
         "title": "Watch it appear here",
