@@ -281,7 +281,7 @@ log:
   format: pretty
   level: http
 #  redact:
-#    paths: ['req.header.authorization','req.header.cookie','req.remoteAddress','req.remotePort','ip','remoteIP','user','msg']
+#    paths: ['req.headers.authorization','req.headers.cookie','req.remoteAddress','req.remotePort','ip','remoteIP','user']
 #    censor: '<redacted>'
 #  sync: true
 
