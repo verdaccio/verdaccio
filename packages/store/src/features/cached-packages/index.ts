@@ -30,7 +30,10 @@ export class CachedPackages {
   /** Uses the plugin for name discovery and the storage instance for local reads and manifest filters. */
   public constructor(
     private readonly plugin: Pick<PluginStorage, 'get' | 'search'>,
-    private readonly source: Pick<Storage, 'getPackageLocalMetadata' | 'applyFilters' | 'logger'>
+    private readonly source: Pick<
+      Storage,
+      'getPackageLocalMetadata' | 'applyFilters' | 'filters' | 'logger'
+    >
   ) {
     this.names = new CachedNameIndex(plugin);
   }
@@ -105,7 +108,9 @@ export class CachedPackages {
     /** Guards asynchronous work against a newer write or removal of this package. */
     const isCurrent = () => this.pendingIndexWrites.get(name) === write;
     try {
-      const version = await this.getListedVersion(manifest);
+      // an in-place filter must not change the manifest the writer still holds
+      const isolated = this.source.filters?.length ? structuredClone(manifest) : manifest;
+      const version = await this.getListedVersion(isolated);
       if (!isCurrent()) {
         return;
       }

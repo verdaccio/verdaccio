@@ -1,7 +1,8 @@
-import { HttpResponse, delay, http } from 'msw';
+import { HttpResponse, http } from 'msw';
 import React from 'react';
 import { SWRConfig } from 'swr';
-import { afterEach, describe, expect, test } from 'vitest';
+import type * as SwrInfinite from 'swr/infinite';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { server } from '../../../vitest/server';
 import {
@@ -16,6 +17,19 @@ import {
 import { AuthContext } from '../../providers/AuthProvider';
 import { ManifestsProvider, useManifests } from '../../providers/ManifestsProvider';
 import { CACHED_PAGE_SIZE, useCachedPackages } from './useCachedPackages';
+
+// records the polling interval the hook asks for on each render
+const refreshIntervals = vi.hoisted(() => [] as (number | undefined)[]);
+vi.mock('swr/infinite', async (importOriginal) => {
+  const swr = await importOriginal<typeof SwrInfinite>();
+  return {
+    ...swr,
+    default: ((getKey, fetcher, config) => {
+      refreshIntervals.push(config?.refreshInterval as number | undefined);
+      return swr.default(getKey, fetcher, config);
+    }) as typeof swr.default,
+  };
+});
 
 const PACKAGES_URL = 'http://localhost:9000/-/verdaccio/data/packages';
 const CACHED_URL = 'http://localhost:9000/-/verdaccio/data/packages/cached';
@@ -42,6 +56,11 @@ function PagedComponent({ emptyRefreshMs = 10000 }: { emptyRefreshMs?: number })
       <div>{`cached:${manifests?.filter((m) => m.origin === 'cached').length}`}</div>
     </div>
   );
+}
+
+/** Tells the private list apart from the cached one while both show the same loading row. */
+function PrivateState() {
+  return <div>{useManifests().isLoading ? 'private:loading' : 'private:ready'}</div>;
 }
 
 describe('useCachedPackages', () => {
@@ -126,12 +145,45 @@ describe('useCachedPackages', () => {
 
     test('should keep loading while the private list is empty and the cached one is pending', async () => {
       window.__VERDACCIO_BASENAME_UI_OPTIONS = { ...options, flags: { cachedPackages: true } };
+      let release = () => {};
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
       server.use(
         http.get(PACKAGES_URL, () => HttpResponse.json([])),
         http.get(CACHED_URL, async () => {
-          await delay(200);
+          await held;
           return HttpResponse.json({ packages: [pkg('cached-a', 'cached')], next: null });
         })
+      );
+
+      await act(async () =>
+        renderWithRouter(
+          <ManifestsProvider>
+            <>
+              <PrivateState />
+              <PagedComponent />
+            </>
+          </ManifestsProvider>,
+          RouterPath.ROOT,
+          [RouterPath.ROOT]
+        )
+      );
+
+      // the private list has answered, the cached one is held: still loading, not an empty registry
+      await screen.findByText('private:ready');
+      expect(screen.getByText('loading ...')).toBeInTheDocument();
+      release();
+      await screen.findByText('total:1');
+    });
+
+    test('lists a package once, as private, when a loaded cached page still holds it', async () => {
+      window.__VERDACCIO_BASENAME_UI_OPTIONS = { ...options, flags: { cachedPackages: true } };
+      server.use(
+        http.get(PACKAGES_URL, () => HttpResponse.json([pkg('foo', 'private')])),
+        http.get(CACHED_URL, () =>
+          HttpResponse.json({ packages: [pkg('bar', 'cached'), pkg('foo', 'cached')], next: null })
+        )
       );
 
       await act(async () =>
@@ -144,10 +196,8 @@ describe('useCachedPackages', () => {
         )
       );
 
-      // the private list has answered, the cached one has not: still loading, not an empty registry
-      await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
-      expect(screen.getByText('loading ...')).toBeInTheDocument();
-      await waitFor(() => screen.getByText('total:1'));
+      await screen.findByText('cached:1');
+      expect(screen.getByText('total:2')).toBeInTheDocument();
     });
 
     test('keeps empty cached pages navigable without scanning the rest automatically', async () => {
@@ -186,6 +236,7 @@ describe('useCachedPackages', () => {
       async (pageCount) => {
         window.__VERDACCIO_BASENAME_UI_OPTIONS = { ...options, flags: { cachedPackages: true } };
         let requests = 0;
+        refreshIntervals.length = 0;
         server.use(
           http.get(PACKAGES_URL, () =>
             HttpResponse.json(pageCount === 1 ? [pkg('a', 'private')] : [])
@@ -219,7 +270,9 @@ describe('useCachedPackages', () => {
         } else {
           await screen.findByText('cached:1');
         }
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        // polling is off again, and with two pages it never started
+        await waitFor(() => expect(refreshIntervals.at(-1)).toBe(0));
+        expect(refreshIntervals.includes(50)).toBe(pageCount === 1);
         expect(requests).toBe(2);
       }
     );

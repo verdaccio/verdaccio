@@ -5,11 +5,12 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { Config, getDefaultConfig } from '@verdaccio/config';
+import { errorUtils } from '@verdaccio/core';
 import { logger, setup } from '@verdaccio/logger';
 import { generatePackageMetadata } from '@verdaccio/test-helper';
 import type { Manifest } from '@verdaccio/types';
 
-import { Storage } from '../../../src';
+import { Storage, applyManifestFilters } from '../../../src';
 import { CachedPackages } from '../../../src/features/cached-packages';
 import type { PluginStorage } from '../../../src/local-storage';
 import { CACHED_NAMES_TTL_MS } from '../../../src/features/cached-packages/name-index';
@@ -35,6 +36,7 @@ describe('cached packages', () => {
     };
     const source = {
       logger,
+      filters: null as Storage['filters'],
       getPackageLocalMetadata: vi.fn<Storage['getPackageLocalMetadata']>(),
       applyFilters: vi.fn<Storage['applyFilters']>(async (manifest) => [manifest, []]),
     };
@@ -60,6 +62,31 @@ describe('cached packages', () => {
     await expect(storage.getCachedPackagesSummaries(['foo'])).resolves.toEqual([]);
     expect(search).not.toHaveBeenCalled();
     expect(read).not.toHaveBeenCalled();
+  });
+
+  test('drops the summary once the manifest is deleted even if the folder cleanup fails', async () => {
+    const config = new Config({
+      ...getDefaultConfig(),
+      storage: mkdtempSync(join(tmpdir(), 'verdaccio-cached-')),
+      flags: { cachedPackages: true },
+    });
+    const storage = new Storage(config, logger);
+    await storage.init(config);
+    const manifest = manifestWith('foo', '1.0.0');
+    const handler = {
+      readPackage: vi.fn().mockResolvedValue(manifest),
+      savePackage: vi.fn().mockResolvedValue(undefined),
+      deletePackage: vi.fn().mockResolvedValue(undefined),
+      removePackage: vi.fn().mockRejectedValue(new Error('ENOTEMPTY')),
+    };
+    vi.spyOn(storage as any, 'getPrivatePackageStorage').mockReturnValue(handler);
+    await (storage as any).writePackage('foo', manifest);
+    await expect(storage.getCachedPackagesSummaries(['foo'])).resolves.toHaveLength(1);
+
+    await expect(storage.removePackage('foo', manifest._rev, 'user')).rejects.toThrow('ENOTEMPTY');
+
+    vi.spyOn(storage, 'getPackageLocalMetadata').mockRejectedValue(errorUtils.getNotFound());
+    await expect(storage.getCachedPackagesSummaries(['foo'])).resolves.toEqual([]);
   });
 
   describe('getNames', () => {
@@ -207,6 +234,31 @@ describe('cached packages', () => {
       await expect(cache.getSummaries(['foo'])).resolves.toEqual([]);
       await cache.remember('foo', manifest);
       expect(source.applyFilters).toHaveBeenCalledTimes(2);
+    });
+
+    test('keeps an in-place filter away from the manifest being written', async () => {
+      const { cache, source } = setupCache();
+      const filter = {
+        filter_metadata: async (filtered: Manifest) => {
+          for (const version of Object.values(filtered.versions)) {
+            version.description = `filtered ${version.description}`;
+          }
+          return filtered;
+        },
+      };
+      source.filters = [filter] as unknown as Storage['filters'];
+      source.applyFilters.mockImplementation((written) =>
+        applyManifestFilters(written, source.filters ?? [], logger)
+      );
+      const manifest = manifestWith('foo', '1.0.0');
+      const description = manifest.versions['1.0.0'].description;
+
+      await cache.remember('foo', manifest);
+
+      expect(manifest.versions['1.0.0'].description).toEqual(description);
+      await expect(cache.getSummaries(['foo'])).resolves.toEqual([
+        expect.objectContaining({ description: `filtered ${description}` }),
+      ]);
     });
 
     test('should skip manifests without a latest tag', async () => {

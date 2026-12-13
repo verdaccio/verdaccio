@@ -1117,10 +1117,11 @@ class Storage {
       // remove package.json
       debug('remove package.json');
       await storage.deletePackage(STORAGE.PACKAGE_FILE_NAME);
+      // the manifest is gone even when the folder cleanup below fails
+      this.cachedPackages?.forget(pkgName);
       // remove folder
       debug('remove package folder');
       await storage.removePackage(pkgName);
-      this.cachedPackages?.forget(pkgName);
       this.logger.info({ pkgName }, 'package @{pkgName} removed');
     } catch (err: any) {
       this.logger.error({ err }, 'removed package has failed: @{err.message}');

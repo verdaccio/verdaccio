@@ -80,7 +80,14 @@ export function useCachedPackages(
 
   const manifests = useMemo(() => {
     const local = privatePackages ?? [];
-    return cachedPages ? local.concat(cachedPages.flatMap((page) => page.packages)) : local;
+    if (!cachedPages) {
+      return local;
+    }
+    // a cached package published here since its page loaded is listed once, as private
+    const published = new Set(local.map((pkg) => pkg.name));
+    return local.concat(
+      cachedPages.flatMap((page) => page.packages).filter((pkg) => !published.has(pkg.name))
+    );
   }, [privatePackages, cachedPages]);
 
   const pagination: CachedPagination | undefined = showCached

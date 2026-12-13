@@ -23,7 +23,9 @@ function clipText(value: unknown): string | undefined {
     return value;
   }
   const last = value.codePointAt(SUMMARY_TEXT_MAX - 1) ?? 0;
-  return value.slice(0, last > 0xffff ? SUMMARY_TEXT_MAX - 1 : SUMMARY_TEXT_MAX);
+  const clipped = value.slice(0, last > 0xffff ? SUMMARY_TEXT_MAX - 1 : SUMMARY_TEXT_MAX);
+  // a slice keeps the whole source string alive; the cache must hold only the copy
+  return Buffer.from(clipped, 'utf16le').toString('utf16le');
 }
 
 /** Clips a string or copies only the requested text fields from an object. */
