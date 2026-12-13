@@ -3154,6 +3154,27 @@ describe('storage', () => {
         await expect(storage.getCachedPackageNames()).resolves.toEqual(['new', 'other']);
       });
 
+      test('should not restore a removed name when an earlier write finishes indexing', async () => {
+        const storage = await initStorage(true);
+        const plugin = storage.localStorage.getStoragePlugin();
+        vi.spyOn(plugin, 'search').mockResolvedValue([searchItem('gone')] as any);
+        mockWrites(storage, 'gone');
+        await storage.getCachedPackageNames();
+
+        const started = Promise.withResolvers<void>();
+        const privatePackages = Promise.withResolvers<string[]>();
+        vi.spyOn(plugin, 'get').mockImplementationOnce(() => {
+          started.resolve();
+          return privatePackages.promise;
+        });
+        const pending = (storage as any).writePackage('gone', manifestWith('gone', '1.0.0'));
+        await started.promise;
+        (storage as any).forgetCachedPackage('gone');
+        privatePackages.resolve([]);
+        await pending;
+        await expect(storage.getCachedPackageNames()).resolves.toEqual([]);
+      });
+
       test('should not list a written package that is private', async () => {
         const storage = await initStorage(true);
         const plugin = storage.localStorage.getStoragePlugin();

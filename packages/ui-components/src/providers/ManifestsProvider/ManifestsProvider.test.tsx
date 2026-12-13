@@ -13,6 +13,7 @@ import {
   screen,
   waitFor,
 } from '../../test/test-react-testing-library';
+import { AuthContext } from '../AuthProvider';
 import ManifestsProvider, { CACHED_PAGE_SIZE, useManifests } from './ManifestsProvider';
 
 const PACKAGES_URL = 'http://localhost:9000/-/verdaccio/data/packages';
@@ -101,6 +102,35 @@ describe('<ManifestsProvider />', () => {
       fireEvent.click(screen.getByText('more'));
       await waitFor(() => screen.getByText(`total:${2 + total}`));
       expect(screen.getByText(`cached:${total}`)).toBeInTheDocument();
+    });
+
+    test('discards cached pages when the same user starts a new session', async () => {
+      window.__VERDACCIO_BASENAME_UI_OPTIONS = { ...options, flags: { cachedPackages: true } };
+      let requests = 0;
+      server.use(
+        http.get(PACKAGES_URL, () => HttpResponse.json([])),
+        http.get(CACHED_URL, () => {
+          requests += 1;
+          return HttpResponse.json({
+            packages: requests === 1 ? [pkg('restricted', 'cached')] : [],
+            next: null,
+          });
+        })
+      );
+
+      const session = (token: string) => (
+        <AuthContext value={{ userState: { username: 'alice', token } }}>
+          <ManifestsProvider>
+            <PagedComponent />
+          </ManifestsProvider>
+        </AuthContext>
+      );
+      const { rerender } = renderWithRouter(session('first'), RouterPath.ROOT, [RouterPath.ROOT]);
+      await screen.findByText('cached:1');
+      rerender(session('second'));
+      expect(screen.queryByText('cached:1')).not.toBeInTheDocument();
+      await screen.findByText('cached:0');
+      expect(requests).toBe(2);
     });
 
     test('should keep loading while the private list is empty and the cached one is pending', async () => {

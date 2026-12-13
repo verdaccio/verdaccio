@@ -9,6 +9,7 @@ import { getConfiguration } from '../../configuration';
 import API from '../../store/api';
 import { stripTrailingSlash } from '../../store/utils';
 import { APIRoute } from '../../utils/routes';
+import { generateSessionId } from '../../utils/session-id';
 import { useAuth } from '../AuthProvider';
 
 export interface ManifestsContextProps {
@@ -67,7 +68,11 @@ const ManifestsProvider: React.FC<{ children: ReactElement; emptyRefreshMs?: num
   const { userState } = useAuth();
   const [cachedRefreshInterval, setCachedRefreshInterval] = useState(0);
 
-  // the user is part of the key so a login starts over with what that user may see
+  // A new login can change access for the same username. Keep credentials out of SWR keys.
+  const sessionId = useMemo(
+    () => (showCached && userState?.token ? generateSessionId() : ''),
+    [showCached, userState?.token]
+  );
   const cached = useSWRInfinite<CachedPackagesPage>(
     (_pageIndex, previous: CachedPackagesPage | null) => {
       if (!showCached || previous?.next === null) {
@@ -77,6 +82,7 @@ const ManifestsProvider: React.FC<{ children: ReactElement; emptyRefreshMs?: num
       return [
         `${basePath}${APIRoute.CACHED_PACKAGES}?limit=${CACHED_PAGE_SIZE}${after}`,
         userState?.username ?? '',
+        sessionId,
       ];
     },
     ([url]: [string]) => API.request<CachedPackagesPage>(url),

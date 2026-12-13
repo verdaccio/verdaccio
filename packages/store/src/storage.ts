@@ -161,6 +161,7 @@ class Storage {
     PACKAGE_SUMMARIES_MAX,
     PACKAGE_SUMMARIES_TTL_MS
   );
+  private readonly pendingIndexWrites = new Map<string, symbol>();
   private readonly pendingSummaries = new Map<string, Promise<PackageSummary | null>>();
   public constructor(config: Config, logger: Logger) {
     this.config = config;
@@ -944,8 +945,15 @@ class Storage {
       }
       return;
     }
+    // A removal or a newer write supersedes this one while filters or the plugin are running.
+    const write = Symbol();
+    this.pendingIndexWrites.set(name, write);
+    const isCurrent = () => this.pendingIndexWrites.get(name) === write;
     try {
       const version = await this.getListedVersion(manifest);
+      if (!isCurrent()) {
+        return;
+      }
       if (version) {
         this.packageSummaries.set(name, toPackageSummary(version));
       } else {
@@ -954,14 +962,22 @@ class Storage {
       const plugin = this.localStorage.getStoragePlugin();
       if ((this.cachedNames || this.cachedNamesPending) && typeof plugin.search === 'function') {
         const privatePackages: string[] = await plugin.get();
-        this.updateCachedName(name, !privatePackages.includes(name));
+        if (isCurrent()) {
+          this.updateCachedName(name, !privatePackages.includes(name));
+        }
       }
     } catch (err: any) {
-      this.packageSummaries.delete(name);
+      if (isCurrent()) {
+        this.packageSummaries.delete(name);
+      }
       this.logger.warn(
         { name, err: err?.message },
         'listing written package @{name} failed: @{err}'
       );
+    } finally {
+      if (isCurrent()) {
+        this.pendingIndexWrites.delete(name);
+      }
     }
   }
 
@@ -970,6 +986,7 @@ class Storage {
     if (this.config.flags?.cachedPackages !== true) {
       return;
     }
+    this.pendingIndexWrites.delete(name);
     this.packageSummaries.delete(name);
     this.updateCachedName(name, false);
   }
