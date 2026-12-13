@@ -1,3 +1,4 @@
+import Button from '@mui/material/Button';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -54,10 +55,19 @@ const Home: React.FC = () => {
     return <GenericError />;
   }
 
+  // An empty page can leave the last row in view indefinitely.
+  const showToolbar = packages.length > 1 && configOptions.showPackageListToolbar !== false;
+  const isFiltering = showToolbar && (query !== '' || scope !== '');
+  const manual = isFiltering || manifests.lastPageEmpty;
+  const onEndReached = manual ? undefined : manifests.loadMore;
+
   const renderList = () => {
+    if (packages.length === 0 && (manifests.retryCached || manifests.hasMore)) {
+      return null;
+    }
     // without the toolbar the list keeps the server order: nothing on screen could change it
-    if (packages.length <= 1 || configOptions.showPackageListToolbar === false) {
-      return <PackageList packages={packages} />;
+    if (!showToolbar) {
+      return <PackageList onEndReached={onEndReached} packages={packages} />;
     }
     return (
       <>
@@ -73,7 +83,11 @@ const Home: React.FC = () => {
           total={packages.length}
         />
         {visiblePackages.length > 0 ? (
-          <PackageList key={`${query}|${scope}|${sort}`} packages={visiblePackages} />
+          <PackageList
+            key={`${query}|${scope}|${sort}`}
+            onEndReached={onEndReached}
+            packages={visiblePackages}
+          />
         ) : (
           <div data-testid="package-list-no-match">
             <NoItems text={t('packageList.no-match')} />
@@ -86,6 +100,17 @@ const Home: React.FC = () => {
   return (
     <div className="container content" data-testid="home-page-container">
       {manifests.isLoading ? <PackageListSkeleton /> : renderList()}
+      {(manifests.retryCached || (manual && manifests.hasMore)) && (
+        <Button
+          data-testid="package-list-load-more"
+          disabled={manifests.isLoadingMore}
+          onClick={manifests.retryCached ?? manifests.loadMore}
+          sx={{ mt: 2 }}
+          variant="outlined"
+        >
+          {t(manifests.retryCached ? 'packageList.retry-cached' : 'packageList.load-more')}
+        </Button>
+      )}
     </div>
   );
 };

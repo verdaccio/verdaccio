@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import { basename } from 'node:path';
 import { PassThrough, Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { setImmediate as yieldToEventLoop } from 'node:timers/promises';
 import { URL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
@@ -65,6 +66,13 @@ import type {
 import type { PublishOptions, UpdateManifestOptions } from '.';
 import { cleanUpReadme, isDeprecatedManifest, tagVersion, tagVersionNext } from '.';
 import { type Filters, applyManifestFilters, loadFilterPlugins } from './filter-pipeline';
+import {
+  type PackageSummary,
+  PackageSummaryCache,
+  toPackageSummary,
+  withName,
+  withoutName,
+} from './lib/package-summaries';
 import { isPublishablePackage } from './lib/publish-utils';
 import {
   type RegistrySigner,
@@ -111,6 +119,10 @@ export interface SignPackageResult {
 export const noSuchFile = 'ENOENT';
 export const resourceNotAvailable = 'EAGAIN';
 export const PROTO_NAME = '__proto__';
+// the name index and the summaries follow this process's writes; the ttls only cover other instances
+export const CACHED_NAMES_TTL_MS = 5 * 60_000;
+export const PACKAGE_SUMMARIES_MAX = 50_000;
+export const PACKAGE_SUMMARIES_TTL_MS = 60 * 60_000;
 
 type UplinkFailure = { uplink: string; error: any };
 
@@ -142,6 +154,14 @@ class Storage {
   private searchService: Search;
   private stageStorage: StageStorage | null = null;
   private tarballMetadata: TarballMetadataService | null = null;
+  private cachedNames: { names: readonly string[]; createdAt: number } | null = null;
+  private cachedNamesPending: Promise<readonly string[]> | null = null;
+  private readonly changesDuringScan = new Map<string, boolean>();
+  private readonly packageSummaries = new PackageSummaryCache(
+    PACKAGE_SUMMARIES_MAX,
+    PACKAGE_SUMMARIES_TTL_MS
+  );
+  private readonly pendingSummaries = new Map<string, Promise<PackageSummary | null>>();
   public constructor(config: Config, logger: Logger) {
     this.config = config;
     this.logger = logger.child({ module: 'storage' });
@@ -825,27 +845,176 @@ class Storage {
     for (const pkg of database) {
       debug('get local database %o', pkg);
       const manifest = await this.getPackageLocalMetadata(pkg);
-      const [filteredManifest] = await this.applyFilters(manifest);
-      const latest = filteredManifest[DIST_TAGS].latest;
-      if (latest && filteredManifest.versions[latest]) {
-        const version: Version = filteredManifest.versions[latest];
-        const timeList = filteredManifest.time as GenericBody;
-        const time = timeList[latest];
-        // @ts-ignore
-        version.time = time;
-
-        // Add for stars api
-        // @ts-ignore
-        version.users = filteredManifest.users;
-        // Remove readmes for packages list (which might exist with keep_readmes config)
-        version.readme = '';
-
+      const version = await this.getListedVersion(manifest);
+      if (version) {
         packages.push(version);
       } else {
         this.logger.warn({ package: pkg }, 'package @{package} does not have a "latest" tag?');
       }
     }
     return packages;
+  }
+
+  /**
+   * Names of the packages cached from uplinks (on storage but not published here), sorted.
+   * Discovered through the storage plugin `search`; empty when the plugin does not implement it.
+   */
+  public async getCachedPackageNames(): Promise<readonly string[]> {
+    const now = Date.now();
+    if (this.cachedNames && now - this.cachedNames.createdAt < CACHED_NAMES_TTL_MS) {
+      return this.cachedNames.names;
+    }
+    this.cachedNamesPending ??= this.scanCachedPackageNames()
+      .then((found) => {
+        for (const [name, present] of this.changesDuringScan) {
+          if (present) {
+            found.add(name);
+          } else {
+            found.delete(name);
+          }
+        }
+        const names = Array.from(found).sort();
+        this.cachedNames = { names, createdAt: Date.now() };
+        return names;
+      })
+      .finally(() => {
+        this.changesDuringScan.clear();
+        this.cachedNamesPending = null;
+      });
+    return this.cachedNamesPending;
+  }
+
+  /**
+   * Summary of each cached package, in the given order; unreadable ones are skipped.
+   * A packument is parsed only when its summary is missing or older than the time to live.
+   */
+  public async getCachedPackagesSummaries(names: readonly string[]): Promise<PackageSummary[]> {
+    const summaries: PackageSummary[] = [];
+    for (const name of names) {
+      const summary = this.packageSummaries.get(name) ?? (await this.loadPackageSummary(name));
+      if (summary) {
+        summaries.push(summary);
+      }
+    }
+    return summaries;
+  }
+
+  private loadPackageSummary(name: string): Promise<PackageSummary | null> {
+    let pending = this.pendingSummaries.get(name);
+    if (!pending) {
+      pending = this.readPackageSummary(name).finally(() => this.pendingSummaries.delete(name));
+      this.pendingSummaries.set(name, pending);
+    }
+    return pending;
+  }
+
+  private async readPackageSummary(name: string): Promise<PackageSummary | null> {
+    const generation = this.packageSummaries.generation(name);
+    // a packument can be tens of megabytes; let queued requests run between two parses
+    await yieldToEventLoop();
+    try {
+      const version = await this.getListedVersion(await this.getPackageLocalMetadata(name));
+      if (!version) {
+        return null;
+      }
+      const summary = toPackageSummary(version);
+      if (!this.packageSummaries.set(name, summary, generation)) {
+        debug('cached package %o was written while being listed', name);
+        return this.packageSummaries.get(name) ?? null;
+      }
+      return summary;
+    } catch (err: any) {
+      if (err?.status === HTTP_STATUS.NOT_FOUND) {
+        debug('cached package %o has no manifest to list', name);
+      } else {
+        this.logger.warn(
+          { name, err: err?.message },
+          'cached package @{name} could not be listed: @{err}'
+        );
+      }
+      return null;
+    }
+  }
+
+  /** Keeps the list current from the manifest just written, so no request has to parse it again. */
+  private async rememberWrittenPackage(name: string, manifest: Manifest): Promise<void> {
+    if (this.config.flags?.cachedPackages !== true) {
+      if (this.packageSummaries.size || this.pendingSummaries.size) {
+        this.packageSummaries.delete(name);
+      }
+      return;
+    }
+    try {
+      const version = await this.getListedVersion(manifest);
+      if (version) {
+        this.packageSummaries.set(name, toPackageSummary(version));
+      } else {
+        this.packageSummaries.delete(name);
+      }
+      const plugin = this.localStorage.getStoragePlugin();
+      if ((this.cachedNames || this.cachedNamesPending) && typeof plugin.search === 'function') {
+        const privatePackages: string[] = await plugin.get();
+        this.updateCachedName(name, !privatePackages.includes(name));
+      }
+    } catch (err: any) {
+      this.packageSummaries.delete(name);
+      this.logger.warn(
+        { name, err: err?.message },
+        'listing written package @{name} failed: @{err}'
+      );
+    }
+  }
+
+  /** A package published here or removed is no longer a cached one. */
+  private forgetCachedPackage(name: string): void {
+    if (this.config.flags?.cachedPackages !== true) {
+      return;
+    }
+    this.packageSummaries.delete(name);
+    this.updateCachedName(name, false);
+  }
+
+  private updateCachedName(name: string, present: boolean): void {
+    if (this.cachedNamesPending) {
+      this.changesDuringScan.set(name, present);
+    }
+    if (this.cachedNames) {
+      const update = present ? withName : withoutName;
+      this.cachedNames.names = update(this.cachedNames.names, name);
+    }
+  }
+
+  private async scanCachedPackageNames(): Promise<Set<string>> {
+    const plugin = this.localStorage.getStoragePlugin();
+    if (typeof plugin.search !== 'function') {
+      debug('storage plugin has no search, no cached packages to list');
+      return new Set();
+    }
+    const privatePackages = new Set<string>(await plugin.get());
+    const items = await plugin.search({ text: '' } as searchUtils.SearchQuery);
+    const names = items
+      .filter((item) => !item.verdaccioPrivate && !privatePackages.has(item.package.name))
+      .map((item) => item.package.name);
+    debug('cached packages found %o', names.length);
+    return new Set(names);
+  }
+
+  /** A copy of the `latest` version of a manifest shaped for the web package list, after filters. */
+  private async getListedVersion(manifest: Manifest): Promise<Version | null> {
+    const [filteredManifest] = await this.applyFilters(manifest);
+    const latest = filteredManifest[DIST_TAGS]?.latest;
+    if (!latest || !filteredManifest.versions[latest]) {
+      return null;
+    }
+    const timeList = filteredManifest.time as GenericBody;
+    return {
+      ...filteredManifest.versions[latest],
+      time: timeList?.[latest],
+      // for the stars api
+      users: filteredManifest.users,
+      // readmes may be kept (keep_readmes) but the list never shows them
+      readme: '',
+    } as Version;
   }
 
   public saveToken(token: Token): Promise<any> {
@@ -1116,6 +1285,7 @@ class Storage {
       // remove folder
       debug('remove package folder');
       await storage.removePackage(pkgName);
+      this.forgetCachedPackage(pkgName);
       this.logger.info({ pkgName }, 'package @{pkgName} removed');
     } catch (err: any) {
       this.logger.error({ err }, 'removed package has failed: @{err.message}');
@@ -2060,6 +2230,7 @@ class Storage {
       try {
         debug('%s add on database', name);
         await this.localStorage.getStoragePlugin().add(name);
+        this.forgetCachedPackage(name);
         this.logger.debug({ name, version }, 'version @{version} added to database for @{name}');
       } catch (err: any) {
         throw errorUtils.getBadData(err.message);
@@ -2105,6 +2276,7 @@ class Storage {
 
     try {
       await storage.createPackage(name, packageData);
+      this.forgetCachedPackage(name);
       this.logger.info({ name }, 'created new package @{name}');
       return;
     } catch (err: any) {
@@ -2172,6 +2344,7 @@ class Storage {
       throw errorUtils.getBadData();
     }
     await storage.savePackage(name, this.setDefaultRevision(json));
+    await this.rememberWrittenPackage(name, json);
   }
 
   /**

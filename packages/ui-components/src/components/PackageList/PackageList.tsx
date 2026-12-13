@@ -1,6 +1,6 @@
 import Divider from '@mui/material/Divider';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 
 import { DownloadProvider, Help, Package, useConfig } from '../..';
 import { useScrollMargin } from '../../hooks/useScrollMargin';
@@ -9,11 +9,12 @@ import { utils } from '../../utils';
 
 interface Props {
   packages: ManifestWeb[];
+  onEndReached?: () => void;
 }
 
 const ESTIMATED_ROW_HEIGHT = 100;
 
-const PackageList: React.FC<Props> = ({ packages }) => {
+const PackageList: React.FC<Props> = ({ packages, onEndReached }) => {
   const { configOptions } = useConfig();
   const listRef = useRef<HTMLDivElement>(null);
   // the window scrolls, not the list
@@ -33,6 +34,14 @@ const PackageList: React.FC<Props> = ({ packages }) => {
     scrollMargin,
   });
 
+  const rows = virtualizer.getVirtualItems();
+  const atEnd = rows.at(-1)?.index === count - 1;
+  useEffect(() => {
+    if (atEnd) {
+      onEndReached?.();
+    }
+  }, [atEnd, onEndReached]);
+
   if (count === 0) {
     return <Help />;
   }
@@ -40,7 +49,7 @@ const PackageList: React.FC<Props> = ({ packages }) => {
   return (
     <DownloadProvider>
       <div ref={listRef} style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
-        {virtualizer.getVirtualItems().map((row) => {
+        {rows.map((row) => {
           const { name, version, description, time, keywords, dist, homepage, bugs, author } =
             packages[row.index];
           // TODO: move format license to API side.
@@ -68,6 +77,7 @@ const PackageList: React.FC<Props> = ({ packages }) => {
                 keywords={keywords}
                 license={formattedLicense}
                 name={name}
+                origin={packages[row.index].origin}
                 showDownload={configOptions.showDownloadTarball}
                 time={time}
                 version={version}
