@@ -45,16 +45,24 @@ describe('utils', () => {
       expect(isURL(url)).toBe(false);
     });
 
-    test.each(['dev+packages@example.org', 'josé@mañana.com', '"a b"@example.org'])(
-      'accepts a contact address %s',
-      (email) => expect(isEmail(email)).toBe(true)
-    );
+    test.each([
+      'dev+packages@example.org',
+      'josé@mañana.com',
+      'user@उदाहरण.com',
+      'user@उदाहरण.भारत',
+      '"a b"@example.org',
+      '"a\\"b"@example.org',
+    ])('accepts a contact address %s', (email) => expect(isEmail(email)).toBe(true));
 
     test.each([
       'user@localhost',
       'a..b@example.org',
       'a@-example.com',
       'user@domain.com?subject=x',
+      'user@domain.com/path',
+      'user@domain.com:80',
+      '"a"b"@example.org',
+      '"a\\\nb"@example.org',
     ])('rejects a malformed contact address %s', (email) => expect(isEmail(email)).toBe(false));
 
     test('isEmail() ignores non-string manifest values', () => {

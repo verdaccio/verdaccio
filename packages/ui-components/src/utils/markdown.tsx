@@ -9,7 +9,7 @@ const markdown = new Marked({
   gfm: false,
   renderer: {
     html({ text }) {
-      return this.text({ type: 'text', raw: text, text });
+      return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     },
   },
 });

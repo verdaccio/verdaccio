@@ -25,6 +25,19 @@ export function isURL(url: string): boolean {
   }
 }
 
+function isEmailDomain(domain: string): boolean {
+  // Only pass a hostname to URL for IDNA conversion, never a path, port or query.
+  if (!/^[\p{L}\p{M}\p{N}.-]+$/u.test(domain)) {
+    return false;
+  }
+  try {
+    const { hostname } = new URL('https://' + domain);
+    return isHostname(hostname) && /\.(?:[a-z]{2,}|xn--[a-z0-9-]+)$/.test(hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function isEmail(email: string): boolean {
   if (typeof email !== 'string' || email.length > 254) {
     return false;
@@ -33,16 +46,11 @@ export function isEmail(email: string): boolean {
   const at = email.lastIndexOf('@');
   const local = email.slice(0, at);
   const domain = email.slice(at + 1);
-  if (
-    at < 1 ||
-    at > 64 ||
-    !/\.(?:\p{L}{2,}|xn--[a-z0-9-]+)$/iu.test(domain) ||
-    !isHostname(domain)
-  ) {
+  if (at < 1 || at > 64 || !isEmailDomain(domain)) {
     return false;
   }
   return (
-    /^"[^"\r\n]+"$/.test(local) ||
+    /^"(?:[^"\\\r\n]|\\[^\r\n])+"$/.test(local) ||
     local.split('.').every((part) => /^[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+$/u.test(part))
   );
 }

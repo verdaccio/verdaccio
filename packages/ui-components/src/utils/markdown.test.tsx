@@ -20,6 +20,14 @@ describe('Markdown', () => {
     expect(container.querySelector('b, a[href]')).toBeNull();
   });
 
+  test('preserves entities in literal HTML but decodes ordinary Markdown entities', () => {
+    const raw = '<div>&amp;lt; &lt;b&gt;</div>';
+    const { container } = render(<Markdown>{raw + '\n\nA &amp; B'}</Markdown>);
+    expect(container).toHaveTextContent(raw);
+    expect(container).toHaveTextContent('A & B');
+    expect(container.querySelector('div')).toBeNull();
+  });
+
   test('renders markdown links as themed links that open in a new tab', () => {
     render(
       <Markdown>
