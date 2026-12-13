@@ -4,7 +4,6 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import ReactMarkdown from 'react-markdown';
 
 import type { Theme } from '../../';
 import { VERDACCIO_DOCS_URL } from '../../components/DocsLink';
@@ -12,7 +11,7 @@ import { CustomHelp, HelpGuide } from '../../components/Help/Help';
 import RegistryInfoDialog from '../../components/RegistryInfoDialog';
 import { getConfiguration } from '../../configuration';
 import { useConfig } from '../../providers';
-import { externalLinkComponents } from '../../utils/markdown';
+import { Markdown } from '../../utils/markdown';
 import LanguageSwitch from './LanguageSwitch';
 import RegistryInfoContent from './RegistryInfoContent';
 
@@ -89,9 +88,7 @@ const HeaderSettingsDialog: React.FC<Props> = ({ onCloseDialog, isOpen }) => {
         <TabPanel index={2} value={value}>
           <TextContent>{t('language.description')}</TextContent>
           <LanguageSwitch />
-          <ReactMarkdown components={externalLinkComponents}>
-            {t('language.contribute')}
-          </ReactMarkdown>
+          <Markdown>{t('language.contribute')}</Markdown>
         </TabPanel>
       </Box>
     </RegistryInfoDialog>

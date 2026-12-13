@@ -1,4 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { Link, Typography } from '@mui/material';
 import React, { useCallback, useRef } from 'react';
 import { useForm } from 'react-hook-form';
@@ -18,7 +17,6 @@ import { authErrorMessage } from '../../providers/AuthProvider/utils';
 import { saveAuth } from '../../store/storage';
 import { stripTrailingSlash } from '../../store/utils';
 import { Route } from '../../utils';
-import { loginSchema } from '../../utils/schemas';
 import { MessageType } from './Success';
 import { SecurityContainer, SecurityForm } from './styles';
 import { getSecurityUrlParams } from './utils';
@@ -39,7 +37,6 @@ const Login: React.FC = () => {
 
   const form = useForm<LoginFormValues>({
     mode: 'onChange',
-    resolver: yupResolver(loginSchema),
   });
 
   const {

@@ -66,6 +66,15 @@ describe('<Version /> component', () => {
     expect(screen.queryAllByTestId('version-list-text')).toHaveLength(65);
   });
 
+  test('matches prereleases in version ranges', () => {
+    renderVersions({ packageMeta: data, packageName: 'jquery' });
+
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '^2.0.0' } });
+    expect(screen.getByTestId('version-2.2.1-pr-token')).toBeInTheDocument();
+    expect(screen.getByTestId('version-2.3.0')).toBeInTheDocument();
+    expect(screen.queryByTestId('version-8.0.0')).not.toBeInTheDocument();
+  });
+
   test('should not render versions', () => {
     renderVersions({ packageMeta: {}, packageName: 'jquery' });
 

@@ -17,6 +17,8 @@ describe('<Footer /> component', () => {
     render(<Footer />);
     expect(screen.getByTestId('footer')).toBeInTheDocument();
     expect(screen.getByTestId('version-footer')).toBeInTheDocument();
+    expect(screen.getByTitle('flag.spain').closest('svg')).toBeInTheDocument();
+    expect(screen.getByTitle('flag.canada').closest('svg')).toBeInTheDocument();
   });
 
   test('shows the default message when no custom footer is configured', () => {

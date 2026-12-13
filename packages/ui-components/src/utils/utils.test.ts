@@ -67,25 +67,22 @@ describe('formatDate', (): void => {
 });
 
 describe('formatDateDistance', (): void => {
-  test('should calculate the distance', (): void => {
-    // https://day.js.org/docs/display/from-now#list-of-breakdown-range
-    const dateYearAgo = () => {
-      const date = new Date();
-      date.setDate(date.getDate() - 365);
-      return date;
-    };
+  test.each([
+    [-365 * 86400, '1 year ago'],
+    [-60 * 86400, '2 months ago'],
+    [-86400, '1 day ago'],
+    [-3600, '1 hour ago'],
+    [-60, '1 minute ago'],
+    [-10, '10 seconds ago'],
+    [3600, 'in 1 hour'],
+  ])('formats a difference of %i seconds', (seconds, expected) => {
+    const date = new Date(Date.now() + seconds * 1000);
+    expect(formatDateDistance(date)).toBe(expected);
+  });
 
-    const dateTwoMonthsAgo = (): Date => {
-      const date = new Date();
-      date.setDate(date.getDate() - 60);
-      return date;
-    };
-
-    const date1 = dateYearAgo();
-    const date2 = dateTwoMonthsAgo();
-
-    expect(formatDateDistance(date1)).toEqual('a year ago');
-    expect(formatDateDistance(date2)).toEqual('2 months ago');
+  test('invalid manifest timestamps do not break rendering', () => {
+    expect(formatDate('not a date')).toBe('');
+    expect(formatDateDistance('not a date')).toBe('');
   });
 });
 

@@ -3,6 +3,7 @@ import React from 'react';
 import { describe, expect, test } from 'vitest';
 
 import { renderWith, screen } from '../test/test-react-testing-library';
+import StyleBaseline from './StyleBaseline';
 import { PRIMARY_COLOR } from './colors';
 
 const ThemeInspector: React.FC = () => {
@@ -18,6 +19,13 @@ const ThemeInspector: React.FC = () => {
 };
 
 describe('ThemeProvider', () => {
+  test('applies the registry baseline without an external stylesheet', () => {
+    renderWith(<StyleBaseline />);
+    expect(getComputedStyle(document.documentElement).boxSizing).toBe('border-box');
+    expect(getComputedStyle(document.body).margin).toBe('0px');
+    expect(getComputedStyle(document.body).height).toBe('100%');
+  });
+
   test('should render with default light theme', () => {
     renderWith(<ThemeInspector />);
     expect(screen.getByTestId('mode').textContent).toBe('light');

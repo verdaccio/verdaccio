@@ -1,4 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Link, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
@@ -19,7 +18,7 @@ import { Route } from '../../utils';
 import { APIRoute } from '../../utils/routes';
 import { generateSessionId } from '../../utils/session-id';
 import type { AddUserFormValues } from '../../utils/schemas';
-import { addUserSchema } from '../../utils/schemas';
+import { emailRules } from '../../utils/schemas';
 import { MessageType } from './Success';
 import { SecurityContainer, SecurityForm, SecurityTextField } from './styles';
 import { getSecurityUrlParams } from './utils';
@@ -49,7 +48,6 @@ const AddUser: React.FC = () => {
       password: '',
       email: '',
     },
-    resolver: yupResolver(addUserSchema),
   });
 
   const {
@@ -132,7 +130,7 @@ const AddUser: React.FC = () => {
             helperText={errors.email?.message ? t(errors.email.message) : undefined}
             label={t('security.addUser.email')}
             type="email"
-            {...register('email')}
+            {...register('email', emailRules)}
           />
 
           <Typography color="text.secondary" sx={{ fontSize: 12, mb: 2 }} variant="body2">

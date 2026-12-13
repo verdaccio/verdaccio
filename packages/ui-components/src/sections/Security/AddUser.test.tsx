@@ -239,6 +239,17 @@ describe('<AddUser /> component', () => {
 
     const submitButton = () => screen.getByRole('button', { name: 'security.addUser.submit' });
 
+    test('allows a local email domain but still requires an address', async () => {
+      enableCreateUser();
+      renderWithRouter(<AddUser />, Route.ADD_USER, [Route.ADD_USER]);
+      await fillForm('newuser', 'testpass', 'user@localhost');
+      await waitFor(() => expect(submitButton()).toBeEnabled());
+
+      await fillForm('newuser', 'testpass', '');
+      expect(await screen.findByText('form-validation.required-field')).toBeInTheDocument();
+      expect(submitButton()).toBeDisabled();
+    });
+
     test('an invalid email shows a visible message instead of silently disabling submit', async () => {
       enableCreateUser();
       await act(async () => {

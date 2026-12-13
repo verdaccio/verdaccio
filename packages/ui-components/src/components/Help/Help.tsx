@@ -9,7 +9,6 @@ import Tabs from '@mui/material/Tabs';
 import Typography from '@mui/material/Typography';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import ReactMarkdown from 'react-markdown';
 
 import { CopyClipboard, Heading, useConfig } from '../../';
 import DocsLink from '../DocsLink';
@@ -20,7 +19,7 @@ import {
   getCLISetRegistry,
   getNpmrcRegistry,
 } from '../../utils/cli-utils';
-import { externalLinkComponents } from '../../utils/markdown';
+import { Markdown } from '../../utils/markdown';
 import {
   CardStyled as Card,
   CommandBox,
@@ -89,9 +88,7 @@ export const CustomHelp: React.FC<{ markdown: string }> = ({ markdown }) => {
   const { configOptions } = useConfig();
   return (
     <CustomHelpContent data-testid="help-custom">
-      <ReactMarkdown components={externalLinkComponents}>
-        {markdown.replaceAll('{{registryUrl}}', configOptions.base)}
-      </ReactMarkdown>
+      <Markdown>{markdown.replaceAll('{{registryUrl}}', configOptions.base)}</Markdown>
     </CustomHelpContent>
   );
 };

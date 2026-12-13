@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { ThemeProvider } from '../../Theme';
 import { AppConfigurationProvider } from '../../providers';
 import { TranslatorProvider } from '../../providers/TranslatorProvider';
+import { formatDate, formatDateDistance } from '../../utils/dates';
 import LanguageSwitch from './LanguageSwitch';
 
 // LanguageSwitch lists the languages registered on the global i18next instance
@@ -40,7 +41,7 @@ const renderSwitch = () =>
   render(
     <AppConfigurationProvider>
       <ThemeProvider>
-        <TranslatorProvider i18n={i18n} listLanguages={listLanguages} onMount={() => {}}>
+        <TranslatorProvider i18n={i18n} listLanguages={listLanguages}>
           <LanguageSwitch />
         </TranslatorProvider>
       </ThemeProvider>
@@ -69,7 +70,12 @@ describe('<LanguageSwitch />', () => {
   test('should switch and persist the language when clicking another card', async () => {
     renderSwitch();
 
+    const twoDaysAgo = Date.now() - 2 * 86400000;
+    expect(formatDateDistance(twoDaysAgo)).toBe('2 days ago');
     fireEvent.click(screen.getByText('Spanish'));
+    expect(await screen.findByText('Inglés')).toBeInTheDocument();
+    expect(formatDateDistance(twoDaysAgo)).toBe('hace 2 días');
+    expect(formatDate('2018-07-21T22:11:12Z')).toBe('21/07/2018 22:11:12');
 
     expect(JSON.parse(window.localStorage.getItem('language') as string)).toBe('es-ES');
   });

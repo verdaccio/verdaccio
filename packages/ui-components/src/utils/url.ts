@@ -1,18 +1,58 @@
-import isEmailValidator from 'validator/lib/isEmail';
-import isURLValidator from 'validator/lib/isURL';
+function isHostname(hostname: string): boolean {
+  return (
+    hostname.length <= 253 &&
+    hostname
+      .split('.')
+      .every((part) => /^[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?$/u.test(part))
+  );
+}
 
 export function isURL(url: string): boolean {
-  // npm does not validate these fields on publish: a non-string truthy value
-  // (e.g. `homepage: 123`) would make the validator throw and crash the page
-  return isURLValidator(typeof url === 'string' ? url : '', {
-    protocols: ['http', 'https', 'git+https', 'git'],
-    require_protocol: true,
-    require_tld: false,
-  });
+  // URL also accepts inputs like https:example.org and silently trims whitespace.
+  if (
+    typeof url !== 'string' ||
+    url.length > 2084 ||
+    /[\s\p{Cc}<>\\]/u.test(url) ||
+    !/^(?:https?|git|git\+https):\/\/[^/?#]/i.test(url)
+  ) {
+    return false;
+  }
+  try {
+    const { hostname, port } = new URL(url);
+    return port !== '0' && (hostname.startsWith('[') || isHostname(hostname));
+  } catch {
+    return false;
+  }
+}
+
+function isEmailDomain(domain: string): boolean {
+  // Only pass a hostname to URL for IDNA conversion, never a path, port or query.
+  if (!/^[\p{L}\p{M}\p{N}.-]+$/u.test(domain)) {
+    return false;
+  }
+  try {
+    const { hostname } = new URL('https://' + domain);
+    return isHostname(hostname) && /\.(?:[a-z]{2,}|xn--[a-z0-9-]+)$/.test(hostname);
+  } catch {
+    return false;
+  }
 }
 
 export function isEmail(email: string): boolean {
-  return isEmailValidator(email || '');
+  if (typeof email !== 'string' || email.length > 254) {
+    return false;
+  }
+  // Manifest contacts require a domain with a TLD. Signup also accepts local addresses.
+  const at = email.lastIndexOf('@');
+  const local = email.slice(0, at);
+  const domain = email.slice(at + 1);
+  if (at < 1 || at > 64 || !isEmailDomain(domain)) {
+    return false;
+  }
+  return (
+    /^"(?:[^"\\\r\n]|\\[^\r\n])+"$/.test(local) ||
+    local.split('.').every((part) => /^[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+$/u.test(part))
+  );
 }
 
 export function extractFileName(url: string): string {
