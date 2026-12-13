@@ -9,10 +9,12 @@ type PackageOrigin = 'private' | 'cached';
 
 export type ListedPackage = ManifestWeb & { origin?: PackageOrigin };
 
+/** Returns a badge only when the server identified the package origin. */
 export function renderOrigin({ origin }: Partial<ListedPackage>) {
   return origin ? <PackageOriginBadge origin={origin} /> : null;
 }
 
+/** Labels a published or cached package and explains its origin in a translated tooltip. */
 function PackageOriginBadge({ origin }: { origin: PackageOrigin }) {
   const { t } = useTranslation();
   return (

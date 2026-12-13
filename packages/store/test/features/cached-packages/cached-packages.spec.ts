@@ -19,6 +19,7 @@ beforeAll(async () => {
 });
 
 describe('cached packages', () => {
+  /** Builds a plugin search result with independently configurable publication status. */
   const searchItem = (name: string, verdaccioPrivate = false) => ({
     package: { name },
     verdaccioPrivate,
@@ -26,6 +27,7 @@ describe('cached packages', () => {
     score: { final: 1, detail: { maintenance: 0, popularity: 1, quality: 1 } },
   });
 
+  /** Creates an isolated listing with controllable storage reads and manifest filters. */
   const setupCache = () => {
     const plugin = {
       get: vi.fn<PluginStorage['get']>().mockResolvedValue([]),
@@ -40,6 +42,7 @@ describe('cached packages', () => {
     return { cache, plugin, source };
   };
 
+  /** Builds a versioned manifest without attachments for a local read or write. */
   const manifestWith = (name: string, version: string) =>
     ({ ...generatePackageMetadata(name, version), _attachments: {} }) as Manifest;
 
@@ -223,6 +226,7 @@ describe('cached packages', () => {
       expect(pages[1]).toEqual(pages[0]);
     });
 
+    /** Pauses a real cache miss until the test finishes a competing write or removal. */
     const pauseSummaryRead = async () => {
       const { cache, source } = setupCache();
       const started = Promise.withResolvers<void>();

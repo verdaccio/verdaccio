@@ -13,6 +13,7 @@ import {
   withoutName,
 } from '../../../src/features/cached-packages/name-index';
 
+/** Creates a minimal summary for eviction and revision tests. */
 const summary = (name: string) => ({ name, version: '1.0.0' });
 
 describe('PackageSummaryCache', () => {
@@ -74,6 +75,7 @@ describe('PackageSummaryCache', () => {
 });
 
 describe('toPackageSummary', () => {
+  /** Builds a version with arbitrary uplink metadata to exercise summary limits. */
   const version = (fields: Record<string, unknown>) =>
     ({ name: 'foo', version: '1.0.0', dist: { tarball: 'http://x/foo.tgz' }, ...fields }) as any;
 

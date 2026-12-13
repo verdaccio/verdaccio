@@ -14,6 +14,7 @@ export type PackageSummary = Pick<Version, 'name' | 'version'> &
     dist?: { tarball: string; unpackedSize?: number };
   };
 
+/** Limits text to 500 UTF-16 code units without splitting a surrogate pair. Ignores non-string values. */
 function clipText(value: unknown): string | undefined {
   if (typeof value !== 'string') {
     return undefined;
@@ -25,7 +26,7 @@ function clipText(value: unknown): string | undefined {
   return value.slice(0, last > 0xffff ? SUMMARY_TEXT_MAX - 1 : SUMMARY_TEXT_MAX);
 }
 
-/** A string clipped, or the given keys of an object clipped; anything else is dropped. */
+/** Clips a string or copies only the requested text fields from an object. */
 function clipFields<T>(value: unknown, keys: string[]): T | undefined {
   if (typeof value === 'string') {
     return clipText(value) as T;
@@ -40,6 +41,7 @@ function clipFields<T>(value: unknown, keys: string[]): T | undefined {
   return clipped as T;
 }
 
+/** Clips string keywords among the first 20 entries and drops non-string entries. */
 const clipKeywords = (value: unknown): string[] | undefined =>
   Array.isArray(value)
     ? value
@@ -48,6 +50,7 @@ const clipKeywords = (value: unknown): string[] | undefined =>
         .filter((keyword): keyword is string => keyword !== undefined)
     : undefined;
 
+/** Keeps the fields needed by a list row. Oversized tarball URLs are omitted to avoid returning a broken link. */
 export function toPackageSummary(version: Version & { time?: string }): PackageSummary {
   const { name, description, keywords, homepage, bugs, author, license, time, dist } = version;
   return {
@@ -67,21 +70,20 @@ export function toPackageSummary(version: Version & { time?: string }): PackageS
   };
 }
 
-/**
- * Bounded, least-recently-used map of package summaries with a time to live.
- * The time to live only covers writes this process does not see (another instance on the same storage).
- */
+/** Evicts the least recently used summaries and expires entries to pick up writes from other registry instances. */
 export class PackageSummaryCache {
   private readonly entries = new Map<string, { summary: PackageSummary; createdAt: number }>();
   private readonly writtenAt = new Map<string, number>();
   private tick = 0;
   private floor = 0;
 
+  /** Limits the cache to maxEntries summaries and measures ttlMs from each insertion. */
   public constructor(
     private readonly maxEntries: number,
     private readonly ttlMs: number
   ) {}
 
+  /** Marks a fresh entry as recently used without extending its lifetime. Missing or expired entries yield undefined. */
   public get(name: string): PackageSummary | undefined {
     const entry = this.entries.get(name);
     if (!entry) {
@@ -95,12 +97,12 @@ export class PackageSummaryCache {
     return entry.summary;
   }
 
-  /** Changes on every write or removal of the entry; see `set`. */
+  /** Captures a revision for a pending read. Pass it to set to detect intervening writes or removals. */
   public generation(name: string): number {
     return this.writtenAt.get(name) ?? this.floor;
   }
 
-  /** Stores the summary; with `generation`, only when nothing wrote the entry since it was read. */
+  /** Stores the summary unless the supplied generation is stale. Returns false when the write is rejected. */
   public set(name: string, summary: PackageSummary, generation?: number): boolean {
     if (generation !== undefined && generation !== this.generation(name)) {
       return false;
@@ -114,11 +116,13 @@ export class PackageSummaryCache {
     return true;
   }
 
+  /** Invalidates pending reads even when the summary has already been evicted. */
   public delete(name: string): void {
     this.markWritten(name);
     this.entries.delete(name);
   }
 
+  /** Advances the revision and bounds the write history without allowing older reads to repopulate the cache. */
   private markWritten(name: string): void {
     if (this.writtenAt.size >= this.maxEntries && !this.writtenAt.has(name)) {
       // forgotten names answer with the floor, which no generation read before this point matches
@@ -128,6 +132,7 @@ export class PackageSummaryCache {
     this.writtenAt.set(name, ++this.tick);
   }
 
+  /** Counts retained summaries, including expired entries that have yet to be read or evicted. */
   public get size(): number {
     return this.entries.size;
   }

@@ -24,6 +24,7 @@ vi.mock('@verdaccio/ui-theme', () => ({ default: (...args: any[]) => mockManifes
 
 const REMOTE = 'https://registry.npmjs.org';
 
+/** Populates the cache through an HTTP request to a mocked uplink, optionally as an authenticated user. */
 async function cacheFromUplink(app, name: string, token?: string) {
   nock(REMOTE)
     .get((uri) => decodeURIComponent(uri) === `/${name}`)
@@ -35,6 +36,7 @@ async function cacheFromUplink(app, name: string, token?: string) {
   await request.expect(HTTP_STATUS.OK);
 }
 
+/** Requests the JSON representation and verifies the response content type. */
 function getJson(app, url: string) {
   return supertest(app)
     .get(url)

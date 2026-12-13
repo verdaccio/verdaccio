@@ -27,6 +27,7 @@ const getOrder = (order = 'asc') => {
 
 const debug = buildDebug('verdaccio:web:api:package');
 
+/** Lists locally published packages in the configured sort order. Supplying an origin labels each visible row. */
 function addPackageWebApi(storage: Storage, auth: Auth, config: Config, origin?: string): Router {
   const pkgRouter = Router();
 

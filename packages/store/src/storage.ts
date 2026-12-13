@@ -839,10 +839,12 @@ class Storage {
     return packages;
   }
 
+  /** Returns cached package names before access checks, or an empty list when the feature is disabled. */
   public async getCachedPackageNames(): Promise<readonly string[]> {
     return this.cachedPackages?.getNames() ?? [];
   }
 
+  /** Returns filtered summaries for names the caller has authorized. Disabled registries return an empty list. */
   public async getCachedPackagesSummaries(names: readonly string[]): Promise<PackageSummary[]> {
     return this.cachedPackages?.getSummaries(names) ?? [];
   }

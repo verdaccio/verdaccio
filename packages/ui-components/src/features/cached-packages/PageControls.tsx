@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { CachedPagination } from './useCachedPackages';
 
+/** Offers a manual retry or the next page and disables the button while the request is pending. */
 function PageAction({ pagination }: { pagination: CachedPagination }) {
   const { t } = useTranslation();
   return (
@@ -19,6 +20,7 @@ function PageAction({ pagination }: { pagination: CachedPagination }) {
   );
 }
 
+/** Uses manual paging after empty pages, while filtering, or after a failure. Otherwise scrolling can load the next page. */
 export function getPageControls(pagination: CachedPagination | undefined, filtering: boolean) {
   // An empty or filtered page can leave the last row in view indefinitely.
   const manual =

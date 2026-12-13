@@ -22,6 +22,7 @@ class MemoryHandler implements pluginUtils.StorageHandler {
   private packageName: string;
   public logger: Logger;
 
+  /** Shares the manifest table across package handlers. Standalone handlers can use the same table as tarballs. */
   public constructor(
     packageName: string,
     data: DataHandler,

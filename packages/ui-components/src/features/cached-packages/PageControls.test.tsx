@@ -20,6 +20,7 @@ import Home from '../../sections/Home/Home';
 // jsdom has no layout: give rows a height so the list virtualizes instead of rendering every row
 vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(600);
 
+/** Mounts the home page with the real private package provider. */
 const ComponentHome: React.FC = () => (
   <ManifestsProvider>
     <Home />
@@ -43,6 +44,7 @@ describe('cached package pagination', () => {
     author: { name: 'Sam' },
   }));
 
+  /** Loads the private fixture at the given route and waits until the filter toolbar appears. */
   const renderHome = async (entry = '/') => {
     server.use(mockHomePackages(fixture));
     renderWithRouter(<ComponentHome />, RouterPath.ROOT, [entry]);
@@ -117,6 +119,7 @@ describe('cached package pagination', () => {
 
   test('loads more cached packages on demand while a filter is active', async () => {
     const cachedUrl = 'http://localhost:9000/-/verdaccio/data/packages/cached';
+    /** Creates a single-row response with a selectable continuation for filter tests. */
     const cachedPage = (name: string, next: string | null) =>
       HttpResponse.json({
         packages: [{ name, version: '1.0.0', author: { name: 'Sam' }, origin: 'cached' }],

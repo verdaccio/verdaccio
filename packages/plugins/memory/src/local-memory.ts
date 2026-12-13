@@ -74,6 +74,7 @@ class LocalMemory
     });
   }
 
+  /** Searches published names and saved manifests once per name, giving local publications precedence. */
   public async search(query: searchUtils.SearchQuery): Promise<searchUtils.SearchItem[]> {
     const results: searchUtils.SearchItem[] = [];
     const published = new Set(this.data.list);
@@ -129,6 +130,7 @@ class LocalMemory
     return Promise.resolve(this.data?.list);
   }
 
+  /** Returns a handler without registering a lookup as a local publication. */
   public getPackageStorage(packageInfo: string): MemoryHandler {
     return new MemoryHandler(packageInfo, this.data.files, this.logger, this.manifests);
   }

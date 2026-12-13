@@ -24,6 +24,7 @@ export interface CachedPagination {
   retry?: () => void;
 }
 
+/** Appends cached pages for the current session. An empty private list stays pending until the first cached request settles. */
 export function useCachedPackages(
   basePath: string,
   emptyRefreshMs: number,
@@ -56,7 +57,7 @@ export function useCachedPackages(
       shouldRetryOnError: false,
       revalidateOnFocus: false,
       refreshInterval: cachedRefreshInterval,
-      // like the private list: poll while nothing is cached yet, so the first install shows up
+      /** Polls only a single empty page with no continuation so an idle client never walks the whole index. */
       onSuccess: (pages) =>
         setCachedRefreshInterval(
           pages.length === 1 && pages[0].next === null && pages[0].packages.length === 0
@@ -70,6 +71,7 @@ export function useCachedPackages(
   const lastPage = cachedPages?.[cachedPages.length - 1];
   const hasMoreCached = showCached && !!lastPage && lastPage.next !== null;
 
+  /** Requests the next page once the current page succeeds. A failed request requires an explicit retry. */
   const loadMore = useCallback(() => {
     if (hasMoreCached && !isLoadingCached && !cachedError) {
       setSize((cachedPages?.length ?? 0) + 1);
@@ -87,6 +89,7 @@ export function useCachedPackages(
         hasMore: hasMoreCached,
         loading: isLoadingCached,
         lastPageEmpty: lastPage?.packages.length === 0,
+        /** Retries the requested page count while preserving rows already on screen. */
         retry: cachedError ? () => void setSize(cached.size) : undefined,
       }
     : undefined;

@@ -20,8 +20,10 @@ import { CACHED_PAGE_SIZE, useCachedPackages } from './useCachedPackages';
 const PACKAGES_URL = 'http://localhost:9000/-/verdaccio/data/packages';
 const CACHED_URL = 'http://localhost:9000/-/verdaccio/data/packages/cached';
 
+/** Builds a minimal API row with a known package origin. */
 const pkg = (name: string, origin: 'private' | 'cached') => ({ name, version: '1.0.0', origin });
 
+/** Exposes loading state, row counts and a manual page request without depending on scroll position. */
 function PagedComponent({ emptyRefreshMs = 10000 }: { emptyRefreshMs?: number }) {
   const local = useManifests();
   const { manifests, pagination, pending } = useCachedPackages(
@@ -106,6 +108,7 @@ describe('useCachedPackages', () => {
         })
       );
 
+      /** Renders the same username with a replacement credential to verify session isolation. */
       const session = (token: string) => (
         <AuthContext value={{ userState: { username: 'alice', token } }}>
           <ManifestsProvider>

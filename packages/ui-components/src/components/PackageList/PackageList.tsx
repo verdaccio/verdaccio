@@ -15,6 +15,7 @@ interface Props {
 
 const ESTIMATED_ROW_HEIGHT = 100;
 
+/** Renders virtual rows with optional badges and signals when the rendered range includes the last package. */
 const PackageList: React.FC<Props> = ({ packages, onEndReached, renderBadge }) => {
   const { configOptions } = useConfig();
   const listRef = useRef<HTMLDivElement>(null);

@@ -22,6 +22,7 @@ const CACHED_PAGE_MAX_LIMIT = 100;
 // Each access check can call a remote plugin, even for an empty page.
 const CACHED_PAGE_SCAN_BUDGET = 200;
 
+/** Defaults invalid or nonpositive limits to 50 and caps each page at 100 packages. */
 const parseLimit = (value: unknown): number => {
   const parsed = Number.parseInt(String(value ?? ''), 10);
   return Number.isNaN(parsed) || parsed <= 0
@@ -29,6 +30,7 @@ const parseLimit = (value: unknown): number => {
     : Math.min(parsed, CACHED_PAGE_MAX_LIMIT);
 };
 
+/** Mounts the cached list and starts indexing names in the background. Manifest reads wait for an authorized request. */
 export default function cachedPackagesApi(storage: Storage, auth: Auth, config: Config): Router {
   const router = Router();
   const cursor = cachedCursor(config.secret);
@@ -38,6 +40,7 @@ export default function cachedPackagesApi(storage: Storage, auth: Auth, config: 
   });
   router.get(
     `${WebUrls.packages_all}/cached`,
+    /** Scans at most 200 names after the cursor. An empty page can still have a continuation. */
     async function (
       req: $RequestExtend,
       _res: $ResponseExtend,

@@ -17,6 +17,7 @@ const debug = buildDebug('verdaccio:storage:cached-packages');
 const PACKAGE_SUMMARIES_MAX = 50_000;
 const PACKAGE_SUMMARIES_TTL_MS = 60 * 60_000;
 
+/** Keeps the web listing consistent with local writes while sharing concurrent reads of the same manifest. */
 export class CachedPackages {
   private readonly names: CachedNameIndex;
   private readonly packageSummaries = new PackageSummaryCache(
@@ -26,6 +27,7 @@ export class CachedPackages {
   private readonly pendingIndexWrites = new Map<string, symbol>();
   private readonly pendingSummaries = new Map<string, Promise<PackageSummary | null>>();
 
+  /** Uses the plugin for name discovery and the storage instance for local reads and manifest filters. */
   public constructor(
     private readonly plugin: Pick<PluginStorage, 'get' | 'search'>,
     private readonly source: Pick<Storage, 'getPackageLocalMetadata' | 'applyFilters' | 'logger'>
@@ -33,14 +35,12 @@ export class CachedPackages {
     this.names = new CachedNameIndex(plugin);
   }
 
+  /** Returns the sorted cached names before access checks. Callers must authorize each name before requesting its summary. */
   public getNames(): Promise<readonly string[]> {
     return this.names.get();
   }
 
-  /**
-   * Summary of each cached package, in the given order; unreadable ones are skipped.
-   * A packument is parsed only when its summary is missing or older than the time to live.
-   */
+  /** Returns summaries in request order, skipping unreadable manifests and packages without a visible latest version. */
   public async getSummaries(names: readonly string[]): Promise<PackageSummary[]> {
     const summaries: PackageSummary[] = [];
     for (const name of names) {
@@ -52,11 +52,13 @@ export class CachedPackages {
     return summaries;
   }
 
+  /** Applies the registry filters before choosing the version shown in the list. */
   private async getListedVersion(manifest: Manifest) {
     const [filtered] = await this.source.applyFilters(manifest);
     return listedVersion(filtered);
   }
 
+  /** Shares one pending read per name and releases it on settlement so a later request can retry. */
   private loadPackageSummary(name: string): Promise<PackageSummary | null> {
     let pending = this.pendingSummaries.get(name);
     if (!pending) {
@@ -66,6 +68,7 @@ export class CachedPackages {
     return pending;
   }
 
+  /** Reads a local manifest on a cache miss. A concurrent write takes precedence and a removal yields null. */
   private async readPackageSummary(name: string): Promise<PackageSummary | null> {
     const generation = this.packageSummaries.generation(name);
     // a packument can be tens of megabytes; let queued requests run between two parses
@@ -94,11 +97,12 @@ export class CachedPackages {
     }
   }
 
-  /** Keeps the list current from the manifest just written, so no request has to parse it again. */
+  /** Refreshes the listing after a successful save. Indexing errors are logged without failing the original write. */
   public async remember(name: string, manifest: Manifest): Promise<void> {
     // A removal or a newer write supersedes this one while filters or the plugin are running.
     const write = Symbol();
     this.pendingIndexWrites.set(name, write);
+    /** Guards asynchronous work against a newer write or removal of this package. */
     const isCurrent = () => this.pendingIndexWrites.get(name) === write;
     try {
       const version = await this.getListedVersion(manifest);
@@ -131,7 +135,7 @@ export class CachedPackages {
     }
   }
 
-  /** A package published here or removed is no longer a cached one. */
+  /** Drops the summary and removes the name from current and pending scans after a local publish or removal. */
   public forget(name: string): void {
     this.pendingIndexWrites.delete(name);
     this.packageSummaries.delete(name);

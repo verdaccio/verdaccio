@@ -2,21 +2,21 @@ import type { PluginStorage } from '../../local-storage';
 
 export const CACHED_NAMES_TTL_MS = 5 * 60_000;
 
+/** Maintains a sorted snapshot of uplink package names and merges local changes made during a scan. */
 export class CachedNameIndex {
   private snapshot: { names: readonly string[]; createdAt: number } | null = null;
   private pending: Promise<readonly string[]> | null = null;
   private readonly changesDuringScan = new Map<string, boolean>();
 
+  /** Defers storage access until the first request for names. */
   public constructor(private readonly plugin: Pick<PluginStorage, 'get' | 'search'>) {}
 
+  /** Indicates whether live writes should update an existing index or a scan in progress. */
   public get active(): boolean {
     return !!(this.snapshot || this.pending) && typeof this.plugin.search === 'function';
   }
 
-  /**
-   * Names of the packages cached from uplinks (on storage but not published here), sorted.
-   * Discovered through the storage plugin `search`; empty when the plugin does not implement it.
-   */
+  /** Reuses the snapshot for five minutes. Concurrent refreshes share one scan and a failed scan can be retried. */
   public async get(): Promise<readonly string[]> {
     const now = Date.now();
     if (this.snapshot && now - this.snapshot.createdAt < CACHED_NAMES_TTL_MS) {
@@ -42,6 +42,7 @@ export class CachedNameIndex {
     return this.pending;
   }
 
+  /** Records whether a name belongs in the index while keeping snapshots held by readers unchanged. */
   public update(name: string, present: boolean): void {
     if (this.pending) {
       this.changesDuringScan.set(name, present);
@@ -52,6 +53,7 @@ export class CachedNameIndex {
     }
   }
 
+  /** Excludes names marked private by either plugin lookup. Plugins without search yield an empty index. */
   private async scan(): Promise<Set<string>> {
     const { plugin } = this;
     if (typeof plugin.search !== 'function') {
@@ -66,7 +68,7 @@ export class CachedNameIndex {
   }
 }
 
-/** Index of the first entry greater than `name` in a sorted list. */
+/** Returns the first position strictly after a name in sorted order, even if the name has since been deleted. */
 export function indexAfter(sorted: readonly string[], name: string): number {
   let low = 0;
   let high = sorted.length;
@@ -81,7 +83,7 @@ export function indexAfter(sorted: readonly string[], name: string): number {
   return low;
 }
 
-/** The sorted list with `name` inserted; the same list when it is already there. */
+/** Inserts a missing name in sorted order and reuses the original array if it is already present. */
 export function withName(sorted: readonly string[], name: string): readonly string[] {
   const index = indexAfter(sorted, name);
   if (sorted[index - 1] === name) {
@@ -90,7 +92,7 @@ export function withName(sorted: readonly string[], name: string): readonly stri
   return [...sorted.slice(0, index), name, ...sorted.slice(index)];
 }
 
-/** The sorted list without `name`; the same list when it is not there. */
+/** Removes a name without mutating the sorted array and reuses the array if the name is absent. */
 export function withoutName(sorted: readonly string[], name: string): readonly string[] {
   const index = indexAfter(sorted, name) - 1;
   if (index < 0 || sorted[index] !== name) {

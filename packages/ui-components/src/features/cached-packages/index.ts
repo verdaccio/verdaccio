@@ -8,6 +8,7 @@ import { useCachedPackages } from './useCachedPackages';
 
 const base = stripTrailingSlash(getConfiguration().base ?? '');
 
+/** Extends the private listing with origin badges and paging controls only when cached packages are enabled. */
 export function usePackageListing(local: Partial<ManifestsContextProps>) {
   const { manifests, pagination, pending } = useCachedPackages(
     base,
@@ -22,6 +23,7 @@ export function usePackageListing(local: Partial<ManifestsContextProps>) {
     manifests,
     isLoading: local.isLoading || pending,
     renderBadge: renderOrigin,
+    /** Selects the paging action for the current filter without changing the loaded pages. */
     getPageControls: (filtering: boolean) => getPageControls(pagination, filtering),
   };
 }

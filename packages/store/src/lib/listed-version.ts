@@ -1,7 +1,7 @@
 import { DIST_TAGS } from '@verdaccio/core';
 import type { GenericBody, Manifest, Version } from '@verdaccio/types';
 
-/** A copy of the `latest` version of a manifest shaped for the web package list, after filters. */
+/** Copies the filtered latest version for display, omitting the readme. Returns null if the tag or version is missing. */
 export function listedVersion(filteredManifest: Manifest): Version | null {
   const latest = filteredManifest[DIST_TAGS]?.latest;
   if (!latest || !filteredManifest.versions[latest]) {

@@ -10,16 +10,19 @@ import { hasLogin } from '../web-utils';
 type ListedPackage = Pick<Version, 'name'> &
   Partial<Pick<Version, 'author'>> & { dist?: { tarball: string } };
 
+/** Binds access checks and tarball URLs to the current request for both package lists. */
 export function packageList(req: $RequestExtend, auth: Auth, config: Config) {
   const user = hasLogin(config) ? req.remote_user : createAnonymousRemoteUser();
   const options = getRequestOptions(req);
 
+  /** Checks one name as the effective web user. An error reported by the auth plugin hides the package. */
   function canAccess(packageName: string): Promise<boolean> {
     return new Promise((resolve) => {
       auth.allow_access({ packageName }, user, (err, allowed) => resolve(!err && !!allowed));
     });
   }
 
+  /** Formats an authorized row for this host and adds the optional origin without mutating the stored metadata. */
   function format<T extends ListedPackage>(pkg: T, origin?: string) {
     const author = formatAuthor(pkg.author);
     if (config.web) {
