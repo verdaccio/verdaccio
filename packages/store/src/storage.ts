@@ -1744,13 +1744,13 @@ class Storage {
 
     // 1. after tarball has been successfully uploaded, we update the version
     try {
-      const tarballStats = await this.getTarballStats(versions[versionToPublish], buffer);
-      // Older package managers like npm6 do not send readme content as part of version but include it on root level
-      if (!versions[versionToPublish].readme) {
-        versions[versionToPublish].readme = String(manifest.readme ?? '');
+      const version = versions[versionToPublish];
+      const tarballStats = await this.getTarballStats(version, buffer);
+      // Older clients such as npm 6 may supply the README only on the root manifest.
+      if (typeof version.readme !== 'string' || version.readme.length === 0) {
+        version.readme = String(manifest.readme ?? '');
       }
-      // addVersion will move the readme from the the published version to the root level
-      await this.addVersion(name, versionToPublish, versions[versionToPublish], null, tarballStats);
+      await this.addVersion(name, versionToPublish, version, null, tarballStats);
     } catch (err: any) {
       this.logger.error({ err }, 'updated version has failed: @{err.message}');
       debug('error on create a version for %o with error %o', name, err.message);
