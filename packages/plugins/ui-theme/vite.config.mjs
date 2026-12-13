@@ -115,12 +115,9 @@ export default defineConfig(({ command }) => ({
         entryFileNames: '[name].[hash].js',
         chunkFileNames: '[name].[hash].js',
         assetFileNames: '[name].[hash][extname]',
+        // Share common code without pulling route-only dependencies into the entry.
+        codeSplitting: { groups: [{ name: 'shared', minShareCount: 2 }] },
         banner: `/*!\n  Name: [name]\n  Package: ${name}\n  Version: v${version}\n  License: ${license}\n  https://www.verdaccio.org\n*/`,
-        manualChunks: (id) => {
-          if (id.includes('node_modules')) {
-            return 'vendors';
-          }
-        },
       },
     },
   },

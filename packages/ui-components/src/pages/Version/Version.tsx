@@ -2,7 +2,10 @@ import React from 'react';
 
 import Forbidden from '../../components/Forbidden';
 import GenericError from '../../components/GenericError';
-import { NotFound, VersionLayout, VersionSkeleton, useVersion } from '../../index';
+import { VersionSkeleton } from '../../components/Loading';
+import NotFound from '../../components/NotFound';
+import { VersionLayout } from '../../layouts/Version';
+import { useVersion } from '../../providers/VersionProvider';
 
 const Version: React.FC = () => {
   const { hasNotBeenFound, isForbidden, isUnAuthorized, isError, isLoading, packageMeta } =

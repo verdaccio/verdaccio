@@ -20,6 +20,12 @@
   "main": "./build/index.js",
   "module": "./build/index.mjs",
   "types": "build/index.d.ts",
+  "sideEffects": [
+    "**/*.css",
+    "./build/index.*",
+    "./build/utils/utils.*",
+    "./build/Theme/StyleBaseline.*"
+  ],
   "exports": {
     ".": {
       "import": {
