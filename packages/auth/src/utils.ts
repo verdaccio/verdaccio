@@ -1,6 +1,5 @@
 import buildDebug from 'debug';
 import type { Request } from 'express';
-import { isNil } from 'lodash-es';
 
 import { createAnonymousRemoteUser } from '@verdaccio/config';
 import type { pluginUtils } from '@verdaccio/core';
@@ -76,7 +75,7 @@ export function getMiddlewareCredentials(
 export function isAESLegacy(security: Security): boolean {
   const { legacy, jwt } = security.api;
 
-  return isNil(legacy) === false && isNil(jwt) && legacy === true;
+  return legacy === true && jwt == null;
 }
 
 export async function getApiToken(

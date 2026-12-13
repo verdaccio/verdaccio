@@ -1,4 +1,3 @@
-import { merge } from 'lodash-es';
 import path from 'node:path';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 
@@ -11,7 +10,7 @@ import {
   parseConfigFile,
 } from '@verdaccio/config';
 import type { VerdaccioError } from '@verdaccio/core';
-import { API_ERROR, CHARACTER_ENCODING, authUtils, errorUtils } from '@verdaccio/core';
+import { API_ERROR, CHARACTER_ENCODING, authUtils, errorUtils, objectUtils } from '@verdaccio/core';
 import { logger, setup } from '@verdaccio/logger';
 import { aesDecrypt, verifyPayload } from '@verdaccio/signature';
 import type { Config, RemoteUser } from '@verdaccio/types';
@@ -49,13 +48,8 @@ describe('Auth utilities', () => {
 
   function getConfig(configFileName: string, secret: string) {
     const conf = parseConfigFile(parseConfigurationSecurityFile(configFileName));
-    // @ts-ignore
-    const secConf = merge(getDefaultConfig(), conf);
-    // @ts-expect-error
-    secConf.secret = secret;
-    const config: Config = new AppConfig(secConf);
-
-    return config;
+    const config = { ...objectUtils.mergeConfig(getDefaultConfig(), conf), secret };
+    return new AppConfig(config);
   }
 
   async function getTokenByConfiguration(

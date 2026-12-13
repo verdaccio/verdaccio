@@ -3,7 +3,6 @@ import cors from 'cors';
 import buildDebug from 'debug';
 import type { Express } from 'express';
 import express from 'express';
-import { get } from 'lodash-es';
 import AuditMiddleware from 'verdaccio-audit';
 
 import apiEndpoint from '@verdaccio/api';
@@ -154,7 +153,8 @@ export const defineAPI = async function (
   app.use(apiEndpoint(config, auth, storage, logger));
 
   // For WebUI & WebUI API
-  if (get(config, 'web.enabled', get(config, 'web.enable', true))) {
+  const { enable = true, enabled = enable } = config.web ?? {};
+  if (enabled) {
     app.use((_req, res, next) => {
       res.locals.app_version = appVersion;
       next();

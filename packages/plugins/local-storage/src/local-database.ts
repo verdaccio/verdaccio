@@ -1,5 +1,4 @@
 import buildDebug from 'debug';
-import { escapeRegExp, isNil } from 'lodash-es';
 import { Low, Memory } from 'lowdb';
 import { JSONFile } from 'lowdb/node';
 import path from 'node:path';
@@ -116,11 +115,7 @@ class LocalDatabase extends pluginUtils.Plugin<{}> implements Storage {
    **/
   public async filterByQuery(results: searchUtils.SearchItemPkg[], query: searchUtils.SearchQuery) {
     // FUTURE: apply new filters, keyword, version, ...
-    return results.filter((item: searchUtils.SearchItemPkg) => {
-      // Sanitize user input
-      const safeText = escapeRegExp(query.text);
-      return item?.name?.match(safeText) !== null;
-    }) as searchUtils.SearchItemPkg[];
+    return results.filter((item) => item?.name?.includes(query.text ?? ''));
   }
 
   public async getScore(_pkg: searchUtils.SearchItemPkg): Promise<searchUtils.Score> {
@@ -198,7 +193,7 @@ class LocalDatabase extends pluginUtils.Plugin<{}> implements Storage {
     const storageRoot = path.resolve(this.getStoragePath());
     debug('storage root %o', storageRoot);
 
-    if (isNil(storageRoot)) {
+    if (storageRoot == null) {
       this.logger.error('property storage in config.yaml is required for using this plugin');
       throw new Error('property storage in config.yaml is required for using this plugin');
     }
@@ -211,7 +206,7 @@ class LocalDatabase extends pluginUtils.Plugin<{}> implements Storage {
       storagePath = fileUtils.resolveSafePath(storageRoot, packageAccess.storage);
       debug('storage path %o', storagePath);
 
-      if (isNil(storagePath)) {
+      if (storagePath == null) {
         this.logger.error(
           'access-specific storage path is not under the configured storage directory or is invalid'
         );
@@ -229,7 +224,7 @@ class LocalDatabase extends pluginUtils.Plugin<{}> implements Storage {
 
     // the folder must be the name itself, not a normalized form of it
     const isExactFolder =
-      !isNil(packageStoragePath) &&
+      packageStoragePath != null &&
       path.relative(storagePath, packageStoragePath).split(path.sep).join('/') === packageName;
 
     if (!isExactFolder) {
@@ -345,7 +340,7 @@ class LocalDatabase extends pluginUtils.Plugin<{}> implements Storage {
     const db = await this.getTokenDb();
     const userData = db.data[token.user];
     debug('user data %o', userData);
-    if (isNil(userData)) {
+    if (userData == null) {
       db.data[token.user] = [token];
       debug('token user %o new database', token.user);
     } else {
@@ -359,7 +354,7 @@ class LocalDatabase extends pluginUtils.Plugin<{}> implements Storage {
   public async deleteToken(user: string, tokenKey: string): Promise<void> {
     const db = await this.getTokenDb();
     const userTokens = db.data[user];
-    if (isNil(userTokens)) {
+    if (userTokens == null) {
       throw new Error('user not found');
     }
     debug('tokens %o - %o', userTokens, userTokens.length);

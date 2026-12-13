@@ -109,22 +109,22 @@ jobs:
               exit 1
             fi
           done
-      - name: Install lodash through verdaccio
+      - name: Install is-number through verdaccio
         run: |
           mkdir /tmp/test-project && cd /tmp/test-project
           npm init -y
-          npm install lodash --registry http://localhost:4873 2>&1 | tee /tmp/npm-install.log
-          # Verify lodash was installed
-          if [ ! -d node_modules/lodash ]; then
-            echo "::error::lodash was not installed"
+          npm install is-number --registry http://localhost:4873 2>&1 | tee /tmp/npm-install.log
+          # Verify is-number was installed
+          if [ ! -d node_modules/is-number ]; then
+            echo "::error::is-number was not installed"
             exit 1
           fi
-          echo "lodash installed successfully"
-          node -e "const _ = require('lodash'); console.log('lodash version:', _.VERSION)"
+          echo "is-number installed successfully"
+          node -e "console.log('is-number version:', require('is-number/package.json').version)"
       - name: Verify request logging
         run: |
           # Make a request that should appear in logs
-          curl -s http://localhost:4873/lodash > /dev/null
+          curl -s http://localhost:4873/is-number > /dev/null
           echo "Package request made — verdaccio process still running: $(kill -0 $VERDACCIO_PID 2>/dev/null && echo 'yes' || echo 'no')"
       - name: Stop verdaccio
         if: always()

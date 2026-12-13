@@ -1,8 +1,7 @@
 import buildDebug from 'debug';
-import { isEmpty, merge } from 'lodash-es';
 import assert from 'node:assert';
 
-import { APP_ERROR, authUtils, cryptoUtils, validationUtils } from '@verdaccio/core';
+import { APP_ERROR, authUtils, cryptoUtils, objectUtils, validationUtils } from '@verdaccio/core';
 import type {
   Config as AppConfig,
   AuthConf,
@@ -73,8 +72,8 @@ class Config implements AppConfig {
     this.configPath = config.configPath;
     debug('config path: %s', this.configPath);
     this.plugins = config.plugins;
-    this.security = merge({}, defaultSecurity, config.security);
-    this.server = merge({}, defaultServerSettings, config.server);
+    this.security = objectUtils.mergeConfig(defaultSecurity, config.security);
+    this.server = objectUtils.mergeConfig(defaultServerSettings, config.server);
     this.flags = {
       changePassword: config.flags?.changePassword ?? false,
       webLogin: config.flags?.webLogin ?? false,
@@ -159,7 +158,7 @@ class Config implements AppConfig {
    */
   public checkSecretKey(secret?: string): string {
     debug('checking secret key init');
-    if (typeof secret === 'string' && isEmpty(secret) === false) {
+    if (typeof secret === 'string' && secret.length > 0) {
       debug('checking secret key length %s', secret.length);
       if (secret.length !== TOKEN_VALID_LENGTH) {
         throw new Error(

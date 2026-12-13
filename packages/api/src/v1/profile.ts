@@ -1,5 +1,4 @@
 import type { RequestHandler, Response, Router } from 'express';
-import { isEmpty, isNil } from 'lodash-es';
 
 import type { Auth, TfaMode, TfaStatus } from '@verdaccio/auth';
 import { TfaStore } from '@verdaccio/auth';
@@ -67,7 +66,7 @@ export default function (
     rateLimit(config?.userRateLimit),
     async function (req: $RequestExtend, res: Response, next: $NextFunctionVer): Promise<void> {
       const { name } = req.remote_user;
-      if (isNil(name)) {
+      if (name == null) {
         res.status(HTTP_STATUS.UNAUTHORIZED);
         return next({
           message: API_ERROR.MUST_BE_LOGGED,
@@ -85,7 +84,7 @@ export default function (
 
   /** Promisified `auth.authenticate`, used to re-check the password. */
   function verifyPassword(username: string, password: unknown): Promise<boolean> {
-    if (typeof password !== 'string' || isEmpty(password)) {
+    if (typeof password !== 'string' || password.length === 0) {
       return Promise.resolve(false);
     }
     return new Promise((resolve) => {
@@ -154,7 +153,7 @@ export default function (
     // CLI answers the challenge on the ones that follow.
     requireOtp,
     function (req: $RequestExtend, res: Response, next: $NextFunctionVer): void {
-      if (isNil(req.remote_user.name)) {
+      if (req.remote_user.name == null) {
         res.status(HTTP_STATUS.UNAUTHORIZED);
         return next({
           message: API_ERROR.MUST_BE_LOGGED,
@@ -164,7 +163,7 @@ export default function (
       const { password, tfa } = req.body;
       const { name } = req.remote_user;
 
-      if (isNil(password) === false) {
+      if (password != null) {
         if (
           validationUtils.validatePassword(
             password.new,
@@ -175,7 +174,7 @@ export default function (
           return next(errorUtils.getCode(HTTP_STATUS.UNAUTHORIZED, API_ERROR.PASSWORD_SHORT));
         }
 
-        if (isEmpty(password.old)) {
+        if (typeof password.old !== 'string' || password.old.length === 0) {
           return next(errorUtils.getBadRequest('old password is required'));
         }
 
@@ -194,7 +193,7 @@ export default function (
             return next(errorUtils.getInternalError(API_ERROR.INTERNAL_SERVER_ERROR));
           }
         );
-      } else if (isNil(tfa) === false) {
+      } else if (tfa != null) {
         if (!tfaStore) {
           return next(
             errorUtils.getCode(HTTP_STATUS.SERVICE_UNAVAILABLE, SUPPORT_ERRORS.TFA_DISABLED)

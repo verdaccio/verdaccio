@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { clone, merge } from 'lodash-es';
 import React from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
@@ -66,19 +65,23 @@ export const NoLatest: Story = {
 
 export const Download: Story = {
   name: 'No show download',
-  render: () => <ActionBar packageMeta={{ ...clone(packageMeta) }} showDownloadTarball={false} />,
+  render: () => <ActionBar packageMeta={packageMeta} showDownloadTarball={false} />,
 };
 
 export const Home: Story = {
   name: 'No home',
   render: () => (
-    <ActionBar packageMeta={{ ...merge(clone(packageMeta), { latest: { homepage: null } }) }} />
+    <ActionBar
+      packageMeta={{ ...packageMeta, latest: { ...packageMeta.latest, homepage: undefined } }}
+    />
   ),
 };
 
 export const Bugs: Story = {
   name: 'No bugs',
   render: () => (
-    <ActionBar packageMeta={{ ...merge(clone(packageMeta), { latest: { bugs: null } }) }} />
+    <ActionBar
+      packageMeta={{ ...packageMeta, latest: { ...packageMeta.latest, bugs: undefined } }}
+    />
   ),
 };

@@ -102,7 +102,6 @@
         "dompurify",
         "highlight.js",
         "i18next",
-        "lodash-es",
         "marked",
         "marked-highlight",
         "normalize.css",

@@ -1,5 +1,4 @@
 import buildDebug from 'debug';
-import { isNil } from 'lodash-es';
 
 import { HEADERS, constants } from '@verdaccio/core';
 
@@ -54,12 +53,12 @@ export const log = (logger, options: LogOptions = {}) => {
     req.log = logger.child({ sub: 'in' });
 
     const _auth = req.headers.authorization;
-    if (isNil(_auth) === false) {
+    if (_auth != null) {
       req.headers.authorization = '<Classified>';
     }
 
     const _cookie = req.get('cookie');
-    if (isNil(_cookie) === false) {
+    if (_cookie != null) {
       req.headers.cookie = '<Classified>';
     }
 
@@ -80,11 +79,11 @@ export const log = (logger, options: LogOptions = {}) => {
       req.log.info({ req: request, ip: req.ip }, constants.LOG_REQUEST_MESSAGE);
     }
 
-    if (isNil(_auth) === false) {
+    if (_auth != null) {
       req.headers.authorization = _auth;
     }
 
-    if (isNil(_cookie) === false) {
+    if (_cookie != null) {
       req.headers.cookie = _cookie;
     }
 

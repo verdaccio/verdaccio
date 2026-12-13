@@ -1,10 +1,9 @@
 import buildDebug from 'debug';
-import { merge } from 'lodash-es';
 import { lstat } from 'node:fs/promises';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 
 import type { pluginUtils } from '@verdaccio/core';
-import { PLUGIN_PREFIX } from '@verdaccio/core';
+import { PLUGIN_PREFIX, objectUtils } from '@verdaccio/core';
 
 import type { PluginType } from './utils';
 import { isES6, isValid, tryLoadAsync } from './utils';
@@ -14,10 +13,6 @@ const debug = buildDebug('verdaccio:plugin:loader:async');
 async function isDirectory(pathFolder: string) {
   const stat = await lstat(pathFolder);
   return stat.isDirectory();
-}
-
-function mergeConfig(appConfig: unknown, pluginConfig: unknown) {
-  return merge({}, appConfig, pluginConfig);
 }
 
 // type Plugins<T> =
@@ -162,8 +157,10 @@ export function executePlugin<T>(
   // this is a legacy support for plugins that are not using the new API
   if (legacyMergeConfigs) {
     debug('>>> plugin merge config enabled');
-    const originalConfig = pluginOptions.config;
-    pluginConfig = mergeConfig(originalConfig, pluginConfig);
+    pluginConfig = objectUtils.mergeConfig(
+      pluginOptions.config,
+      pluginConfig && typeof pluginConfig === 'object' ? pluginConfig : {}
+    );
   }
   if (isES6(plugin)) {
     debug('plugin is ES6');

@@ -732,49 +732,39 @@ describe('storage', () => {
         });
       });
 
-      test('create private package with readme only in manifest', async () => {
-        const mockDate = '2018-01-14T11:17:40.712Z';
-        MockDate.set(mockDate);
-        const pkgName = 'upstream';
-        const requestOptions = {
-          host: 'localhost',
-          protocol: 'http',
-          headers: {},
-        };
-        const config = new Config(
-          configExample(
-            {
-              ...getDefaultConfig(),
-              storage: generateRandomStorage(),
-            },
-            './fixtures/config/updateManifest-1.yaml',
-            import.meta.dirname
-          )
-        );
-        const storage = new Storage(config, logger);
-        await storage.init(config);
-        const bodyNewManifest = generatePackageMetadata(pkgName, '1.0.0');
+      test.each([
+        { readme: undefined, root: undefined, expected: '' },
+        { readme: { invalid: true }, root: { invalid: true }, expected: '' },
+        { readme: undefined, root: '# root', expected: '# root' },
+        { readme: null, root: '# root', expected: '# root' },
+        { readme: '', root: '# root', expected: '# root' },
+        { readme: [], root: '# root', expected: '# root' },
+        { readme: {}, root: '# root', expected: '# root' },
+        { readme: '# version', root: '# root', expected: '# version' },
+      ])(
+        'publishes the correct README for version $readme and root $root',
+        async ({ readme, root, expected }) => {
+          const config = getConfig('updateManifest-1.yaml');
+          const storage = new Storage(config, logger);
+          await storage.init(config);
+          const name = 'upstream';
+          const body = generatePackageMetadata(name, '1.0.0');
+          // Clients can omit either README or send a non-string value.
+          Object.assign(body, { readme: root });
+          Object.assign(body.versions['1.0.0'], { readme });
 
-        // Remove readme from version to simulate behaviour of older package managers like npm6
-        bodyNewManifest.versions['1.0.0'].readme = '';
+          const options = { name, uplinksLook: true, requestOptions: defaultRequestOptions };
+          await storage.updateManifest(body, {
+            ...options,
+            signal: new AbortController().signal,
+            revision: '1',
+          });
+          const manifest = (await storage.getPackageByOptions(options)) as Manifest;
 
-        await storage.updateManifest(bodyNewManifest, {
-          signal: new AbortController().signal,
-          name: pkgName,
-          uplinksLook: true,
-          revision: '1',
-          requestOptions,
-        });
-        const manifest = (await storage.getPackageByOptions({
-          name: pkgName,
-          uplinksLook: true,
-          requestOptions,
-        })) as Manifest;
-
-        // verdaccio keeps latest version of readme on manifest level but not by version
-        expect(manifest.versions['1.0.0'].readme).toEqual('');
-        expect(manifest.readme).toEqual('# test');
-      });
+          expect(manifest.versions['1.0.0'].readme).toEqual('');
+          expect(manifest.readme).toEqual(expected);
+        }
+      );
     });
     describe('unpublishing', () => {
       test('unpublish a private package', async () => {

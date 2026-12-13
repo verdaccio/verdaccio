@@ -23,7 +23,7 @@ test('keeps package details, optional tabs and the manifest viewer behind dynami
   expect(lazyChunk('/highlight.js/lib/languages/javascript.js')).toBe(details);
   const panels = [
     lazyChunk('/highlight.js/lib/languages/haskell.js'),
-    lazyChunk('/@microlink/react-json-view/'),
+    lazyChunk('/components/RawViewer/RawViewer.mjs'),
     lazyChunk('/components/Dependencies/Dependencies.mjs'),
     lazyChunk('/components/Versions/Versions.mjs'),
     lazyChunk('/components/UpLinks/UpLinks.mjs'),

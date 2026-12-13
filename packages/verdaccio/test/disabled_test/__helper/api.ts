@@ -1,4 +1,3 @@
-import { isEmpty, isNil } from 'lodash-es';
 import request from 'supertest';
 
 import {
@@ -35,9 +34,9 @@ export function putPackage(
       .set(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON)
       .send(JSON.stringify(publishMetadata));
 
-    if (isEmpty(token) === false) {
+    if (token) {
       expect(token).toBeDefined();
-      put.set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token as string));
+      put.set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token));
     }
 
     put
@@ -56,8 +55,8 @@ export function deletePackage(request: any, pkgName: string, token?: string): Pr
       .put(`/${pkgName}/-rev/${cryptoUtils.generateRandomHexString(8)}`)
       .set(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON);
 
-    if (isNil(token) === false) {
-      del.set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token as string));
+    if (token != null) {
+      del.set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token));
     }
 
     del

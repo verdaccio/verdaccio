@@ -1,7 +1,6 @@
-import { clone, isNil } from 'lodash-es';
 import assert from 'node:assert';
 
-import { authUtils } from '@verdaccio/core';
+import { authUtils, objectUtils } from '@verdaccio/core';
 import type { PackageList, UpLinksConfList } from '@verdaccio/types';
 
 export const DEFAULT_REGISTRY = 'https://registry.npmjs.org';
@@ -19,8 +18,8 @@ export function uplinkSanityCheck(
   uplinks: UpLinksConfList,
   users: any = BLACKLIST
 ): UpLinksConfList {
-  const newUplinks = clone(uplinks);
-  let newUsers = clone(users);
+  const newUplinks = objectUtils.shallowClone(uplinks);
+  let newUsers = objectUtils.shallowClone(users);
 
   for (const uplink in newUplinks) {
     if (Object.prototype.hasOwnProperty.call(newUplinks, uplink)) {
@@ -35,7 +34,7 @@ export function uplinkSanityCheck(
 }
 
 export function sanityCheckUplinksProps(configUpLinks: UpLinksConfList): UpLinksConfList {
-  const uplinks = clone(configUpLinks);
+  const uplinks = objectUtils.shallowClone(configUpLinks);
 
   for (const uplink in uplinks) {
     if (Object.prototype.hasOwnProperty.call(uplinks, uplink)) {
@@ -75,7 +74,7 @@ export function sanityCheckNames(item: string, users: any): any {
     'CONFIG: reserved uplink name: ' + item
   );
   assert(!item.match(/\s/), 'CONFIG: invalid uplink name: ' + item);
-  assert(isNil(users[item]), 'CONFIG: duplicate uplink name: ' + item);
+  assert(users[item] == null, 'CONFIG: duplicate uplink name: ' + item);
   users[item] = true;
 
   return users;

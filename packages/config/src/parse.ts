@@ -1,6 +1,5 @@
 import buildDebug from 'debug';
 import { CORE_SCHEMA, Schema, YAMLException, dump, load, mergeTag } from 'js-yaml';
-import { isObject } from 'lodash-es';
 import fs from 'node:fs';
 
 import { API_ERROR, APP_ERROR } from '@verdaccio/core';
@@ -72,7 +71,7 @@ export function parseConfigFile(configPath: string): ConfigYaml & {
 
 export function fromJStoYAML(config: Partial<ConfigYaml>): string | null {
   debug('convert config from JSON to YAML');
-  if (isObject(config)) {
+  if (config !== null && typeof config === 'object') {
     return dump(config);
   } else {
     throw new Error(`config is not a valid object`);

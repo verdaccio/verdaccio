@@ -37,7 +37,7 @@ const getOptionsPlugin = (): pluginUtils.PluginOptions => ({
   config: null,
 });
 
-let locaDatabase: pluginUtils.Storage<{}>;
+let locaDatabase: LocalDatabase;
 
 describe('Local Database', () => {
   let tmpFolder: string;
@@ -71,6 +71,13 @@ describe('Local Database', () => {
   afterEach(() => {
     vi.resetAllMocks();
     vi.clearAllMocks();
+  });
+
+  test('matches literal search text without treating punctuation as a pattern', async () => {
+    const results = [{ name: 'one.two' }, { name: 'one-two' }];
+    const query = { text: '.', maintenance: 0, popularity: 0, quality: 0 };
+    expect(await locaDatabase.filterByQuery(results, query)).toEqual([results[0]]);
+    expect(await locaDatabase.filterByQuery(results, { ...query, text: '' })).toEqual(results);
   });
 
   test('should create an instance', async () => {
