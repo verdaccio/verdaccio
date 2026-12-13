@@ -5,11 +5,13 @@ import {
   PackageSummaryCache,
   SUMMARY_KEYWORDS_MAX,
   SUMMARY_TEXT_MAX,
-  indexAfter,
   toPackageSummary,
+} from '../../../src/features/cached-packages/package-summaries';
+import {
+  indexAfter,
   withName,
   withoutName,
-} from '../src/lib/package-summaries';
+} from '../../../src/features/cached-packages/name-index';
 
 const summary = (name: string) => ({ name, version: '1.0.0' });
 

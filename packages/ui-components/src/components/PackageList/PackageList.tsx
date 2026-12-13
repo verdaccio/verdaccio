@@ -10,11 +10,12 @@ import { utils } from '../../utils';
 interface Props {
   packages: ManifestWeb[];
   onEndReached?: () => void;
+  renderBadge?: (pkg: ManifestWeb) => React.ReactNode;
 }
 
 const ESTIMATED_ROW_HEIGHT = 100;
 
-const PackageList: React.FC<Props> = ({ packages, onEndReached }) => {
+const PackageList: React.FC<Props> = ({ packages, onEndReached, renderBadge }) => {
   const { configOptions } = useConfig();
   const listRef = useRef<HTMLDivElement>(null);
   // the window scrolls, not the list
@@ -70,6 +71,7 @@ const PackageList: React.FC<Props> = ({ packages, onEndReached }) => {
               {row.index !== 0 && <Divider />}
               <Package
                 author={author}
+                badge={renderBadge?.(packages[row.index])}
                 bugs={bugs}
                 description={description}
                 dist={dist}
@@ -77,7 +79,6 @@ const PackageList: React.FC<Props> = ({ packages, onEndReached }) => {
                 keywords={keywords}
                 license={formattedLicense}
                 name={name}
-                origin={packages[row.index].origin}
                 showDownload={configOptions.showDownloadTarball}
                 time={time}
                 version={version}

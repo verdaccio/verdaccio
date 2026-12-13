@@ -13,7 +13,7 @@ import {
   publishVersion,
 } from '@verdaccio/test-helper';
 
-import { initializeServer } from './helper';
+import { initializeServer } from '../../helper';
 
 beforeAll(async () => {
   await setup({});
@@ -45,9 +45,9 @@ function getJson(app, url: string) {
 describe('cached packages web api', () => {
   beforeAll(() => {
     mockManifest.mockReturnValue(() => ({
-      staticPath: path.join(import.meta.dirname, 'static'),
+      staticPath: path.join(import.meta.dirname, '../../static'),
       manifestFiles: { js: ['runtime.js', 'vendors.js', 'main.js'] },
-      manifest: require('./partials/manifest/manifest.json'),
+      manifest: require('../../partials/manifest/manifest.json'),
     }));
   });
 
@@ -63,6 +63,21 @@ describe('cached packages web api', () => {
     const response = await getJson(app, '/-/verdaccio/data/packages').expect(HTTP_STATUS.OK);
     expect(response.body).toHaveLength(1);
     expect(response.body[0].origin).toBeUndefined();
+  });
+
+  test('starts the name index when the web API mounts without reading manifests', async () => {
+    const names = vi.spyOn(Storage.prototype, 'getCachedPackageNames');
+    const read = vi.spyOn(Storage.prototype, 'getPackageLocalMetadata');
+    try {
+      await initializeServer('default-test.yaml');
+      expect(names).not.toHaveBeenCalled();
+      await initializeServer('cached-packages.yaml');
+      expect(names).toHaveBeenCalledTimes(1);
+      expect(read).not.toHaveBeenCalled();
+    } finally {
+      names.mockRestore();
+      read.mockRestore();
+    }
   });
 
   test('should list cached packages apart from the private ones', async () => {
@@ -205,6 +220,39 @@ describe('cached packages web api', () => {
       names.mockRestore();
     }
   });
+
+  test.each(['insert', 'remove'])(
+    'keeps a hidden cursor stable after a preceding %s',
+    async (change) => {
+      const app = await initializeServer('cached-packages.yaml');
+      await cacheFromUplink(app, 'visible');
+      const hidden = Array.from({ length: 200 }, (_, i) => `secret-${String(i).padStart(3, '0')}`);
+      const index = [...hidden, 'visible'];
+      const names = vi.spyOn(Storage.prototype, 'getCachedPackageNames').mockResolvedValue(index);
+      const allow = vi.spyOn(Auth.prototype, 'allow_access');
+      try {
+        const url = '/-/verdaccio/data/packages/cached';
+        const first = await getJson(app, url).expect(HTTP_STATUS.OK);
+        expect(first.body.packages).toEqual([]);
+        expect(first.body.next).not.toContain('secret');
+        names.mockResolvedValue(change === 'remove' ? index.slice(1) : ['earlier', ...index]);
+        allow.mockClear();
+        const second = await getJson(
+          app,
+          url + '?after=' + encodeURIComponent(first.body.next)
+        ).expect(HTTP_STATUS.OK);
+        expect(second.body.packages.map((pkg) => pkg.name)).toEqual(['visible']);
+        expect(allow).toHaveBeenCalledTimes(1);
+        expect(second.body.next).toBeNull();
+        await getJson(app, url + '?after=' + encodeURIComponent(first.body.next + 'xx')).expect(
+          HTTP_STATUS.BAD_REQUEST
+        );
+      } finally {
+        allow.mockRestore();
+        names.mockRestore();
+      }
+    }
+  );
 
   test('should rewrite tarball urls for each request host', async () => {
     const app = await initializeServer('cached-packages.yaml');

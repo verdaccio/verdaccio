@@ -22,7 +22,12 @@ class MemoryHandler implements pluginUtils.StorageHandler {
   private packageName: string;
   public logger: Logger;
 
-  public constructor(packageName: string, data: DataHandler, logger: Logger) {
+  public constructor(
+    packageName: string,
+    data: DataHandler,
+    logger: Logger,
+    private readonly manifests: DataHandler = data
+  ) {
     this.data = data;
     this.logger = logger;
     this.packageName = packageName;
@@ -41,7 +46,7 @@ class MemoryHandler implements pluginUtils.StorageHandler {
   }
 
   public async hasPackage(packageName: string): Promise<boolean> {
-    return Object.hasOwn(this.data, packageName) && this.data[packageName] !== undefined;
+    return Object.hasOwn(this.manifests, packageName) && this.manifests[packageName] !== undefined;
   }
 
   public async deletePackage(fileName: string): Promise<void> {
@@ -63,7 +68,7 @@ class MemoryHandler implements pluginUtils.StorageHandler {
 
   public async removePackage(packageName: string): Promise<void> {
     debug('remove package %o', packageName);
-    delete this.data[packageName];
+    delete this.manifests[packageName];
   }
 
   public async createPackage(packageName: string, manifest: Manifest): Promise<void> {
@@ -74,7 +79,7 @@ class MemoryHandler implements pluginUtils.StorageHandler {
   public async savePackage(packageName: string, manifest: Manifest): Promise<void> {
     debug('save package %o', packageName);
     try {
-      this.data[packageName] = stringifyPackage(manifest);
+      this.manifests[packageName] = stringifyPackage(manifest);
     } catch (err: any) {
       throw errorUtils.getInternalError(err.message);
     }
@@ -82,8 +87,8 @@ class MemoryHandler implements pluginUtils.StorageHandler {
 
   public async readPackage(packageName: string): Promise<Manifest> {
     debug('read package %o', packageName);
-    const json = this.data[packageName];
-    if (!Object.hasOwn(this.data, packageName) || json === undefined) {
+    const json = this.manifests[packageName];
+    if (!Object.hasOwn(this.manifests, packageName) || json === undefined) {
       throw errorUtils.getNotFound();
     }
     try {

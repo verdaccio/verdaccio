@@ -27,6 +27,7 @@ class LocalMemory
   private limit: number;
   public logger: Logger;
   private data: MemoryLocalStorage;
+  private readonly manifests: DataHandler = Object.create(null);
   public config: ConfigMemory;
 
   public constructor(config: ConfigMemory, options: pluginUtils.PluginOptions) {
@@ -75,11 +76,13 @@ class LocalMemory
 
   public async search(query: searchUtils.SearchQuery): Promise<searchUtils.SearchItem[]> {
     const results: searchUtils.SearchItem[] = [];
-    const packagesOnStorage = this.filterByQuery(this.data.list, query);
+    const published = new Set(this.data.list);
+    const names = new Set([...published, ...Object.keys(this.manifests)]);
+    const packagesOnStorage = this.filterByQuery([...names], query);
     debug('memory search: packages found %o', packagesOnStorage.length);
     for (const name of packagesOnStorage) {
       const pkg: searchUtils.SearchItemPkg = { name };
-      const isPrivate = this.data.list.includes(name);
+      const isPrivate = published.has(name);
       const score = this.getScore(pkg);
       results.push({
         package: pkg,
@@ -127,11 +130,7 @@ class LocalMemory
   }
 
   public getPackageStorage(packageInfo: string): MemoryHandler {
-    // Ensure the package is in the list
-    if (!this.data.list.includes(packageInfo)) {
-      this.data.list.push(packageInfo);
-    }
-    return new MemoryHandler(packageInfo, this.data.files, this.logger);
+    return new MemoryHandler(packageInfo, this.data.files, this.logger, this.manifests);
   }
 
   private _createEmtpyDatabase(): MemoryLocalStorage {

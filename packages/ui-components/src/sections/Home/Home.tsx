@@ -1,9 +1,9 @@
-import Button from '@mui/material/Button';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 
 import { GenericError, PackageList, PackageListSkeleton, useConfig, useManifests } from '../..';
+import { usePackageListing } from '../../features/cached-packages';
 import NoItems from '../../components/NoItems';
 import PackageListToolbar from '../../components/PackageList/PackageListToolbar';
 import {
@@ -12,16 +12,24 @@ import {
   getScopes,
 } from '../../components/PackageList/filterPackages';
 import useLocalStorage from '../../hooks/useLocalStorage';
-import type { ManifestWeb } from '../../providers/ManifestsProvider/ManifestsProvider';
+import type {
+  ManifestsContextProps,
+  ManifestWeb,
+} from '../../providers/ManifestsProvider/ManifestsProvider';
 
 const QUERY_PARAM = 'q';
 const SCOPE_PARAM = 'scope';
 const SORT_STORAGE_KEY = 'package-list-sort';
 const EMPTY: ManifestWeb[] = [];
 
+interface PackageListing extends Partial<ManifestsContextProps> {
+  renderBadge?: (pkg: ManifestWeb) => React.ReactNode;
+  getPageControls?: (filtering: boolean) => { onEndReached?: () => void; action?: React.ReactNode };
+}
+
 const Home: React.FC = () => {
   const { t } = useTranslation();
-  const manifests = useManifests();
+  const manifests: PackageListing = usePackageListing(useManifests());
   const { configOptions } = useConfig();
   const [searchParams, setSearchParams] = useSearchParams();
   const [storedSort, setSort] = useLocalStorage<PackageSort>(SORT_STORAGE_KEY, PackageSort.DEFAULT);
@@ -55,19 +63,23 @@ const Home: React.FC = () => {
     return <GenericError />;
   }
 
-  // An empty page can leave the last row in view indefinitely.
   const showToolbar = packages.length > 1 && configOptions.showPackageListToolbar !== false;
   const isFiltering = showToolbar && (query !== '' || scope !== '');
-  const manual = isFiltering || manifests.lastPageEmpty;
-  const onEndReached = manual ? undefined : manifests.loadMore;
+  const { onEndReached, action } = manifests.getPageControls?.(isFiltering) ?? {};
 
   const renderList = () => {
-    if (packages.length === 0 && (manifests.retryCached || manifests.hasMore)) {
+    if (packages.length === 0 && action) {
       return null;
     }
     // without the toolbar the list keeps the server order: nothing on screen could change it
     if (!showToolbar) {
-      return <PackageList onEndReached={onEndReached} packages={packages} />;
+      return (
+        <PackageList
+          onEndReached={onEndReached}
+          packages={packages}
+          renderBadge={manifests.renderBadge}
+        />
+      );
     }
     return (
       <>
@@ -87,6 +99,7 @@ const Home: React.FC = () => {
             key={`${query}|${scope}|${sort}`}
             onEndReached={onEndReached}
             packages={visiblePackages}
+            renderBadge={manifests.renderBadge}
           />
         ) : (
           <div data-testid="package-list-no-match">
@@ -100,17 +113,7 @@ const Home: React.FC = () => {
   return (
     <div className="container content" data-testid="home-page-container">
       {manifests.isLoading ? <PackageListSkeleton /> : renderList()}
-      {(manifests.retryCached || (manual && manifests.hasMore)) && (
-        <Button
-          data-testid="package-list-load-more"
-          disabled={manifests.isLoadingMore}
-          onClick={manifests.retryCached ?? manifests.loadMore}
-          sx={{ mt: 2 }}
-          variant="outlined"
-        >
-          {t(manifests.retryCached ? 'packageList.retry-cached' : 'packageList.load-more')}
-        </Button>
-      )}
+      {action}
     </div>
   );
 };
