@@ -109,7 +109,12 @@ export async function prepareSetup(
     // Pretty format uses a pino transport that creates its own destination stream,
     // so no destination is needed here.
     if (willUseTransport(loggerConfig.format)) {
-      return createLogger(loggerConfig, undefined, loggerConfig.format, pino);
+      const prettyLogger = createLogger(loggerConfig, undefined, loggerConfig.format, pino);
+      // Pretty is a development format and is not rotated; unhandled, the signal ends the process.
+      process.on('SIGUSR2', () => {
+        prettyLogger.warn('SIGUSR2 ignored, log rotation requires the json format');
+      });
+      return prettyLogger;
     }
     // For file destinations (json format), wait for the fd to be ready
     // so we fail fast on bad paths / permissions instead of losing early logs
