@@ -734,6 +734,7 @@ describe('storage', () => {
 
       test.each([
         { readme: undefined, root: undefined, expected: '' },
+        { readme: { invalid: true }, root: { invalid: true }, expected: '' },
         { readme: undefined, root: '# root', expected: '# root' },
         { readme: null, root: '# root', expected: '# root' },
         { readme: '', root: '# root', expected: '# root' },
@@ -748,8 +749,8 @@ describe('storage', () => {
           await storage.init(config);
           const name = 'upstream';
           const body = generatePackageMetadata(name, '1.0.0');
-          body.readme = root;
-          // Clients can omit the version README or send a non-string value.
+          // Clients can omit either README or send a non-string value.
+          Object.assign(body, { readme: root });
           Object.assign(body.versions['1.0.0'], { readme });
 
           const options = { name, uplinksLook: true, requestOptions: defaultRequestOptions };

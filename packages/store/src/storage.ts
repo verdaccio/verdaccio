@@ -1748,7 +1748,7 @@ class Storage {
       const tarballStats = await this.getTarballStats(version, buffer);
       // Older clients such as npm 6 may supply the README only on the root manifest.
       if (typeof version.readme !== 'string' || version.readme.length === 0) {
-        version.readme = String(manifest.readme ?? '');
+        version.readme = typeof manifest.readme === 'string' ? manifest.readme : '';
       }
       await this.addVersion(name, versionToPublish, version, null, tarballStats);
     } catch (err: any) {
