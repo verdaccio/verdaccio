@@ -354,6 +354,24 @@ describe('<ChangePassword /> component', () => {
       expect(screen.getByRole('button', { name: 'security.changePassword.submit' })).toBeDisabled();
     });
 
+    test('editing the new password revalidates the confirmation', async () => {
+      enableFlag();
+      renderWithRouter(<ChangePassword />, Route.CHANGE_PASSWORD, [Route.CHANGE_PASSWORD]);
+      await fillField(/security.changePassword.oldPassword/, 'oldpass');
+      await fillField(/security.changePassword.newPassword/, 'newpass');
+      await fillField(/security.changePassword.confirmPassword/, 'newpass');
+      const submit = screen.getByRole('button', { name: 'security.changePassword.submit' });
+      await waitFor(() => expect(submit).toBeEnabled());
+
+      await fillField(/security.changePassword.newPassword/, 'otherpass');
+      expect(await screen.findByText('security.error.password-mismatch')).toBeInTheDocument();
+      expect(submit).toBeDisabled();
+
+      await fillField(/security.changePassword.newPassword/, 'newpass');
+      await waitFor(() => expect(submit).toBeEnabled());
+      expect(screen.queryByText('security.error.password-mismatch')).not.toBeInTheDocument();
+    });
+
     test('a one-character password shows the min-length message', async () => {
       enableFlag();
       await act(async () => {
@@ -365,6 +383,8 @@ describe('<ChangePassword /> component', () => {
       await waitFor(() => {
         expect(screen.getByText('form-validation.required-min-length')).toBeInTheDocument();
       });
+      // The confirmation is still untouched.
+      expect(screen.queryByText('form-validation.required-field')).not.toBeInTheDocument();
     });
 
     test('a rejected session clears credentials and the password fields before signing in again', async () => {

@@ -8,7 +8,6 @@ import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import ReactMarkdown from 'react-markdown';
 
 import {
   CopyClipboard,
@@ -21,7 +20,7 @@ import {
   getMinReleaseAgeConfig,
   useConfig,
 } from '../../../';
-import { externalLinkComponents } from '../../../utils/markdown';
+import { Markdown } from '../../../utils/markdown';
 import { Description, TextContent } from './styles';
 
 export const NODE_MANAGER = {
@@ -173,17 +172,13 @@ const RegistryInfoContent: FC<Props> = ({ scope, registryUrl }) => {
           </AccordionSummary>
           <AccordionDetails>
             <Description>
-              <ReactMarkdown components={externalLinkComponents}>
-                {t('packageManagers.yarnclassicDetails')}
-              </ReactMarkdown>
+              <Markdown>{t('packageManagers.yarnclassicDetails')}</Markdown>
             </Description>
             <CommandContainer data-testid={'tab-content'}>
               {renderYarnTab(scope, registryUrl)}
             </CommandContainer>
             <Description>
-              <ReactMarkdown components={externalLinkComponents}>
-                {t('packageManagers.yarnBerryDetails')}
-              </ReactMarkdown>
+              <Markdown>{t('packageManagers.yarnBerryDetails')}</Markdown>
             </Description>
             <CommandContainer data-testid={'tab-content'}>
               {renderYarnBerryTab(scope, registryUrl)}
@@ -217,9 +212,7 @@ const RegistryInfoContent: FC<Props> = ({ scope, registryUrl }) => {
             </AccordionSummary>
             <AccordionDetails>
               <Description>
-                <ReactMarkdown components={externalLinkComponents}>
-                  {t('packageManagers.bunDetails')}
-                </ReactMarkdown>
+                <Markdown>{t('packageManagers.bunDetails')}</Markdown>
               </Description>
               <CommandContainer data-testid={'tab-content'}>
                 {renderBunTab(scope, registryUrl)}
@@ -250,9 +243,7 @@ const RegistryInfoContent: FC<Props> = ({ scope, registryUrl }) => {
                 {renderMinReleaseAgeTab(minAgeManagers, exampleScope, t)}
               </CommandContainer>
               <Description>
-                <ReactMarkdown components={externalLinkComponents}>
-                  {t('packageManagers.minReleaseAge.registry')}
-                </ReactMarkdown>
+                <Markdown>{t('packageManagers.minReleaseAge.registry')}</Markdown>
               </Description>
             </AccordionDetails>
           </Accordion>

@@ -6,6 +6,7 @@ import type { FieldErrors, UseFormHandleSubmit, UseFormRegister } from 'react-ho
 import { useTranslation } from 'react-i18next';
 
 import type { Theme } from '../../';
+import type { LoginFormValues } from '../../utils/schemas';
 import LoginDialogFormError from '../LoginDialog/LoginDialogFormError';
 import PasswordField from './PasswordField';
 import UsernameField from './UsernameField';
@@ -18,10 +19,7 @@ const StyledButton = styled(Button)<{ theme?: Theme }>(({ theme }) => ({
   margin: theme.spacing(3, 0, 2),
 }));
 
-export interface LoginFormValues {
-  username: string;
-  password: string;
-}
+export type { LoginFormValues } from '../../utils/schemas';
 
 interface Props {
   register: UseFormRegister<LoginFormValues>;

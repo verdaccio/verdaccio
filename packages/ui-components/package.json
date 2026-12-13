@@ -22,9 +22,7 @@
   "types": "build/index.d.ts",
   "sideEffects": [
     "**/*.css",
-    "./build/index.*",
-    "./build/utils/utils.*",
-    "./build/Theme/StyleBaseline.*"
+    "./build/index.*"
   ],
   "exports": {
     ".": {
@@ -52,30 +50,23 @@
   "dependencies": {
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
-    "@hookform/resolvers": "7.0.12",
     "@microlink/react-json-view": "1.31.53",
     "@mui/icons-material": "9.6.0",
     "@mui/material": "9.6.0",
     "@mui/system": "9.6.0",
     "@tanstack/react-virtual": "3.14.32",
     "country-flag-icons": "1.6.20",
-    "dayjs": "1.11.23",
     "dompurify": "3.5.1",
     "highlight.js": "11.12.0",
     "i18next": "27.2.11",
     "marked": "18.4.0",
-    "marked-highlight": "2.2.4",
-    "normalize.css": "8.0.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.92.0",
     "react-i18next": "18.0.3",
-    "react-markdown": "10.1.0",
     "react-router": "8.5.3",
     "semver": "7.8.6",
-    "swr": "2.5.1",
-    "validator": "13.15.35",
-    "yup": "1.7.1"
+    "swr": "2.5.1"
   },
   "devDependencies": {
     "@storybook/addon-docs": "11.0.2",

@@ -6,7 +6,6 @@ import { act, renderWithRouteDetail, screen, waitFor } from '../../test/test-rea
 import Sidebar from './Sidebar';
 
 vi.mock('marked');
-vi.mock('marked-highlight');
 
 const ComponentSideBar: React.FC = () => (
   <VersionProvider>

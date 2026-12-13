@@ -36,6 +36,29 @@ describe('<Readme /> component', () => {
     expect(wrapper.getByText('2')).toHaveClass('hljs-number');
   });
 
+  test('uses the first word of the code fence and escapes the highlighted content', () => {
+    const { container, getByText } = render(
+      <Readme description={'~~~js title=example\nconst html = "<img src=x>";\n~~~'} />
+    );
+    expect(getByText('const')).toHaveClass('hljs-keyword');
+    expect(container.querySelector('code.language-js')).toHaveTextContent('<img src=x>');
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  test('loads uncommon languages on demand', async () => {
+    const { findByText } = render(<Readme description={'~~~haskell\nmodule Example where\n~~~'} />);
+    expect(await findByText('module')).toHaveClass('hljs-keyword');
+  });
+
+  test('keeps unlabelled and unknown code blocks as escaped text', () => {
+    const { container } = render(
+      <Readme description={'~~~\n<b>one</b>\n~~~\n\n~~~unknown-lang\n<i>two</i>\n~~~'} />
+    );
+    expect(container.querySelector('code b, code i')).toBeNull();
+    expect(container).toHaveTextContent('<b>one</b>');
+    expect(container).toHaveTextContent('<i>two</i>');
+  });
+
   test.each([
     {
       mode: 'light',

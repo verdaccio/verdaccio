@@ -7,7 +7,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import semver from 'semver';
+import satisfies from 'semver/functions/satisfies';
 
 import type { Theme } from '../../Theme';
 import type { PackageMetaInterface } from '../../types/packageMeta';
@@ -50,7 +50,7 @@ const Versions: React.FC<Props> = ({ packageMeta, packageName }) => {
     }
     return Object.keys(versions).reduce((acc, version) => {
       if (typeof versions[version] !== 'undefined') {
-        if (semver.satisfies(version, textSearch, { includePrerelease: true, loose: true })) {
+        if (satisfies(version, textSearch, { includePrerelease: true, loose: true })) {
           acc[version] = versions[version];
         }
       }

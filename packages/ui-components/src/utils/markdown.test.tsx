@@ -1,16 +1,30 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import ReactMarkdown from 'react-markdown';
 import { describe, expect, test } from 'vitest';
 
-import { externalLinkComponents } from './markdown';
+import { Markdown } from './markdown';
 
-describe('externalLinkComponents', () => {
+describe('Markdown', () => {
+  test('renders nested formatting, images and ordered lists', () => {
+    render(<Markdown>{'3. **Guide** [*docs*](/docs)\n4. ![logo](/logo.svg)'}</Markdown>);
+    expect(screen.getByRole('list')).toHaveAttribute('start', '3');
+    expect(screen.getByRole('link', { name: 'docs' })).toHaveAttribute('href', '/docs');
+    expect(screen.getByRole('img', { name: 'logo' })).toHaveAttribute('src', '/logo.svg');
+  });
+
+  test('shows raw HTML as text and strips unsafe links', () => {
+    const { container } = render(
+      <Markdown>{'<b>literal</b> [unsafe](javascript:alert(1))'}</Markdown>
+    );
+    expect(container).toHaveTextContent('<b>literal</b>');
+    expect(container.querySelector('b, a[href]')).toBeNull();
+  });
+
   test('renders markdown links as themed links that open in a new tab', () => {
     render(
-      <ReactMarkdown components={externalLinkComponents}>
+      <Markdown>
         {'the [package filter](https://verdaccio.org/docs/configuration#package-filter)'}
-      </ReactMarkdown>
+      </Markdown>
     );
     const link = screen.getByRole('link', { name: 'package filter' });
     expect(link).toHaveClass('MuiLink-root');

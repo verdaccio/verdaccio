@@ -1,4 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
@@ -18,7 +17,7 @@ import { stripTrailingSlash } from '../../store/utils';
 import { Route } from '../../utils';
 import { APIRoute } from '../../utils/routes';
 import type { ChangePasswordFormValues } from '../../utils/schemas';
-import { PASSWORD_MIN_LENGTH, changePasswordSchema } from '../../utils/schemas';
+import { PASSWORD_MIN_LENGTH, passwordRules, required } from '../../utils/schemas';
 import { MessageType } from './Success';
 import { SecurityContainer, SecurityForm, SecurityTextField } from './styles';
 
@@ -65,14 +64,13 @@ const ChangePasswordForm: React.FC = () => {
       newPassword: '',
       confirmPassword: '',
     },
-    resolver: yupResolver(changePasswordSchema),
   });
 
   const {
     setError,
     handleSubmit,
     register,
-    formState: { isValid, isSubmitting, errors },
+    formState: { isValid, isSubmitting, errors, dirtyFields },
   } = form;
 
   const { trigger } = useDataMutation<{ ok: string }>(basePath, APIRoute.RESET_PASSWORD, 'PUT');
@@ -149,7 +147,7 @@ const ChangePasswordForm: React.FC = () => {
                 : undefined
             }
             label={t('security.changePassword.oldPassword')}
-            {...register('oldPassword')}
+            {...register('oldPassword', passwordRules)}
             required={true}
             type="password"
           />
@@ -161,7 +159,10 @@ const ChangePasswordForm: React.FC = () => {
                 : undefined
             }
             label={t('security.changePassword.newPassword')}
-            {...register('newPassword')}
+            {...register('newPassword', {
+              ...passwordRules,
+              deps: dirtyFields.confirmPassword ? 'confirmPassword' : undefined,
+            })}
             required={true}
             type="password"
           />
@@ -171,7 +172,11 @@ const ChangePasswordForm: React.FC = () => {
               errors.confirmPassword?.message ? t(errors.confirmPassword.message) : undefined
             }
             label={t('security.changePassword.confirmPassword')}
-            {...register('confirmPassword')}
+            {...register('confirmPassword', {
+              required,
+              validate: (value, { newPassword }) =>
+                value === newPassword || 'security.error.password-mismatch',
+            })}
             required={true}
             type="password"
           />

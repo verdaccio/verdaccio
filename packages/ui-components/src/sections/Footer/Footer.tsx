@@ -1,14 +1,26 @@
 import styled from '@emotion/styled';
-import * as FlagsIcon from 'country-flag-icons/react/3x2';
+import * as Flags from 'country-flag-icons/react/3x2';
 import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import ReactMarkdown from 'react-markdown';
 
 import type { Theme } from '../../';
 import { Logo, useConfig } from '../../';
 import { Earth } from '../../components/Icons';
-import { externalLinkComponents } from '../../utils/markdown';
+import { Markdown } from '../../utils/markdown';
 import { CustomContent, Inner, Left, Love, Right, Wrapper } from './styles';
+
+const countries = [
+  [Flags.ES, 'flag.spain'],
+  [Flags.NI, 'flag.nicaragua'],
+  [Flags.IN, 'flag.india'],
+  [Flags.BR, 'flag.brazil'],
+  [Flags.CN, 'flag.china'],
+  [Flags.AU, 'flag.australia'],
+  [Flags.DE, 'flag.germany'],
+  [Flags.TW, 'flag.taiwan'],
+  [Flags.AT, 'flag.austria'],
+  [Flags.CA, 'flag.canada'],
+] as const;
 
 function goToVerdaccioWebsite(): void {
   window.open('https://verdaccio.org', '_blank');
@@ -25,52 +37,27 @@ const Footer = () => {
       <Inner>
         {customFooter ? (
           <CustomContent data-testid="footer-custom">
-            <ReactMarkdown components={externalLinkComponents}>{customFooter}</ReactMarkdown>
+            <Markdown>{customFooter}</Markdown>
           </CustomContent>
         ) : (
           <Left>
             <Trans components={[<Love key="love" />]} i18nKey="footer.made-with-love-on" />
             <ToolTip>
               <StyledEarth />
-              <Flags data-flags="true">
-                <Icon>
-                  <FlagsIcon.ES title={t('flag.spain')} />
-                </Icon>
-                <Icon>
-                  <FlagsIcon.NI title={t('flag.nicaragua')} />
-                </Icon>
-                <Icon>
-                  <FlagsIcon.IN title={t('flag.india')} />
-                </Icon>
-                <Icon>
-                  <FlagsIcon.BR title={t('flag.brazil')} />
-                </Icon>
-                <Icon>
-                  <FlagsIcon.CN title={t('flag.china')} />
-                </Icon>
-                <Icon>
-                  <FlagsIcon.AU title={t('flag.australia')} />
-                </Icon>
-                <Icon>
-                  <FlagsIcon.DE title={t('flag.germany')} />
-                </Icon>
-                <Icon>
-                  <FlagsIcon.TW title={t('flag.taiwan')} />
-                </Icon>
-                <Icon>
-                  <FlagsIcon.AT title={t('flag.austria')} />
-                </Icon>
-                <Icon>
-                  <FlagsIcon.CA title={t('flag.canada')} />
-                </Icon>
-              </Flags>
+              <FlagList data-flags="true">
+                {countries.map(([Flag, label]) => (
+                  <Icon key={label}>
+                    <Flag title={t(label)} />
+                  </Icon>
+                ))}
+              </FlagList>
             </ToolTip>
           </Left>
         )}
         <Right>
           {customPoweredBy ? (
             <CustomContent data-testid="footer-powered-by-custom">
-              <ReactMarkdown components={externalLinkComponents}>{customPoweredBy}</ReactMarkdown>
+              <Markdown>{customPoweredBy}</Markdown>
             </CustomContent>
           ) : (
             poweredBy !== false &&
@@ -103,9 +90,9 @@ const StyledEarth = styled(Earth)<{ theme?: Theme }>(({ theme }) => ({
   margin: theme.spacing(0, 1),
 }));
 
-const Flags = styled('span')<{ theme?: Theme }>(({ theme }) => ({
+const FlagList = styled('span')<{ theme?: Theme }>(({ theme }) => ({
   display: 'inline-grid',
-  gridTemplateColumns: 'repeat(10, max-content)',
+  gridAutoFlow: 'column',
   gridGap: theme.spacing(0, 1),
   position: 'absolute',
   background: theme.palette.greyAthens,

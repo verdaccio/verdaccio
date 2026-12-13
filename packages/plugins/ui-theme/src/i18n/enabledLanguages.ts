@@ -26,11 +26,6 @@ export const listLanguages: LanguageConfiguration[] = [
   { lng: 'zh-TW', icon: Flags.TW, menuKey: 'lng.chineseTraditional' },
 ];
 
-const languages = listLanguages.reduce((acc, item: LanguageConfiguration) => {
-  acc.push(item.lng);
-  return acc;
-}, [] as string[]);
-
-export const listLanguagesAsString = languages;
+export const listLanguagesAsString = listLanguages.map(({ lng }) => lng);
 
 export type Language = keyof typeof listLanguagesAsString;

@@ -1,17 +1,15 @@
-import dayjs from 'dayjs';
-import localizedFormat from 'dayjs/plugin/localizedFormat';
-import relativeTime from 'dayjs/plugin/relativeTime';
 import i18next from 'i18next';
 
 import type { UpLinks } from '@verdaccio/types';
 
 import type { Time } from '../types/packageMeta';
+import { formatDate } from './dates';
 import { isURL } from './url';
 
-export const TIMEFORMAT = 'L LTS';
+export { formatDate, formatDateDistance } from './dates';
 
-dayjs.extend(relativeTime);
-dayjs.extend(localizedFormat);
+/** @deprecated Use formatDate to display dates in the current locale. */
+export const TIMEFORMAT = 'L LTS';
 
 /**
  * Formats license field for webui.
@@ -99,14 +97,6 @@ export function getFundingUrl(funding: unknown): string | null {
   }
 
   return null;
-}
-
-export function formatDate(lastUpdate: string | number): string {
-  return dayjs(new Date(lastUpdate)).format(TIMEFORMAT);
-}
-
-export function formatDateDistance(lastUpdate: Date | string | number): string {
-  return dayjs(new Date(lastUpdate)).fromNow();
 }
 
 /**

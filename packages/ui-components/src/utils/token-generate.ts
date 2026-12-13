@@ -1,7 +1,6 @@
 /**
  * Token Utility
  */
-import dayjs from 'dayjs';
 
 function encodeBase64(string: string) {
   return Buffer.from(string).toString('base64');
@@ -10,7 +9,7 @@ function encodeBase64(string: string) {
 export function generateTokenWithTimeRange(amount = 0) {
   const payload = {
     username: 'verdaccio',
-    exp: Number.parseInt(String(dayjs(new Date()).add(amount, 'hour').valueOf() / 1000), 10),
+    exp: Math.floor(Date.now() / 1000 + amount * 3600),
   };
   return `xxxxxx.${encodeBase64(JSON.stringify(payload))}.xxxxxx`;
 }

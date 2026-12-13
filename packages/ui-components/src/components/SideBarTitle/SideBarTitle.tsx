@@ -4,9 +4,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Theme } from '../../Theme';
+import { formatDate, formatDateDistance } from '../../utils/dates';
 import Heading from '../Heading';
 import { CommonJS, ES6Modules, TypeScript } from '../Icons';
-import { formatDate, formatDateDistance } from './utils';
 
 export type ModuleType = 'commonjs' | 'module';
 
