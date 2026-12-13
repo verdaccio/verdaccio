@@ -1,5 +1,4 @@
 import buildDebug from 'debug';
-import { isNil } from 'lodash-es';
 
 const debug = buildDebug('verdaccio:web:middlwares');
 
@@ -14,5 +13,5 @@ export function validatePrimaryColor(primaryColor) {
 }
 
 export function hasLogin(config: any) {
-  return isNil(config?.web?.login) || config?.web?.login === true;
+  return (config?.web?.login ?? true) === true;
 }

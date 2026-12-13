@@ -1,5 +1,4 @@
 import type { RequestHandler, Response, Router } from 'express';
-import { isBoolean, isNil } from 'lodash-es';
 
 import type { Auth } from '@verdaccio/auth';
 import { getApiToken, isReservedTokenKey } from '@verdaccio/auth';
@@ -62,7 +61,7 @@ export default function (
     async function (req: $RequestExtend, res: Response, next: $NextFunctionVer) {
       const { name } = req.remote_user;
 
-      if (isNil(name) === false) {
+      if (name != null) {
         try {
           // the token store doubles as a per-user key-value store; rows under a
           // reserved key are internal state, not access tokens, and listing them
@@ -103,12 +102,12 @@ export default function (
       const readonly = req.body.readonly ?? false;
       const cidr_whitelist = req.body.cidr_whitelist ?? [];
 
-      if (!isBoolean(readonly) || !Array.isArray(cidr_whitelist)) {
+      if (typeof readonly !== 'boolean' || !Array.isArray(cidr_whitelist)) {
         return next(errorUtils.getCode(HTTP_STATUS.BAD_DATA, SUPPORT_ERRORS.PARAMETERS_NOT_VALID));
       }
 
       const unsupportedOptions = UNSUPPORTED_TOKEN_OPTIONS.filter(
-        (option) => isNil(req.body[option]) === false
+        (option) => req.body[option] != null
       );
       if (unsupportedOptions.length > 0) {
         logger.warn(
@@ -186,7 +185,7 @@ export default function (
       const tokenKey = reqUtils.paramToString(req.params.tokenKey);
       const { name } = req.remote_user;
 
-      if (isNil(name) === false) {
+      if (name != null) {
         logger.debug({ name }, '@{name} has requested remove a token');
         if (isReservedTokenKey(tokenKey)) {
           // this row is not a token: deleting it here would switch two-factor

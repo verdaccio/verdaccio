@@ -164,9 +164,6 @@ importers:
       '@types/jsonwebtoken':
         specifier: 9.0.10
         version: 9.0.10
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@types/ms':
         specifier: 2.1.0
         version: 2.1.0
@@ -396,13 +393,7 @@ importers:
       express:
         specifier: 5.3.0
         version: 5.3.0(supports-color@5.5.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio/tarball':
         specifier: workspace:14.0.0-next-9.49
         version: link:../core/tarball
@@ -451,9 +442,6 @@ importers:
       debug:
         specifier: 4.4.3
         version: 4.4.3(supports-color@5.5.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
       otpauth:
         specifier: 9.5.1
         version: 9.5.1
@@ -461,9 +449,6 @@ importers:
         specifier: workspace:14.0.0-next-9.49
         version: link:../plugins/htpasswd
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio/logger':
         specifier: workspace:9.0.0-next-9.49
         version: link:../logger
@@ -543,13 +528,7 @@ importers:
       js-yaml:
         specifier: 5.5.0
         version: 5.5.0
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
@@ -745,13 +724,7 @@ importers:
       debug:
         specifier: 4.4.3
         version: 4.4.3(supports-color@5.5.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio-scope/verdaccio-fake-plugin':
         specifier: workspace:1.0.0-next-9.0
         version: link:../tools/verdaccio-scoped-fake-plugin
@@ -840,16 +813,10 @@ importers:
       express-rate-limit:
         specifier: 8.7.1
         version: 8.7.1(express@5.3.0(supports-color@5.5.0))(supports-color@5.5.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
       lru-cache:
         specifier: 11.5.0
         version: 11.5.0
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio/logger':
         specifier: workspace:9.0.0-next-9.49
         version: link:../logger
@@ -883,13 +850,7 @@ importers:
       debug:
         specifier: 4.4.3
         version: 4.4.3(supports-color@5.5.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       rimraf:
         specifier: 6.1.3
         version: 6.1.3
@@ -1037,9 +998,6 @@ importers:
       globby:
         specifier: 11.1.0
         version: 11.1.0
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
       lowdb:
         specifier: 7.0.1
         version: 7.0.1
@@ -1047,9 +1005,6 @@ importers:
         specifier: 1.6.4
         version: 1.6.4
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio/logger':
         specifier: workspace:9.0.0-next-9.49
         version: link:../../logger
@@ -1221,13 +1176,7 @@ importers:
       hpagent:
         specifier: 1.2.0
         version: 1.2.0
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio/logger':
         specifier: workspace:9.0.0-next-9.49
         version: link:../logger
@@ -1267,13 +1216,7 @@ importers:
       debug:
         specifier: 4.4.3
         version: 4.4.3(supports-color@5.5.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio/types':
         specifier: workspace:14.0.0-next-9.21
         version: link:../core/types
@@ -1331,16 +1274,10 @@ importers:
       express:
         specifier: 5.3.0
         version: 5.3.0(supports-color@5.5.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
       verdaccio-audit:
         specifier: workspace:14.0.0-next-9.49
         version: link:../../plugins/audit
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio/types':
         specifier: workspace:14.0.0-next-9.21
         version: link:../../core/types
@@ -1417,9 +1354,6 @@ importers:
       debug:
         specifier: 4.4.3
         version: 4.4.3(supports-color@5.5.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
       lru-cache:
         specifier: 11.5.0
         version: 11.5.0
@@ -1427,9 +1361,6 @@ importers:
         specifier: 7.8.6
         version: 7.8.6
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio/test-helper':
         specifier: workspace:5.0.0-next-9.50
         version: link:../tools/helpers
@@ -1555,9 +1486,6 @@ importers:
       '@emotion/styled':
         specifier: 11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0)
-      '@microlink/react-json-view':
-        specifier: 1.31.53
-        version: 1.31.53(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mui/icons-material':
         specifier: 9.6.0
         version: 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.2.18)(react@19.3.1)(supports-color@5.5.0))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.2.18)(react@19.3.1)
@@ -1625,9 +1553,6 @@ importers:
       '@testing-library/react':
         specifier: 16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@types/node':
         specifier: 26.6.6
         version: 26.6.6
@@ -1649,9 +1574,6 @@ importers:
       jsdom:
         specifier: 31.0.1
         version: 31.0.1(@noble/hashes@2.2.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
       mockdate:
         specifier: 3.0.5
         version: 3.0.5
@@ -1749,13 +1671,7 @@ importers:
       express:
         specifier: 5.3.0
         version: 5.3.0(supports-color@5.5.0)
-      lodash-es:
-        specifier: 4.18.1
-        version: 4.18.1
     devDependencies:
-      '@types/lodash-es':
-        specifier: 4.17.12
-        version: 4.17.12
       '@verdaccio/api':
         specifier: workspace:9.0.0-next-9.49
         version: link:../api
@@ -2433,13 +2349,6 @@ packages:
     peerDependencies:
       '@types/react': '>=16'
       react: '>=16'
-
-  '@microlink/react-json-view@1.31.53':
-    resolution: {integrity: sha512-7vw1whyQ6DCb21QfWoT71HRhxqeGSnfe251CsaDznHfivjm65CpSbyAY/OFdPIZMuiFcHEgEoQQPRQtV2p+Sbw==}
-    engines: {node: '>=17'}
-    peerDependencies:
-      react: '>= 15'
-      react-dom: '>= 15'
 
   '@msw/url@0.1.3':
     resolution: {integrity: sha512-IvN0kCVRFtr12gBS3Nk8PRqjWjE/80ydze2DNQ0Z74ZjnMDWibVoaYFqGv9vR2LoiUfcVgEVaBWLFyp15M5YJg==}
@@ -3410,12 +3319,6 @@ packages:
   '@types/jsonwebtoken@9.0.10':
     resolution: {integrity: sha512-asx5hIG9Qmf/1oStypjanR7iKTv0gXQ1Ov/jfrX6kS/EO0OFni8orbmGCn0672NHR3kXHwpAwR+B368ZGN/2rA==}
 
-  '@types/lodash-es@4.17.12':
-    resolution: {integrity: sha512-0NgftHUcV4v34VhXm8QBSftKVXtbkBG3ViCjs6+eJ5a6y6Mi/jiFGPc1sC7QK+9BFhWrURE3EOggmWaSxL9OzQ==}
-
-  '@types/lodash@4.17.23':
-    resolution: {integrity: sha512-RDvF6wTulMPjrNdCoYRC8gNR880JNGT8uB+REUpC2Ns4pRqQJhGz90wh7rgdXDPpCczF3VGktDuFGVnz8zP7HA==}
-
   '@types/mdx@2.0.13':
     resolution: {integrity: sha512-+OWZQfAYyio6YkJb3HLxDrvnx6SWWDbC0zVPfBRzUk0/nqoDyf6dNxQi3eArPe8rJ473nobTMQ/8Zk+LxJ+Yuw==}
 
@@ -4046,13 +3949,6 @@ packages:
 
   color-name@1.1.4:
     resolution: {integrity: sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==}
-
-  color-string@1.9.1:
-    resolution: {integrity: sha512-shrVawQFojnZv6xM40anx4CkoDP+fZsw/ZerEMsW/pyzsRbElpsL/DBVW7q3ExxwusdNXI3lXpuhEZkzs8p5Eg==}
-
-  color@4.2.3:
-    resolution: {integrity: sha512-1rXeuUUiGGrykh+CeBdu5Ie7OJwinCgQY0bc7GCRxy5xVHy+moaqkpL/jqQq0MtQOeYcrqEz4abc5f0KtU7W4A==}
-    engines: {node: '>=12.5.0'}
 
   colorette@2.0.20:
     resolution: {integrity: sha512-IfEDxwoWIjkeXL1eXcDiow4UbKjhLdq6/EuSVR9GMN7KVH3r9gQ83e73hsz1Nd1T3ijd5xv1wcWRYO+D6kCI2w==}
@@ -4720,9 +4616,6 @@ packages:
   is-arrayish@0.2.1:
     resolution: {integrity: sha512-zz06S8t0ozoDXMG+ube26zeCTNXcKIPJZJi8hBrF4idCLms4CG9QtK7qBl1boi5ODzFpjswb5JPmHCbMpjaYzg==}
 
-  is-arrayish@0.3.2:
-    resolution: {integrity: sha512-eVRqCvVlZbuw3GrM63ovNSNAeA1K16kaR/LRY/92w0zxQ5/1YzwblUX652i4Xs9RwAGjW9d9y6X88t8OaAJfWQ==}
-
   is-binary-path@2.1.0:
     resolution: {integrity: sha512-ZMERYes6pDydyuGidse7OsHxtbI7WVeUEozgR/g7rd0xUimYNlvZRE/K2MgZTjWy725IfelLeVcEM97mmtRGXw==}
     engines: {node: '>=8'}
@@ -4985,9 +4878,6 @@ packages:
 
   lockfile@1.0.4:
     resolution: {integrity: sha512-cvbTwETRfsFh4nHsL1eGWapU1XFi5Ot9E85sWAwia7Y7EgB7vfqcZhTKZ+l7hCGxSPoushMv5GKhT5PdLv03WA==}
-
-  lodash-es@4.18.1:
-    resolution: {integrity: sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==}
 
   lodash.includes@4.3.0:
     resolution: {integrity: sha512-W3Bx6mdkRTGtlJISOvVD/lbqjTlPPUDTMnlXZFnVwi9NKJ6tiAk6LVdlhZMm17VZisqhKcgzpO5Wz91PCt5b0w==}
@@ -5551,9 +5441,6 @@ packages:
     resolution: {integrity: sha512-K5zQjDllxWkf7Z5xJdV0/B0WTNqx6vxG70zJE4N0kBs4LovmEYWJzQGxC9bS9RAKu3bgM40lrd5zoLJ12MQ5BA==}
     engines: {node: '>= 0.10'}
 
-  react-base16-styling@0.10.0:
-    resolution: {integrity: sha512-H1k2eFB6M45OaiRru3PBXkuCcn2qNmx+gzLb4a9IPMR7tMH8oBRXU5jGbPDYG1Hz+82d88ED0vjR8BmqU3pQdg==}
-
   react-docgen-typescript@2.2.2:
     resolution: {integrity: sha512-tvg2ZtOpOi6QDwsb3GZhOjDkkX0h8Z2gipvTg6OVMUyoYoURhEiRNePT8NZItTVCDh39JJHnLdfCOkzoLbFnTg==}
     peerDependencies:
@@ -5601,9 +5488,6 @@ packages:
   react-is@19.3.1:
     resolution: {integrity: sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==}
 
-  react-lifecycles-compat@3.0.4:
-    resolution: {integrity: sha512-fBASbA6LnOU9dOU2eW7aQ8xmYBSXUIWr+UmF9b1efZBazGNO+rcXT/icdKnYm2pTwcRylVUYwW7H1PHfLekVzA==}
-
   react-router@8.5.3:
     resolution: {integrity: sha512-oPYDMFH4CFeJ8n2dKvKHPAByYQhEikuvUf6OruNMuxgrq2hvZn7jz0cO/IdFW//EH1a/Vcwi84v405B2Q/gxTw==}
     engines: {node: '>=22.22.0'}
@@ -5619,12 +5503,6 @@ packages:
         optional: true
       react-dom:
         optional: true
-
-  react-textarea-autosize@8.5.9:
-    resolution: {integrity: sha512-U1DGlIQN5AwgjTyOEnI1oCcMuEr1pv1qOtklB2l4nyMGbHzWrI0eFsYK0zos2YWqAolJyG0IWJaqWmWj5ETh0A==}
-    engines: {node: '>=10'}
-    peerDependencies:
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   react-transition-group@4.4.5:
     resolution: {integrity: sha512-pZcd1MCJoiKiBR2NRxeCRg13uCXbydPnmB4EOeRrY7480qNWO8IIgQG6zlDkm6uRMsURXPuKq0GWtiM59a5Q6g==}
@@ -5804,9 +5682,6 @@ packages:
   signal-exit@4.1.0:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
-
-  simple-swizzle@0.2.2:
-    resolution: {integrity: sha512-JA//kQgZtbuY83m+xT+tXJkmJncGMTFT+C+g2h2R9uxkYIrE2yy9sgmcLhCnw57/WSD+Eh3J97FPEDFnbXnDUg==}
 
   simple-update-notifier@2.0.0:
     resolution: {integrity: sha512-a2B9Y0KlNXl9u/vsW6sTIu9vGEpfKu2wRV6l1H3XEas/0gUIzGzBoP/IouTcUQbm9JWZLH3COxyn03TYlFax6w==}
@@ -6194,29 +6069,6 @@ packages:
     resolution: {integrity: sha512-rwaWTK4NTlxVmhCNnQ1KF/Eawj7hw4nSVMFIFW8LrCx3JKFQ131MgF5jbFDlaHbMw7fSQV/FkrnkZOqQ1q9LAQ==}
     engines: {node: '>=22.13.0'}
     hasBin: true
-
-  use-composed-ref@1.3.0:
-    resolution: {integrity: sha512-GLMG0Jc/jiKov/3Ulid1wbv3r54K9HlMW29IWcDFPEqFkSO2nS0MuefWgMJpeHQ9YJeXDL3ZUF+P3jdXlZX/cQ==}
-    peerDependencies:
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0
-
-  use-isomorphic-layout-effect@1.1.2:
-    resolution: {integrity: sha512-49L8yCO3iGT/ZF9QttjwLF/ZD9Iwto5LnH5LmEdk/6cFmXddqi2ulF0edxTwjj+7mqvpVVGQWvbXZdn32wRSHA==}
-    peerDependencies:
-      '@types/react': '*'
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-
-  use-latest@1.2.1:
-    resolution: {integrity: sha512-xA+AVm/Wlg3e2P/JiItTziwS7FK92LWrDB0p+hgXloIMuVCeJJ8v6f0eeHyPZaJrM+usM1FkFfbNCrJGs8A/zw==}
-    peerDependencies:
-      '@types/react': '*'
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
 
   use-sync-external-store@1.6.0:
     resolution: {integrity: sha512-Pp6GSwGP/NrPIrxVFAIkOQeyw8lFenOHijQWkUTrDvrF4ALqylP2C/KCkeS9dpUM3KvYRQhna5vt7IL95+ZQ9w==}
@@ -7135,16 +6987,6 @@ snapshots:
       '@types/react': 19.2.18
       react: 19.3.1
 
-  '@microlink/react-json-view@1.31.53(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      react: 19.3.1
-      react-base16-styling: 0.10.0
-      react-dom: 19.3.1(react@19.3.1)
-      react-lifecycles-compat: 3.0.4
-      react-textarea-autosize: 8.5.9(@types/react@19.2.18)(react@19.3.1)
-    transitivePeerDependencies:
-      - '@types/react'
-
   '@msw/url@0.1.3': {}
 
   '@mswjs/interceptors@0.45.12(supports-color@10.2.2)':
@@ -7895,12 +7737,6 @@ snapshots:
       '@types/ms': 2.1.0
       '@types/node': 26.6.6
 
-  '@types/lodash-es@4.17.12':
-    dependencies:
-      '@types/lodash': 4.17.23
-
-  '@types/lodash@4.17.23': {}
-
   '@types/mdx@2.0.13': {}
 
   '@types/methods@1.1.4': {}
@@ -8460,16 +8296,6 @@ snapshots:
       color-name: 1.1.4
 
   color-name@1.1.4: {}
-
-  color-string@1.9.1:
-    dependencies:
-      color-name: 1.1.4
-      simple-swizzle: 0.2.2
-
-  color@4.2.3:
-    dependencies:
-      color-convert: 2.0.1
-      color-string: 1.9.1
 
   colorette@2.0.20: {}
 
@@ -9255,8 +9081,6 @@ snapshots:
 
   is-arrayish@0.2.1: {}
 
-  is-arrayish@0.3.2: {}
-
   is-binary-path@2.1.0:
     dependencies:
       binary-extensions: 2.2.0
@@ -9491,8 +9315,6 @@ snapshots:
   lockfile@1.0.4:
     dependencies:
       signal-exit: 3.0.7
-
-  lodash-es@4.18.1: {}
 
   lodash.includes@4.3.0: {}
 
@@ -10106,13 +9928,6 @@ snapshots:
       iconv-lite: 0.7.2
       unpipe: 1.0.0
 
-  react-base16-styling@0.10.0:
-    dependencies:
-      '@types/lodash': 4.17.23
-      color: 4.2.3
-      csstype: 3.2.3
-      lodash-es: 4.18.1
-
   react-docgen-typescript@2.2.2(typescript@7.0.2):
     dependencies:
       typescript: 7.0.2
@@ -10160,8 +9975,6 @@ snapshots:
 
   react-is@19.3.1: {}
 
-  react-lifecycles-compat@3.0.4: {}
-
   react-router@8.5.3(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@remix-run/route-pattern': 0.22.1
@@ -10171,15 +9984,6 @@ snapshots:
       '@types/react': 19.2.18
       '@types/react-dom': 19.2.5(@types/react@19.2.18)
       react-dom: 19.3.1(react@19.3.1)
-
-  react-textarea-autosize@8.5.9(@types/react@19.2.18)(react@19.3.1):
-    dependencies:
-      '@babel/runtime': 7.29.7
-      react: 19.3.1
-      use-composed-ref: 1.3.0(react@19.3.1)
-      use-latest: 1.2.1(@types/react@19.2.18)(react@19.3.1)
-    transitivePeerDependencies:
-      - '@types/react'
 
   react-transition-group@4.4.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -10428,10 +10232,6 @@ snapshots:
   signal-exit@3.0.7: {}
 
   signal-exit@4.1.0: {}
-
-  simple-swizzle@0.2.2:
-    dependencies:
-      is-arrayish: 0.3.2
 
   simple-update-notifier@2.0.0:
     dependencies:
@@ -10853,23 +10653,6 @@ snapshots:
       js-yaml: 4.3.0
       minimatch: 9.0.9
       minimist: 1.2.8
-
-  use-composed-ref@1.3.0(react@19.3.1):
-    dependencies:
-      react: 19.3.1
-
-  use-isomorphic-layout-effect@1.1.2(@types/react@19.2.18)(react@19.3.1):
-    dependencies:
-      react: 19.3.1
-    optionalDependencies:
-      '@types/react': 19.2.18
-
-  use-latest@1.2.1(@types/react@19.2.18)(react@19.3.1):
-    dependencies:
-      react: 19.3.1
-      use-isomorphic-layout-effect: 1.1.2(@types/react@19.2.18)(react@19.3.1)
-    optionalDependencies:
-      '@types/react': 19.2.18
 
   use-sync-external-store@1.6.0(react@19.3.1):
     dependencies:

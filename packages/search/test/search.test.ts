@@ -5,6 +5,7 @@ import { Config, getDefaultConfig } from '@verdaccio/config';
 import { logger, setup } from '@verdaccio/logger';
 
 import { Search } from '../src/search';
+import { removeDuplicates } from '../src/search-utils';
 
 beforeAll(async () => {
   await setup({});
@@ -18,6 +19,23 @@ beforeEach(() => {
 const domain = 'https://registry.npmjs.org';
 
 describe('search', () => {
+  test('deduplicates in stable public, private and unmarked order without modifying the input', () => {
+    const item = (name: string, verdaccioPrivate?: boolean) => ({
+      package: { name, version: '1.0.0', description: '', author: '', keywords: [], date: '' },
+      score: { final: 0, detail: { maintenance: 0, popularity: 0, quality: 0 } },
+      verdaccioPrivate,
+    });
+    const first = item('first', false);
+    const second = item('second', false);
+    const local = item('local', true);
+    const unmarked = item('unmarked');
+    const input = [unmarked, local, item('second', true), first, second, item('first', false)];
+    const output = removeDuplicates(input);
+    expect(output).toEqual([first, second, local, unmarked]);
+    expect(output[0]).toBe(first);
+    expect(input[0]).toBe(unmarked);
+  });
+
   const response = require('./partials/search.json');
   test.each([false, true])(
     'does not let an invalid remote entry hide a valid duplicate (reverse=%s)',

@@ -1,6 +1,5 @@
 /* eslint-disable */
 import buildDebug from 'debug';
-import { assign } from 'lodash-es';
 import constants from 'node:constants';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -34,7 +33,7 @@ export function createServerFactory(config: ConfigYaml, addr, app) {
   if (addr.proto === 'https') {
     debug('https enabled');
     try {
-      let httpsOptions = {
+      const httpsOptions = {
         // disable insecure SSLv2 and SSLv3
         secureOptions: constants.SSL_OP_NO_SSLv2 | constants.SSL_OP_NO_SSLv3,
       };
@@ -50,13 +49,13 @@ export function createServerFactory(config: ConfigYaml, addr, app) {
 
       if (pfxConfig.pfx) {
         const { pfx, passphrase } = pfxConfig;
-        httpsOptions = assign(httpsOptions, {
+        Object.assign(httpsOptions, {
           pfx: fs.readFileSync(pfx),
           passphrase: passphrase || '',
         });
       } else {
         const { key, cert, ca } = keyCertConfig;
-        httpsOptions = assign(httpsOptions, {
+        Object.assign(httpsOptions, {
           key: fs.readFileSync(key),
           cert: fs.readFileSync(cert),
           ...(ca && {

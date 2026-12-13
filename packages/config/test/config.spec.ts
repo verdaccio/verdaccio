@@ -1,4 +1,3 @@
-import { isObject } from 'lodash-es';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
@@ -27,7 +26,7 @@ const resolveConf = (conf) => {
 };
 
 const checkDefaultUplink = (config) => {
-  expect(isObject(config.uplinks[DEFAULT_UPLINK])).toBeTruthy();
+  expect(config.uplinks[DEFAULT_UPLINK]).toEqual(expect.any(Object));
   expect(config.uplinks[DEFAULT_UPLINK].url).toMatch(DEFAULT_REGISTRY);
 };
 
@@ -56,17 +55,17 @@ describe('check basic content parsed file', () => {
 
   const checkDefaultConfPackages = (config) => {
     // auth
-    expect(isObject(config.auth)).toBeTruthy();
-    expect(isObject(config.auth.htpasswd)).toBeTruthy();
+    expect(config.auth).toEqual(expect.any(Object));
+    expect(config.auth.htpasswd).toEqual(expect.any(Object));
     expect(config.auth.htpasswd.file).toMatch(/htpasswd/);
 
     // web
-    expect(isObject(config.web)).toBeTruthy();
+    expect(config.web).toEqual(expect.any(Object));
     expect(config.web.title).toBe(WEB_TITLE);
     expect(config.web.enable).toBeUndefined();
 
     // packages
-    expect(isObject(config.packages)).toBeTruthy();
+    expect(config.packages).toEqual(expect.any(Object));
     expect(Object.keys(config.packages).join('|')).toBe('@*/*|**');
     expect(config.packages['@*/*'].access).toBeDefined();
     expect(config.packages['@*/*'].access).toContainEqual(ROLES.$ALL);

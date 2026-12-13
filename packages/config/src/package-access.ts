@@ -1,8 +1,7 @@
 import buildDebug from 'debug';
-import { flatten, isEmpty, isNil, isObject, isUndefined } from 'lodash-es';
 import assert from 'node:assert';
 
-import { errorUtils } from '@verdaccio/core';
+import { errorUtils, objectUtils, validationUtils } from '@verdaccio/core';
 import type { PackageAccess } from '@verdaccio/types';
 
 const debug = buildDebug('verdaccio:config:utils');
@@ -29,30 +28,23 @@ export const PACKAGE_ACCESS = {
 };
 
 export function normalizeUserList(groupsList: any): any {
-  const result: any[] = [];
-  if (isNil(groupsList) || isEmpty(groupsList)) {
-    return result;
-  }
-
-  // if it's a string, split it to array
   if (typeof groupsList === 'string') {
-    const groupsArray = groupsList.split(/\s+/);
-
-    result.push(groupsArray);
-  } else if (Array.isArray(groupsList)) {
-    result.push(groupsList);
-  } else {
-    throw errorUtils.getInternalError(
-      'CONFIG: bad package acl (array or string expected): ' + JSON.stringify(groupsList)
-    );
+    return groupsList.length ? groupsList.split(/\s+/) : [];
   }
-
-  return flatten(result);
+  if (Array.isArray(groupsList)) {
+    return [...groupsList];
+  }
+  if (objectUtils.isEmptyObject(groupsList)) {
+    return [];
+  }
+  throw errorUtils.getInternalError(
+    'CONFIG: bad package acl (array or string expected): ' + JSON.stringify(groupsList)
+  );
 }
 
 export function normalisePackageAccess(packages: LegacyPackageList): LegacyPackageList {
   const normalizedPkgs: LegacyPackageList = { ...packages };
-  if (isNil(normalizedPkgs['**'])) {
+  if (normalizedPkgs['**'] == null) {
     normalizedPkgs['**'] = {
       access: [],
       publish: [],
@@ -66,20 +58,20 @@ export function normalisePackageAccess(packages: LegacyPackageList): LegacyPacka
     if (Object.prototype.hasOwnProperty.call(packages, pkg)) {
       const packageAccess = packages[pkg];
       debug('package access %s for %s ', packageAccess, pkg);
-      const isInvalid = isObject(packageAccess) && !Array.isArray(packageAccess);
-      assert(isInvalid, `CONFIG: bad "'${pkg}'" package description (object expected)`);
+      assert(
+        validationUtils.isObject(packageAccess),
+        `CONFIG: bad "'${pkg}'" package description (object expected)`
+      );
 
       normalizedPkgs[pkg].access = normalizeUserList(packageAccess.access);
       normalizedPkgs[pkg].publish = normalizeUserList(packageAccess.publish);
       normalizedPkgs[pkg].proxy = normalizeUserList(packageAccess.proxy);
       // if unpublish is not defined, we set to false to fallback in publish access
-      normalizedPkgs[pkg].unpublish = isUndefined(packageAccess.unpublish)
-        ? false
-        : normalizeUserList(packageAccess.unpublish);
+      normalizedPkgs[pkg].unpublish =
+        packageAccess.unpublish === undefined ? false : normalizeUserList(packageAccess.unpublish);
       // same fallback for stage: undefined means "whoever may publish may stage"
-      normalizedPkgs[pkg].stage = isUndefined(packageAccess.stage)
-        ? false
-        : normalizeUserList(packageAccess.stage);
+      normalizedPkgs[pkg].stage =
+        packageAccess.stage === undefined ? false : normalizeUserList(packageAccess.stage);
     }
   }
 

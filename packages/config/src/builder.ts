@@ -1,5 +1,4 @@
-import { merge } from 'lodash-es';
-
+import { objectUtils } from '@verdaccio/core';
 import type {
   AuthConf,
   ConfigYaml,
@@ -27,7 +26,7 @@ export default class ConfigBuilder {
   private config: ConfigYaml;
 
   public constructor(config?: Partial<ConfigYaml>) {
-    this.config = merge({ uplinks: {}, packages: {}, security: {} }, config);
+    this.config = objectUtils.mergeConfig({ uplinks: {}, packages: {}, security: {} }, config);
   }
 
   public static build(config?: Partial<ConfigYaml>): ConfigBuilder {
@@ -47,12 +46,12 @@ export default class ConfigBuilder {
   }
 
   public addSecurity(security: Partial<Security>) {
-    this.config.security = merge(this.config.security, security);
+    this.config.security = objectUtils.mergeConfig(this.config.security, security);
     return this;
   }
 
   public addAuth(auth: Partial<AuthConf>) {
-    this.config.auth = merge(this.config.auth, auth);
+    this.config.auth = objectUtils.mergeConfig(this.config.auth, auth);
     return this;
   }
 
@@ -62,7 +61,7 @@ export default class ConfigBuilder {
   }
 
   public addServer(server: Partial<ServerSettingsConf>) {
-    this.config.server = merge(this.config.server, server);
+    this.config.server = objectUtils.mergeConfig(this.config.server, server);
     return this;
   }
 
@@ -80,7 +79,7 @@ export default class ConfigBuilder {
   }
 
   public addWeb(web: Partial<WebConf>) {
-    this.config.web = merge(this.config.web, web);
+    this.config.web = objectUtils.mergeConfig(this.config.web, web);
     return this;
   }
 
@@ -95,12 +94,12 @@ export default class ConfigBuilder {
   }
 
   public addPublish(publish: Partial<PublishOptions>) {
-    this.config.publish = merge(this.config.publish, publish);
+    this.config.publish = objectUtils.mergeConfig(this.config.publish, publish);
     return this;
   }
 
   public addFlags(flags: Partial<FlagsConfig>) {
-    this.config.flags = merge(this.config.flags, flags);
+    this.config.flags = objectUtils.mergeConfig(this.config.flags, flags);
     return this;
   }
 
@@ -108,7 +107,7 @@ export default class ConfigBuilder {
    * @deprecated use {@link addFlags}
    */
   public addExperiments(experiments: Partial<FlagsConfig>) {
-    this.config.experiments = merge(this.config.experiments, experiments);
+    this.config.experiments = objectUtils.mergeConfig(this.config.experiments, experiments);
     return this;
   }
 
@@ -118,12 +117,12 @@ export default class ConfigBuilder {
   }
 
   public addMiddlewares(middlewares: any) {
-    this.config.middlewares = merge(this.config.middlewares, middlewares);
+    this.config.middlewares = objectUtils.mergeConfig(this.config.middlewares, middlewares);
     return this;
   }
 
   public addFilters(filters: any) {
-    this.config.filters = merge(this.config.filters, filters);
+    this.config.filters = objectUtils.mergeConfig(this.config.filters, filters);
     return this;
   }
 
@@ -133,7 +132,7 @@ export default class ConfigBuilder {
   }
 
   public addUserRateLimit(rateLimit: RateLimit) {
-    this.config.userRateLimit = merge(this.config.userRateLimit, rateLimit);
+    this.config.userRateLimit = objectUtils.mergeConfig(this.config.userRateLimit, rateLimit);
     return this;
   }
 

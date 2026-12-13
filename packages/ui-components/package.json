@@ -50,7 +50,6 @@
   "dependencies": {
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
-    "@microlink/react-json-view": "1.31.53",
     "@mui/icons-material": "9.6.0",
     "@mui/material": "9.6.0",
     "@mui/system": "9.6.0",
@@ -75,7 +74,6 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
-    "@types/lodash-es": "4.17.12",
     "@types/node": "26.6.6",
     "@verdaccio/types": "workspace:14.0.0-next-9.21",
     "@vitejs/plugin-react": "6.1.2",
@@ -83,7 +81,6 @@
     "debug": "4.4.3",
     "generate-github-markdown-css": "6.6.0",
     "jsdom": "31.0.1",
-    "lodash-es": "4.18.1",
     "mockdate": "3.0.5",
     "msw": "3.0.8",
     "msw-storybook-addon": "3.0.3",

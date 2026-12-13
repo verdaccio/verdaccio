@@ -1,6 +1,5 @@
 import type { Application } from 'express';
 import express from 'express';
-import { isEmpty } from 'lodash-es';
 import { once } from 'node:events';
 import net from 'node:net';
 import type { AddressInfo } from 'node:net';
@@ -178,7 +177,7 @@ export function changeOwners(
     .set('accept', HEADERS.GZIP)
     .set(HEADER_TYPE.ACCEPT_ENCODING, HEADERS.JSON);
 
-  if (typeof token === 'string' && isEmpty(token) === false) {
+  if (typeof token === 'string' && token.length > 0) {
     test.set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token));
   }
 
@@ -201,7 +200,7 @@ export function getPackage(
 ): supertest.Test {
   const test = supertest(app).get(`/${pkgName}`);
 
-  if (typeof token === 'string' && isEmpty(token) === false) {
+  if (typeof token === 'string' && token.length > 0) {
     test.set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token));
   }
 

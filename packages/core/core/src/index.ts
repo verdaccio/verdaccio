@@ -4,6 +4,7 @@ import * as cryptoUtils from './crypto-utils';
 import * as errorUtils from './error-utils';
 import * as fileUtils from './file-utils';
 import * as ipUtils from './ip-utils';
+import * as objectUtils from './object-utils';
 import * as pkgUtils from './pkg-utils';
 import * as pluginUtils from './plugin-utils';
 import * as reqUtils from './req-utils';
@@ -45,6 +46,7 @@ export {
   cryptoUtils,
   fileUtils,
   ipUtils,
+  objectUtils,
   pkgUtils,
   searchUtils,
   streamUtils,

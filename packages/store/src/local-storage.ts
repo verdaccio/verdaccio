@@ -1,5 +1,4 @@
 import buildDebug from 'debug';
-import { head, isNil } from 'lodash-es';
 import assert from 'node:assert';
 
 import type { pluginUtils } from '@verdaccio/core';
@@ -69,7 +68,7 @@ class LocalStorage {
 
   private async loadStorage(config: Config, logger: Logger): Promise<PluginStorage> {
     const Storage = await this.loadStorePlugin();
-    if (isNil(Storage)) {
+    if (Storage == null) {
       assert(this.config.storage, 'CONFIG: storage path not defined');
       debug('no custom storage found, loading default storage @verdaccio/local-storage');
       const localStorage = new LocalDatabase(config, logger);
@@ -101,7 +100,7 @@ class LocalStorage {
       );
     }
 
-    return head(plugins);
+    return plugins[0];
   }
 }
 

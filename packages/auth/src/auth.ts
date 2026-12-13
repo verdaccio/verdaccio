@@ -1,5 +1,4 @@
 import buildDebug from 'debug';
-import { filter, isEmpty, isNil, isUndefined } from 'lodash-es';
 import { createHash } from 'node:crypto';
 import { HTPasswd } from 'verdaccio-htpasswd';
 
@@ -149,45 +148,39 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
     newPassword: string,
     cb: Callback
   ): void {
-    const validPlugins = filter(
-      this.plugins,
-      (plugin) => typeof plugin.changePassword === 'function'
+    const validPlugins = this.plugins.filter(
+      (plugin) => typeof plugin?.changePassword === 'function'
     );
 
-    if (isEmpty(validPlugins)) {
+    if (validPlugins.length === 0) {
       return cb(errorUtils.getInternalError(SUPPORT_ERRORS.PLUGIN_MISSING_INTERFACE));
     }
 
     for (const plugin of validPlugins) {
-      if (isNil(plugin) || typeof plugin.changePassword !== 'function') {
-        debug('auth plugin does not implement changePassword, trying next one');
-        continue;
-      } else {
-        debug('updating password for %o', username);
-        plugin.changePassword!(username, password, newPassword, (err, profile): void => {
-          if (err) {
-            if (
-              err.status === HTTP_STATUS.BAD_REQUEST &&
-              err.message === API_ERROR.INVALID_OLD_PASSWORD
-            ) {
-              this.logger.warn(
-                { username },
-                'Password change rejected for @{username}: invalid old password'
-              );
-              return cb(err);
-            }
-            this.logger.error(
-              { username, err },
-              `An error has been produced
-            updating the password for @{username}. Error: @{err.message}`
+      debug('updating password for %o', username);
+      plugin.changePassword!(username, password, newPassword, (err, profile): void => {
+        if (err) {
+          if (
+            err.status === HTTP_STATUS.BAD_REQUEST &&
+            err.message === API_ERROR.INVALID_OLD_PASSWORD
+          ) {
+            this.logger.warn(
+              { username },
+              'Password change rejected for @{username}: invalid old password'
             );
             return cb(err);
           }
+          this.logger.error(
+            { username, err },
+            `An error has been produced
+            updating the password for @{username}. Error: @{err.message}`
+          );
+          return cb(err);
+        }
 
-          debug('updated password for %o was successful', username);
-          return cb(null, profile);
-        });
-      }
+        debug('updated password for %o was successful', username);
+        return cb(null, profile);
+      });
     }
   }
 
@@ -358,7 +351,7 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
         // If the packages config is missing an entry for "unpublish", the built-in default method
         // (or a plugin) will return undefined, which will trigger the allow_publish fallback.
         // (see utils.ts, handleSpecialUnpublish, callback(null, undefined))
-        if (isNil(ok) === true) {
+        if (ok == null) {
           debug('bypass unpublish for %o, publish will handle the access', packageName);
           this.logger.trace(
             { user: user.name, name: pkg.name },
@@ -429,7 +422,7 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
 
         // undefined means the packages config has no "stage" entry, so publish
         // decides (see utils.ts, handleActionWithPublishFallback)
-        if (isNil(ok) === true) {
+        if (ok == null) {
           debug('bypass stage for %o, publish will handle the access', packageName);
           this.logger.trace(
             { user: user.name, name: pkg.name },
@@ -542,7 +535,7 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
       res.locals.remote_user = remoteUser;
 
       const { authorization } = req.headers;
-      if (isNil(authorization)) {
+      if (authorization == null) {
         debug('jwt, authentication header is missing');
         return next();
       }
@@ -785,7 +778,7 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
   }
 
   private _isRemoteUserValid(remote_user?: RemoteUser): boolean {
-    return isUndefined(remote_user) === false && isUndefined(remote_user?.name) === false;
+    return remote_user?.name !== undefined;
   }
 
   /**
@@ -809,7 +802,7 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
       };
 
       const { authorization } = req.headers;
-      if (isNil(authorization)) {
+      if (authorization == null) {
         req.remote_user = createAnonymousRemoteUser();
         return next();
       }
@@ -844,10 +837,9 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
   public async jwtEncrypt(user: RemoteUser, signOptions: JWTSignOptions): Promise<string> {
     const { real_groups, name, groups, token: tokenMetadata } = user;
     debug('jwt encrypt %o', name);
-    const realGroupsValidated = isNil(real_groups) ? [] : real_groups;
-    const groupedGroups = isNil(groups)
-      ? real_groups
-      : Array.from(new Set([...groups.concat(realGroupsValidated)]));
+    const realGroupsValidated = real_groups ?? [];
+    const groupedGroups =
+      groups == null ? real_groups : Array.from(new Set([...groups.concat(realGroupsValidated)]));
     const payload: RemoteUser = {
       real_groups: realGroupsValidated,
       name,
