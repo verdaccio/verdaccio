@@ -1987,7 +1987,8 @@ class Storage {
     await this.updatePackage(name, async (data: Manifest): Promise<Manifest> => {
       // keep latest readme in manifest (on root level)
       data.readme = metadata.readme;
-      data.access = validationUtils.validateAccess(access);
+      const accessToStore = access === undefined || access === null ? data.access : access;
+      data.access = validationUtils.validateAccess(accessToStore);
       if (!data.access) {
         throw errorUtils.getBadRequest(API_ERROR.INVALID_ACCESS_LEVEL);
       }

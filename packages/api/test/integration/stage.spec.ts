@@ -298,7 +298,7 @@ describe('stage', () => {
         version: '1.0.0',
         tag: 'next',
         actorType: 'user',
-        access: 'public',
+        access: 'restricted',
       });
       expect(response.body).not.toHaveProperty('tarballFilename');
       expect(response.body.shasum).toEqual(expect.any(String));
