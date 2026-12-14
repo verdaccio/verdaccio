@@ -171,13 +171,19 @@ export default function stage(
         const abort = new AbortController();
         req.on('aborted', () => abort.abort());
 
+        // Incoming manifests may also use 'private' for restricted access.
+        const requestedAccess = manifest.access as string | undefined;
+        const access =
+          requestedAccess === 'restricted' || requestedAccess === 'private'
+            ? 'restricted'
+            : 'public';
         const record = await stageStorage.add(
           {
             packageName,
             version,
             tag: Object.keys(manifest['dist-tags'] ?? {})[0] ?? 'latest',
             actor: username,
-            access: manifest.access === 'restricted' ? 'restricted' : 'public',
+            access,
             shasum: cryptoUtils.createTarballHash().update(tarball).digest('hex'),
             tarballFilename: attachmentName.split('/').pop() as string,
             // the tarball lives next to the record, not inlined as base64

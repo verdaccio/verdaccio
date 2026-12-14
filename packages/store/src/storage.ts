@@ -1988,6 +1988,9 @@ class Storage {
       // keep latest readme in manifest (on root level)
       data.readme = metadata.readme;
       if (typeof access === 'string') {
+        if (access !== 'public' && access !== 'restricted') {
+          throw errorUtils.getBadRequest('access must be public or restricted');
+        }
         data.access = access;
       }
       debug('%s readme mutated', name);
