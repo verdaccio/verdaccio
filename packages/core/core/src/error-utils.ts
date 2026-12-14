@@ -49,6 +49,7 @@ export const API_ERROR = {
   SESSION_TOKEN_EXPIRED: 'session token expired',
   INVALID_PACKAGE_SPEC: 'invalid package spec',
   INVALID_UPLINK_KEYS_RESPONSE: 'invalid uplink keys response',
+  INVALID_ACCESS_LEVEL: 'invalid access level (must be "public" or "restricted")',
 };
 
 export const SUPPORT_ERRORS = {

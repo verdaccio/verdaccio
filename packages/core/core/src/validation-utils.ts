@@ -192,6 +192,20 @@ export function validateUserName(userName: any, expectedName: string): boolean {
 }
 
 /**
+ * Validate the access level of a package.
+ * Since Verdaccio is a private registry, by default, access is considered 'restricted' unless explicitly set to 'public'
+ * @param access the access level to validate, can be 'public', 'restricted', 'private', or undefined
+ * @returns 'public' if access is 'public', 'restricted' if access is 'restricted', 'private', or undefined, otherwise undefined
+ */
+export function validateAccess(access: unknown): 'public' | 'restricted' | undefined {
+  return access === 'public'
+    ? 'public'
+    : access === 'restricted' || access === 'private' || access == undefined
+      ? 'restricted'
+      : undefined;
+}
+
+/**
  * Check that a value is an exact semver as stored in a manifest, never a range, tag, or loose form.
  * @param version the value to check, usually a route parameter
  * @return true for `1.2.3`, `1.2.3-beta.1` or `1.2.3+build.1`; false for `v1.2.3` or ` 1.2.3 `

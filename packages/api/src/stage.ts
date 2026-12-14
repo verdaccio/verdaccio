@@ -171,12 +171,10 @@ export default function stage(
         const abort = new AbortController();
         req.on('aborted', () => abort.abort());
 
-        // Incoming manifests may also use 'private' for restricted access.
-        const requestedAccess = manifest.access as string | undefined;
-        const access =
-          requestedAccess === 'restricted' || requestedAccess === 'private'
-            ? 'restricted'
-            : 'public';
+        const access = validationUtils.validateAccess(manifest.access);
+        if (!access) {
+          return next(errorUtils.getBadRequest(API_ERROR.INVALID_ACCESS_LEVEL));
+        }
         const record = await stageStorage.add(
           {
             packageName,

@@ -1,5 +1,6 @@
 ---
 '@verdaccio/api': patch
+'@verdaccio/core': patch
 '@verdaccio/store': patch
 '@verdaccio/types': major
 '@verdaccio/ui-components': patch

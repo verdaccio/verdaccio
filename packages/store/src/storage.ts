@@ -1987,11 +1987,9 @@ class Storage {
     await this.updatePackage(name, async (data: Manifest): Promise<Manifest> => {
       // keep latest readme in manifest (on root level)
       data.readme = metadata.readme;
-      if (typeof access === 'string') {
-        if (access !== 'public' && access !== 'restricted') {
-          throw errorUtils.getBadRequest('access must be public or restricted');
-        }
-        data.access = access;
+      data.access = validationUtils.validateAccess(access);
+      if (!data.access) {
+        throw errorUtils.getBadRequest(API_ERROR.INVALID_ACCESS_LEVEL);
       }
       debug('%s readme mutated', name);
       // removing other readmes depends on config

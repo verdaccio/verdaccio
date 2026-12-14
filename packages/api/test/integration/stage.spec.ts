@@ -161,7 +161,7 @@ describe('stage', () => {
       expect(item.body).toMatchObject({ packageName: '@scope/foo', status: 'staged' });
     });
 
-    test('should preserve restricted access', async () => {
+    test.each(['restricted', 'private'])('should normalize %s access', async (access) => {
       const { app, token } = await buildApp();
       const metadata = generatePackageMetadata('foo-restricted', '1.0.0');
 
@@ -169,7 +169,7 @@ describe('stage', () => {
         supertest(app)
           .post('/-/stage/package/foo-restricted')
           .set(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON)
-          .send({ ...metadata, access: 'restricted' }),
+          .send({ ...metadata, access }),
         token
       ).expect(HTTP_STATUS.CREATED);
 
