@@ -20,3 +20,6 @@ republish with an explicit access value to populate metadata that was previously
 
 Manifest and staged-version types now accept only `public` or `restricted` access
 values. Staged restricted packages use the same `restricted` value in the API and UI.
+
+Since Verdaccio is a private registry, by default, access is considered `restricted`
+(private) unless explicitly set to `public`.
