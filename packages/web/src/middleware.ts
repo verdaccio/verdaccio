@@ -1,6 +1,5 @@
 import buildDebug from 'debug';
 import express from 'express';
-import { head, isNil } from 'lodash-es';
 
 import { PLUGIN_CATEGORY, PLUGIN_UI_PREFIX } from '@verdaccio/core';
 import { asyncLoadPlugin } from '@verdaccio/loaders';
@@ -15,7 +14,7 @@ const debug = buildDebug('verdaccio:web:middleware');
 export const DEFAULT_PLUGIN_UI_THEME = '@verdaccio/ui-theme';
 
 export async function loadTheme(config: any) {
-  if (isNil(config.theme) === false) {
+  if (config.theme != null) {
     const plugin = await asyncLoadPlugin(
       config.theme,
       { config, logger },
@@ -37,7 +36,7 @@ export async function loadTheme(config: any) {
       logger.warn('multiple ui themes are not supported; only the first plugin is used');
     }
 
-    return head(plugin);
+    return plugin[0];
   }
 }
 

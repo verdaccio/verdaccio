@@ -1,15 +1,16 @@
-import { orderBy } from 'lodash-es';
-
 import type { searchUtils } from '@verdaccio/core';
 
 export function removeDuplicates(results: searchUtils.SearchPackageItem[]) {
-  const pkgNames: any[] = [];
-  const orderByResults = orderBy(results, ['verdaccioPrivate', 'asc']);
-  return orderByResults.filter((pkg) => {
-    if (pkgNames.includes(pkg?.package?.name)) {
+  const names = new Set<string>();
+  // Keep the first match in each group, with public results before private and unmarked ones.
+  const ordered = results.toSorted(
+    (a, b) => Number(a.verdaccioPrivate ?? 2) - Number(b.verdaccioPrivate ?? 2)
+  );
+  return ordered.filter(({ package: pkg }) => {
+    if (names.has(pkg?.name)) {
       return false;
     }
-    pkgNames.push(pkg?.package?.name);
+    names.add(pkg?.name);
     return true;
   });
 }

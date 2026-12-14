@@ -23,6 +23,52 @@ describe('utils', () => {
       expect(isURL('git://github.com/verdaccio/ui.git')).toBeTruthy();
     });
 
+    test.each([
+      'https://registry.example.org/@scope/pkg/-/pkg-1.0.0.tgz',
+      'http://[::1]:4873/',
+      'https://例子.中国/',
+      'git+https://git@github.com/org/project.git',
+    ])('accepts a manifest URL %s', (url) => {
+      expect(isURL(url)).toBe(true);
+    });
+
+    test.each([
+      'javascript:alert(1)',
+      'data:text/plain,example',
+      '//example.org',
+      'https:example.org',
+      'https:///example.org',
+      'https://bad-.example.org',
+      'http://example.org:65536',
+      'https://example.org/a b',
+    ])('rejects a malformed or unsupported URL %s', (url) => {
+      expect(isURL(url)).toBe(false);
+    });
+
+    test.each([
+      'dev+packages@example.org',
+      'josé@mañana.com',
+      'user@उदाहरण.com',
+      'user@उदाहरण.भारत',
+      '"a b"@example.org',
+      '"a\\"b"@example.org',
+    ])('accepts a contact address %s', (email) => expect(isEmail(email)).toBe(true));
+
+    test.each([
+      'user@localhost',
+      'a..b@example.org',
+      'a@-example.com',
+      'user@domain.com?subject=x',
+      'user@domain.com/path',
+      'user@domain.com:80',
+      '"a"b"@example.org',
+      '"a\\\nb"@example.org',
+    ])('rejects a malformed contact address %s', (email) => expect(isEmail(email)).toBe(false));
+
+    test('isEmail() ignores non-string manifest values', () => {
+      expect(isEmail({} as unknown as string)).toBe(false);
+    });
+
     test('isURL() - should not throw on non-string values (npm does not validate on publish)', () => {
       // @ts-expect-error deliberately wrong type coming from a real manifest
       expect(isURL(123)).toBeFalsy();

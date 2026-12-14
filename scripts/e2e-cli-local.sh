@@ -45,12 +45,13 @@ WORK_DIR="$(mktemp -d)"
 echo "Using temp storage: $WORK_DIR"
 
 # Same config CI uses, from the battery itself, plus the mock uplink port and the
-# master-only signatures flag so every scenario runs locally too
+# master-only signatures flag and a throwaway signing key so every scenario runs locally too
 UPLINK_PORT=4874
 pnpm --silent verdaccio-e2e --print-config --uplink-port "$UPLINK_PORT" > "$WORK_DIR/config.yaml"
 sed -i.bak "s#storage: ./storage#storage: $WORK_DIR/storage#; s#file: ./htpasswd#file: $WORK_DIR/htpasswd#" "$WORK_DIR/config.yaml"
 rm -f "$WORK_DIR/config.yaml.bak"
-printf 'flags:\n  signatures: true\n' >> "$WORK_DIR/config.yaml"
+openssl ecparam -name prime256v1 -genkey -noout -out "$WORK_DIR/signing-key.pem"
+printf 'flags:\n  signatures: true\nsecurity:\n  signing:\n    key: ./signing-key.pem\n' >> "$WORK_DIR/config.yaml"
 
 echo "Starting Verdaccio..."
 node "$ROOT_DIR/packages/verdaccio/debug/bootstrap.js" --config "$WORK_DIR/config.yaml" --listen "$REGISTRY_PORT" &

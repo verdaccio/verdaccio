@@ -1,0 +1,7 @@
+security:
+  api:
+    legacy: false
+    jwt:
+      sign:
+        expiresIn: 7d
+        notBefore: 0

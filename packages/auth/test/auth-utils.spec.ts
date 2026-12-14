@@ -1,4 +1,3 @@
-import { merge } from 'lodash-es';
 import path from 'node:path';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 
@@ -11,7 +10,7 @@ import {
   parseConfigFile,
 } from '@verdaccio/config';
 import type { VerdaccioError } from '@verdaccio/core';
-import { API_ERROR, CHARACTER_ENCODING, authUtils, errorUtils } from '@verdaccio/core';
+import { API_ERROR, CHARACTER_ENCODING, authUtils, errorUtils, objectUtils } from '@verdaccio/core';
 import { logger, setup } from '@verdaccio/logger';
 import { aesDecrypt, verifyPayload } from '@verdaccio/signature';
 import type { Config, RemoteUser } from '@verdaccio/types';
@@ -49,13 +48,8 @@ describe('Auth utilities', () => {
 
   function getConfig(configFileName: string, secret: string) {
     const conf = parseConfigFile(parseConfigurationSecurityFile(configFileName));
-    // @ts-ignore
-    const secConf = merge(getDefaultConfig(), conf);
-    // @ts-expect-error
-    secConf.secret = secret;
-    const config: Config = new AppConfig(secConf);
-
-    return config;
+    const config = { ...objectUtils.mergeConfig(getDefaultConfig(), conf), secret };
+    return new AppConfig(config);
   }
 
   async function getTokenByConfiguration(
@@ -345,9 +339,9 @@ describe('Auth utilities', () => {
       verifyJWT(token, 'test', 'test', 'b2df428b9929d3ace7c598bbf4e496b2');
     });
 
-    test('should sign with jwt whether legacy is disabled', async () => {
+    test('should sign with jwt when legacy is disabled and jwt is configured', async () => {
       const token = await getTokenByConfiguration(
-        'security-legacy-disabled',
+        'security-jwt-legacy-disabled',
         'test',
         'test',
         'b2df428b9929d3ace7c598bbf4e496b2',
@@ -357,6 +351,42 @@ describe('Auth utilities', () => {
 
       expect(typeof token === 'string').toBeTruthy();
       verifyJWT(token, 'test', 'test', 'b2df428b9929d3ace7c598bbf4e496b2');
+    });
+
+    test('should sign with aes when legacy is disabled and jwt is not configured', async () => {
+      const token = await getTokenByConfiguration(
+        'security-legacy-disabled',
+        'test',
+        'test',
+        'b2df428b9929d3ace7c598bbf4e496b2',
+        'aesEncrypt',
+        'jwtEncrypt'
+      );
+
+      expect(typeof token === 'string').toBeTruthy();
+      verifyAES(token, 'test', 'test', 'b2df428b9929d3ace7c598bbf4e496b2');
+    });
+
+    test('should sign with aes when jwt has no sign options', async () => {
+      const token = await getTokenByConfiguration(
+        'security-jwt-no-sign',
+        'test',
+        'test',
+        'b2df428b9929d3ace7c598bbf4e496b2',
+        'aesEncrypt',
+        'jwtEncrypt'
+      );
+
+      expect(typeof token === 'string').toBeTruthy();
+      verifyAES(token, 'test', 'test', 'b2df428b9929d3ace7c598bbf4e496b2');
+    });
+
+    test('should not inherit jwt from a configuration loaded before', async () => {
+      expect(getConfig('security-jwt', TEST_SECRET).security.api.jwt?.sign).toBeDefined();
+      expect(getConfig('security-legacy-disabled', TEST_SECRET).security.api).toEqual({
+        legacy: false,
+      });
+      expect(getConfig('security-missing', TEST_SECRET).security.api).toEqual({ legacy: true });
     });
   });
 

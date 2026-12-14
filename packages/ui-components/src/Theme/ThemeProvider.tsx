@@ -41,6 +41,12 @@ const ThemeProvider: React.FC<{ children: any }> = ({ children }) => {
   );
 };
 
-export const useCustomTheme = () => useContext(ThemeContext);
+export const useCustomTheme = (): Props => {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error('useCustomTheme must be used within a ThemeProvider');
+  }
+  return context;
+};
 
 export { ThemeProvider };

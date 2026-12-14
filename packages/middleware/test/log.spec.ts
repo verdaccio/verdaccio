@@ -1,3 +1,5 @@
+import { once } from 'node:events';
+import { request as httpRequest } from 'node:http';
 import path from 'node:path';
 import request from 'supertest';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
@@ -193,7 +195,6 @@ describe('hidePingLogs option', () => {
 
 test('should log request aborted by user', async () => {
   const app = getApp([]);
-  // Create a mock child logger to spy on
   const mockChildLogger = {
     info: vi.fn(),
     warn: vi.fn(),
@@ -207,15 +208,15 @@ test('should log request aborted by user', async () => {
   // @ts-ignore
   app.use(log(mockLogger));
 
-  app.get('/slow/:package', (req, res) => {
-    // Simulate a slow response - will be aborted before completing
-    setTimeout(() => {
-      res.status(HTTP_STATUS.OK).json({});
-    }, 1000);
+  const received = Promise.withResolvers<void>();
+  const disconnected = Promise.withResolvers<void>();
+  app.get('/slow/:package', (req) => {
+    req.socket.once('close', disconnected.resolve);
+    received.resolve();
   });
 
-  // Create a direct request to the app to have better control over socket events
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
+  await once(server, 'listening');
   const address = server.address();
   const port = typeof address === 'string' ? parseInt(address) : address?.port;
 
@@ -223,49 +224,41 @@ test('should log request aborted by user', async () => {
     throw new Error('Failed to get server port');
   }
 
+  const req = httpRequest({
+    hostname: '127.0.0.1',
+    port,
+    path: '/slow/react',
+    method: 'GET',
+  });
+  const requestError = once(req, 'error');
+  req.end();
+
   try {
-    // Make request that we'll abort
-    const { request: httpRequest } = await import('node:http');
-    const req = httpRequest({
-      hostname: 'localhost',
-      port: port,
-      path: '/slow/react',
-      method: 'GET',
-    });
+    // Cancel only after the middleware has received the request.
+    await Promise.race([
+      received.promise,
+      requestError.then(([error]) => {
+        throw error;
+      }),
+    ]);
+    req.destroy();
+    const [error] = await requestError;
+    expect(error.code).toBe('ECONNRESET');
+    await disconnected.promise;
 
-    // Handle expected error when we destroy the connection
-    req.on('error', (err: NodeJS.ErrnoException) => {
-      // Expected error when destroying connection - ignore it
-      if (err.code === 'ECONNRESET') {
-        return;
-      }
-      throw err;
-    });
-
-    // Start the request
-    req.end();
-
-    // Abort after a short delay to simulate user cancellation
-    setTimeout(() => {
-      req.destroy();
-    }, 100);
-
-    // Wait for the abort to be processed
-    await new Promise((resolve) => setTimeout(resolve, 200));
-
-    // Verify that the abort was logged
     expect(mockChildLogger.info).toHaveBeenCalledWith(
       expect.objectContaining({
         request: expect.objectContaining({
           method: 'GET',
           url: '/slow/react',
         }),
-        status: 499, // CLIENT_CLOSED_REQUEST
+        status: HTTP_STATUS.CLIENT_CLOSED_REQUEST,
       }),
       expect.stringContaining('request aborted by client')
     );
   } finally {
-    // Await the close callback to avoid open handles
+    req.destroy();
+    server.closeAllConnections();
     await new Promise<void>((resolve, reject) => {
       server.close((err) => (err ? reject(err) : resolve()));
     });

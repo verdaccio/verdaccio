@@ -1,7 +1,6 @@
 import buildDebug from 'debug';
 import type { Request, Response } from 'express';
 import { Router } from 'express';
-import { isNil } from 'lodash-es';
 
 import type { Auth } from '@verdaccio/auth';
 import type { VerdaccioError } from '@verdaccio/core';
@@ -143,7 +142,7 @@ function addUserAuthApi(auth: Auth, config: Config, storage: Storage): Router {
       WebUrls.reset_password,
       rateLimit(config?.userRateLimit),
       function (req: Request, res: Response, next: $NextFunctionVer): void {
-        if (isNil(req.remote_user.name)) {
+        if (req.remote_user.name == null) {
           res.status(HTTP_STATUS.UNAUTHORIZED);
           return next({
             // FUTURE: update to a more meaningful message
@@ -172,7 +171,7 @@ function addUserAuthApi(auth: Auth, config: Config, storage: Storage): Router {
           ) {
             return next(errorUtils.getBadRequest(API_ERROR.INVALID_OLD_PASSWORD));
           }
-          if (isNil(err) && isUpdated) {
+          if (err == null && isUpdated) {
             next({
               ok: true,
             });

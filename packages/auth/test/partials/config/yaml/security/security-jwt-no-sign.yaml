@@ -1,0 +1,4 @@
+security:
+  api:
+    jwt:
+      verify: {}

@@ -1,10 +1,8 @@
-import { forEach, isNil } from 'lodash-es';
-
 import { DIST_TAGS } from '@verdaccio/core';
 import type { ConfigYaml, Manifest } from '@verdaccio/types';
 
 export function hasLogin(config: ConfigYaml) {
-  return isNil(config?.web?.login) || config?.web?.login === true;
+  return (config?.web?.login ?? true) === true;
 }
 
 // the web search endpoint follows the search box: `showSearch: false` removes both
@@ -31,9 +29,9 @@ export function addScope(scope: string, packageName: string): string {
 }
 
 export function deleteProperties(propertiesToDelete: string[], objectItem: any): any {
-  forEach(propertiesToDelete, (property): any => {
+  for (const property of propertiesToDelete) {
     delete objectItem[property];
-  });
+  }
 
   return objectItem;
 }

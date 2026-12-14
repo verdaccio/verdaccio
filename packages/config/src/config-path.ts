@@ -1,5 +1,4 @@
 import buildDebug from 'debug';
-import { find } from 'lodash-es';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -41,7 +40,7 @@ export function findConfigFile(configPath?: string): string {
   }
 
   // find the first location that already exist
-  const primaryConf: SetupDirectory | void = find(configPaths, (configLocation: SetupDirectory) =>
+  const primaryConf: SetupDirectory | void = configPaths.find((configLocation) =>
     fileExists(configLocation.path)
   );
 
@@ -59,7 +58,7 @@ export function findConfigFile(configPath?: string): string {
  * config file location, or undefined when none exists (nothing is created).
  */
 export function findExistingConfigFile(): string | undefined {
-  const primaryConf: SetupDirectory | void = find(getConfigPaths(), (configLocation) =>
+  const primaryConf: SetupDirectory | void = getConfigPaths().find((configLocation) =>
     fileExists(configLocation.path)
   );
   return primaryConf?.path;

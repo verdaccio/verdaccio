@@ -1,9 +1,8 @@
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
-import * as FlagsIcon from 'country-flag-icons/react/3x2';
+import * as Flags from 'country-flag-icons/react/3x2';
 import React, { StrictMode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import ReactMarkdown from 'react-markdown';
 import { BrowserRouter, useLocation } from 'react-router';
 
 import {
@@ -12,6 +11,7 @@ import {
   Header,
   HeaderInfoDialog,
   Loading,
+  Markdown,
   Route,
   SearchProvider,
   TranslatorProvider,
@@ -25,7 +25,6 @@ import about from '../components/about.md';
 import license from '../components/license.md';
 import i18n from '../i18n/config';
 import { listLanguages } from '../i18n/enabledLanguages';
-import loadDayJSLocale from '../i18n/load-dayjs-locale';
 import AppRoute from './AppRoute';
 
 const StyledBox = styled(Box)(({ theme }) => ({
@@ -41,7 +40,7 @@ const StyledBoxContent = styled(Box)({
   },
 });
 
-const Flags = styled('span')(() => ({
+const SupportFlag = styled('span')(() => ({
   width: '25px',
 }));
 
@@ -56,12 +55,12 @@ function CustomInfoDialog({ onCloseDialog, title, isOpen }) {
         {
           element: (
             <>
-              <ReactMarkdown>{about}</ReactMarkdown>
+              <Markdown>{about}</Markdown>
               <Contributors />
             </>
           ),
         },
-        { element: <ReactMarkdown>{license}</ReactMarkdown> },
+        { element: <Markdown>{license}</Markdown> },
         { element: <Support /> },
       ]}
       tabs={[
@@ -72,9 +71,9 @@ function CustomInfoDialog({ onCloseDialog, title, isOpen }) {
           // icon-only tab: without an aria-label it has no accessible name
           'aria-label': t('dialog.support'),
           icon: (
-            <Flags>
-              <FlagsIcon.UA />
-            </Flags>
+            <SupportFlag>
+              <Flags.UA />
+            </SupportFlag>
           ),
         },
       ]}
@@ -93,11 +92,11 @@ const AppContent: React.FC = () => {
   ].includes(location.pathname as Route);
 
   return (
-    <StyledBox display="flex" flexDirection="column" height="100%">
+    <StyledBox sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <SearchProvider>
         <Header HeaderInfoDialog={CustomInfoDialog} isPlainHeader={isPlainHeader} />
       </SearchProvider>
-      <StyledBoxContent flexGrow={1}>
+      <StyledBoxContent sx={{ flexGrow: 1 }}>
         <AppRoute />
       </StyledBoxContent>
       {configOptions.showFooter && <Footer />}
@@ -115,7 +114,7 @@ const App: React.FC = () => {
   return (
     <StrictMode>
       <ErrorBoundary>
-        <TranslatorProvider i18n={i18n} listLanguages={listLanguages} onMount={loadDayJSLocale}>
+        <TranslatorProvider i18n={i18n} listLanguages={listLanguages}>
           <Suspense fallback={<Loading />}>
             <BrowserRouter basename={basename}>
               <AppContent />

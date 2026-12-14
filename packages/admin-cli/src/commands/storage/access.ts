@@ -75,6 +75,14 @@ export function canRemove(auth: Auth, user: RemoteUser, packageName: string): Pr
   });
 }
 
+export function canPublish(auth: Auth, user: RemoteUser, packageName: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    auth.allow_publish({ packageName }, user, (error, allowed) => {
+      resolve(!error && allowed === true);
+    });
+  });
+}
+
 /**
  * A package is treated as pure uplink cache (safe to clean) when it carries
  * uplink sync bookkeeping and has no locally published tarballs.

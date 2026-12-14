@@ -1,5 +1,3 @@
-import { isObject } from 'lodash-es';
-
 import { HTTP_STATUS } from '@verdaccio/core';
 
 import SimpleServer from '../lib/simple_server';
@@ -27,7 +25,7 @@ export default function (server) {
         .getPackage('testexp_tags')
         .status(200)
         .then(function (body) {
-          expect(isObject(body.versions['1.1.0'])).toBe(true);
+          expect(body.versions['1.1.0']).toEqual(expect.any(Object));
           // note: 5.4.3 is invalid tag, 0.1.3alpha is highest semver
           expect(body['dist-tags'].latest).toEqual('1.1.0');
           expect(body['dist-tags'].bad).toEqual(undefined);

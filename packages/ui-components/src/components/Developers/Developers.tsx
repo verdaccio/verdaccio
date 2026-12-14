@@ -6,6 +6,7 @@ import { common } from '@mui/material/colors';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { Theme } from '../../Theme';
+import type { PackageMetaInterface } from '../../types/packageMeta';
 import Person from '../Person';
 import type { DeveloperType } from './DeveloperType';
 import Title from './Title';
@@ -19,7 +20,7 @@ export const Fab = styled(FabMUI)<{ theme?: Theme }>((props) => ({
 interface Props {
   type: DeveloperType;
   visibleMax?: number;
-  packageMeta: any;
+  packageMeta?: PackageMetaInterface;
 }
 
 const StyledBox = styled(Box)({
@@ -51,7 +52,7 @@ const Developers: React.FC<Props> = ({ type, visibleMax = VISIBLE_MAX, packageMe
     setVisibleDevelopersMax(visibleDevelopersMax + VISIBLE_MAX);
   }, [visibleDevelopersMax]);
 
-  if (!visibleDevelopers || !developers.length) {
+  if (!packageMeta || !visibleDevelopers || !developers.length) {
     return null;
   }
 
@@ -60,7 +61,7 @@ const Developers: React.FC<Props> = ({ type, visibleMax = VISIBLE_MAX, packageMe
   return (
     <>
       <Title type={type} />
-      <StyledBox display="flex" flexWrap="wrap" margin="10px 0 10px 0">
+      <StyledBox sx={{ display: 'flex', flexWrap: 'wrap', margin: '10px 0 10px 0' }}>
         {visibleDevelopers.map((visibleDeveloper, index) => {
           return (
             <Person

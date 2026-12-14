@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import React, { createContext, useContext, useState } from 'react';
 
-import type { Manifest } from '@verdaccio/types';
+import type { Dist, Manifest } from '@verdaccio/types';
 
 import { useData } from '../../api/use-data';
 import { getConfiguration } from '../../configuration';
@@ -25,7 +25,7 @@ export interface ManifestWeb extends Omit<Manifest, 'time' | 'author'> {
   time: string;
   author: Author;
   version: string;
-  dist: any;
+  dist: Dist;
 }
 
 export const ManifestsContext = createContext<Partial<ManifestsContextProps>>({});

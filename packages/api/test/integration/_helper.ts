@@ -1,6 +1,5 @@
 import type { Application } from 'express';
 import express from 'express';
-import { isEmpty } from 'lodash-es';
 import { once } from 'node:events';
 import net from 'node:net';
 import type { AddressInfo } from 'node:net';
@@ -27,7 +26,7 @@ import {
   generatePackageMetadata,
   initializeServer as initializeServerHelper,
 } from '@verdaccio/test-helper';
-import type { Author, GenericBody } from '@verdaccio/types';
+import type { Author, ConfigYaml, GenericBody } from '@verdaccio/types';
 
 import apiMiddleware from '../../src';
 
@@ -46,8 +45,11 @@ export async function initializeServer(configName: string): Promise<Application>
   return initializeServerHelper(config, [apiMiddleware], Storage);
 }
 
-export async function initializeServerWithContext(configName: string) {
-  const configObject = getConf(configName);
+export async function initializeServerWithContext(
+  configName: string,
+  overrides: Partial<ConfigYaml> = {}
+) {
+  const configObject = { ...getConf(configName), ...overrides };
   const app = express();
   const logger = await setup(configObject.log ?? {});
   const config = new Config(configObject);
@@ -175,7 +177,7 @@ export function changeOwners(
     .set('accept', HEADERS.GZIP)
     .set(HEADER_TYPE.ACCEPT_ENCODING, HEADERS.JSON);
 
-  if (typeof token === 'string' && isEmpty(token) === false) {
+  if (typeof token === 'string' && token.length > 0) {
     test.set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token));
   }
 
@@ -198,7 +200,7 @@ export function getPackage(
 ): supertest.Test {
   const test = supertest(app).get(`/${pkgName}`);
 
-  if (typeof token === 'string' && isEmpty(token) === false) {
+  if (typeof token === 'string' && token.length > 0) {
     test.set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token));
   }
 

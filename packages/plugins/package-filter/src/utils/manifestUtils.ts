@@ -68,8 +68,10 @@ export function getLatestVersion(manifest: Manifest, versions: string[]): string
  * Set the latest tag if dist-tags/latest is missing.
  * The last stable version available is used when possible.
  * Otherwise, it uses the latest version not found in dist-tags.
+ * When the original latest version is known, the newest stable version of its
+ * major line is preferred; otherwise the rules above apply, so latest is kept.
  */
-export function setupLatestTag(manifest: Manifest): void {
+export function setupLatestTag(manifest: Manifest, originalLatest?: string): void {
   const distTags = manifest[DIST_TAGS];
   if (distTags.latest) {
     // Tag 'latest' must only be fixed when latest version was blocked
@@ -79,6 +81,27 @@ export function setupLatestTag(manifest: Manifest): void {
   const versions = Object.keys(manifest.versions);
   if (versions.length === 0) {
     return;
+  }
+
+  // Prefer the newest stable version on the original latest's major line, even
+  // when a custom tag (e.g. latest-5) also points to it.
+  if (originalLatest && semver.valid(originalLatest)) {
+    const originalMajor = semver.major(originalLatest);
+    const sameLineVersion = getLatestVersion(
+      manifest,
+      versions.filter(
+        (v) => semver.valid(v) && semver.major(v) === originalMajor && !semver.prerelease(v)
+      )
+    );
+    if (sameLineVersion) {
+      debug(
+        'reassigned latest tag to same-major version %s for %s',
+        sameLineVersion,
+        manifest.name
+      );
+      distTags.latest = sameLineVersion;
+      return;
+    }
   }
 
   const distTagsVersions = Object.values(distTags);

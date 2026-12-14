@@ -68,4 +68,14 @@ describe('tokenExpireInMs', (): void => {
   test('returns a non-positive delay for an expired token', (): void => {
     expect(tokenExpireInMs(generateTokenWithTimeRange())).toBeLessThanOrEqual(0);
   });
+
+  test('decodes an unpadded base64url payload with non-ASCII claims', (): void => {
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    // `ÿ` and `>` force the url-safe `_` and `-` characters into the encoding
+    const json = JSON.stringify({ username: 'josé-日本-ÿÿ>>', exp });
+    const payload = Buffer.from(json).toString('base64url');
+    expect(payload).toMatch(/[-_]/);
+    expect(payload).not.toContain('=');
+    expect(tokenExpireInMs(`xxxxxx.${payload}.xxxxxx`)).toBeGreaterThan(0);
+  });
 });

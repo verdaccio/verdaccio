@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
+  fallback?: ReactNode;
 }
 
 interface ErrorBoundaryState {
@@ -30,9 +31,10 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
 
   render() {
     const { hasError, error } = this.state;
-    const { children } = this.props;
+    const { children, fallback } = this.props;
 
     if (hasError) {
+      if (fallback !== undefined) return fallback;
       return (
         <div role="alert">
           <h1>{'Something went wrong.'}</h1>

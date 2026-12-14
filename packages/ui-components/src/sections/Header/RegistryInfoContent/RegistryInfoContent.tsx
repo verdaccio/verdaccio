@@ -8,7 +8,6 @@ import Typography from '@mui/material/Typography';
 import type { FC } from 'react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import ReactMarkdown from 'react-markdown';
 
 import {
   CopyClipboard,
@@ -21,7 +20,7 @@ import {
   getMinReleaseAgeConfig,
   useConfig,
 } from '../../../';
-import { externalLinkComponents } from '../../../utils/markdown';
+import { Markdown } from '../../../utils/markdown';
 import { Description, TextContent } from './styles';
 
 export const NODE_MANAGER = {
@@ -33,7 +32,7 @@ export const NODE_MANAGER = {
 
 const renderNpmTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard
         dataTestId="copy"
         text={getCLISetConfigRegistry(`${NODE_MANAGER.npm} set`, scope, registryUrl)}
@@ -49,7 +48,7 @@ const renderNpmTab = (scope: string | undefined, registryUrl: string): React.JSX
 
 const renderPnpmTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard
         dataTestId="copy"
         text={getCLISetConfigRegistry(`${NODE_MANAGER.pnpm} set`, scope, registryUrl)}
@@ -68,7 +67,7 @@ const renderPnpmTab = (scope: string | undefined, registryUrl: string): React.JS
 
 const renderYarnTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard
         dataTestId="copy"
         text={getCLISetConfigRegistry(`${NODE_MANAGER.yarn} config set`, scope, registryUrl)}
@@ -79,7 +78,7 @@ const renderYarnTab = (scope: string | undefined, registryUrl: string): React.JS
 
 const renderYarnBerryTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard dataTestId="copy" text={getCLISBerryYamlRegistry(scope, registryUrl)} />
     </Box>
   );
@@ -87,7 +86,7 @@ const renderYarnBerryTab = (scope: string | undefined, registryUrl: string): Rea
 
 const renderBunTab = (scope: string | undefined, registryUrl: string): React.JSX.Element => {
   return (
-    <Box display="flex" flexDirection="column">
+    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
       <CopyClipboard dataTestId="copy" text={getBunfigRegistry(scope, registryUrl)} />
       <CopyClipboard
         dataTestId="copy"
@@ -105,7 +104,7 @@ const renderMinReleaseAgeTab = (
   scope: string,
   t: (key: string) => string
 ): React.JSX.Element => (
-  <Box display="flex" flexDirection="column">
+  <Box sx={{ display: 'flex', flexDirection: 'column' }}>
     {managers.map((manager) => (
       <Box data-testid={`min-release-age-${manager}`} key={manager} sx={{ mb: 2 }}>
         <Typography sx={{ fontWeight: 'bold' }}>{manager}</Typography>
@@ -173,17 +172,13 @@ const RegistryInfoContent: FC<Props> = ({ scope, registryUrl }) => {
           </AccordionSummary>
           <AccordionDetails>
             <Description>
-              <ReactMarkdown components={externalLinkComponents}>
-                {t('packageManagers.yarnclassicDetails')}
-              </ReactMarkdown>
+              <Markdown>{t('packageManagers.yarnclassicDetails')}</Markdown>
             </Description>
             <CommandContainer data-testid={'tab-content'}>
               {renderYarnTab(scope, registryUrl)}
             </CommandContainer>
             <Description>
-              <ReactMarkdown components={externalLinkComponents}>
-                {t('packageManagers.yarnBerryDetails')}
-              </ReactMarkdown>
+              <Markdown>{t('packageManagers.yarnBerryDetails')}</Markdown>
             </Description>
             <CommandContainer data-testid={'tab-content'}>
               {renderYarnBerryTab(scope, registryUrl)}
@@ -217,9 +212,7 @@ const RegistryInfoContent: FC<Props> = ({ scope, registryUrl }) => {
             </AccordionSummary>
             <AccordionDetails>
               <Description>
-                <ReactMarkdown components={externalLinkComponents}>
-                  {t('packageManagers.bunDetails')}
-                </ReactMarkdown>
+                <Markdown>{t('packageManagers.bunDetails')}</Markdown>
               </Description>
               <CommandContainer data-testid={'tab-content'}>
                 {renderBunTab(scope, registryUrl)}
@@ -250,9 +243,7 @@ const RegistryInfoContent: FC<Props> = ({ scope, registryUrl }) => {
                 {renderMinReleaseAgeTab(minAgeManagers, exampleScope, t)}
               </CommandContainer>
               <Description>
-                <ReactMarkdown components={externalLinkComponents}>
-                  {t('packageManagers.minReleaseAge.registry')}
-                </ReactMarkdown>
+                <Markdown>{t('packageManagers.minReleaseAge.registry')}</Markdown>
               </Description>
             </AccordionDetails>
           </Accordion>

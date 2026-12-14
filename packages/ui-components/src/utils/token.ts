@@ -1,5 +1,9 @@
-import { Base64 } from 'js-base64';
-import { isNumber } from 'lodash-es';
+// JWT segments are base64url without padding, and may carry UTF-8
+function decodeBase64Url(value: string): string {
+  const base64 = value.replace(/-/g, '+').replace(/_/g, '/');
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
 
 // ms until the token reports as expired (30s guard included); null when undecodable
 export function tokenExpireInMs(token: string | null): number | null {
@@ -15,14 +19,14 @@ export function tokenExpireInMs(token: string | null): number | null {
 
   let exp: number;
   try {
-    exp = JSON.parse(Base64.decode(payload)).exp;
+    exp = JSON.parse(decodeBase64Url(payload)).exp;
   } catch (error: unknown) {
     // never log the token itself: even a malformed one is credential material
     console.error('Invalid token:', error);
     return null;
   }
 
-  if (!exp || !isNumber(exp)) {
+  if (!exp || typeof exp !== 'number') {
     return null;
   }
   // Report as expired before (real expire time - 30s)

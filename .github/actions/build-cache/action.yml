@@ -28,9 +28,14 @@ runs:
         path: ${{ inputs.path }}
         key: ci-build-${{ github.run_id }}-${{ github.run_attempt }}-node-${{ inputs.node-version }}
     - name: Restore build artifacts
+      id: restore
       if: inputs.mode == 'restore'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
         path: ${{ inputs.path }}
         key: ci-build-${{ github.run_id }}-${{ github.run_attempt }}-node-${{ inputs.node-version }}
-        fail-on-cache-miss: true
+    # Re-running only failed jobs increments run_attempt without re-running the build.
+    - name: Build locally on cache miss
+      if: inputs.mode == 'restore' && steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm build

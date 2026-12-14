@@ -41,8 +41,8 @@ interface Bugs {
 }
 
 interface Dist {
-  unpackedSize: number;
-  tarball: string;
+  unpackedSize?: number;
+  tarball?: string;
 }
 
 export interface PackageInterface {
@@ -166,9 +166,10 @@ const Package: React.FC<PackageInterface> = ({
     );
   };
 
+  const tarball = dist?.tarball;
   const renderDownloadLink = (): React.ReactNode =>
-    dist?.tarball &&
-    url.isURL(dist.tarball) && (
+    tarball &&
+    url.isURL(tarball) && (
       // a plain button: wrapping it in <Link to="#"> pushed a stray `#` entry
       // into the browser history on every download
       <Tooltip
@@ -180,7 +181,7 @@ const Package: React.FC<PackageInterface> = ({
           color="primary"
           data-testid="download-tarball"
           onClick={() => {
-            handleDownload(dist.tarball);
+            handleDownload(tarball);
           }}
           size="large"
         >
@@ -191,7 +192,7 @@ const Package: React.FC<PackageInterface> = ({
 
   const renderPrimaryComponent = (): React.ReactNode => {
     return (
-      <Grid alignItems="center" container={true} size={{ xs: 12 }} wrap="wrap">
+      <Grid container={true} size={{ xs: 12 }} wrap="wrap" sx={{ alignItems: 'center' }}>
         <Grid size="grow">
           <WrapperLink to={`${Route.DETAIL}${packageName}`}>
             <PackageTitle className="package-title" data-testid="package-title">

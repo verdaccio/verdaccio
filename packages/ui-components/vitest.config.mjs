@@ -2,6 +2,8 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
+import { svgInlinePlugin } from './tools/vite-plugins.mjs';
+
 /**
  * @type {import('vite').UserConfig}
  */
@@ -13,6 +15,12 @@ export default defineConfig({
      * @see https://vitest.dev/config/#environment
      */
     environment: 'jsdom',
+    environmentOptions: {
+      jsdom: { url: 'http://localhost:9000/' },
+    },
+    css: {
+      include: [/github-markdown\.css$/, /hljs-github-(light|dark)\.css$/],
+    },
     /**
      * Whether to expose global variables like `describe`, `it`, `expect`.
      * @see https://vitest.dev/config/#globals
@@ -80,7 +88,7 @@ export default defineConfig({
       ],
     },
   },
-  plugins: [react()],
+  plugins: [react(), svgInlinePlugin()],
   resolve: {
     alias: {
       'verdaccio-ui/components': path.resolve(import.meta.dirname, './src/components'),

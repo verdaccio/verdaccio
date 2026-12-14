@@ -1,4 +1,3 @@
-import { merge } from 'lodash-es';
 import React from 'react';
 import { describe, expect, test } from 'vitest';
 
@@ -30,11 +29,9 @@ describe('test FundButton', () => {
   });
 
   test('should not display the button if url is missing', () => {
-    const value = merge(pkgMeta, {
-      latest: {
-        funding: {},
-      },
-    });
+    const value = {
+      latest: { ...pkgMeta.latest, funding: {} },
+    };
 
     const wrapper = render(<FundButton packageMeta={value} />);
 
@@ -42,13 +39,14 @@ describe('test FundButton', () => {
   });
 
   test('should not display the button if url is not a string', () => {
-    const value = merge(pkgMeta, {
+    const value = {
       latest: {
+        ...pkgMeta.latest,
         funding: {
           url: null,
         },
       },
-    });
+    };
 
     const wrapper = render(<FundButton packageMeta={value} />);
 
@@ -56,13 +54,14 @@ describe('test FundButton', () => {
   });
 
   test('should not display the button if url is not an url', () => {
-    const value = merge(pkgMeta, {
+    const value = {
       latest: {
+        ...pkgMeta.latest,
         funding: {
           url: 'something different as url',
         },
       },
-    });
+    };
 
     const wrapper = render(<FundButton packageMeta={value} />);
 
@@ -70,13 +69,14 @@ describe('test FundButton', () => {
   });
 
   test('should display the button if url is a valid url', () => {
-    const value = merge(pkgMeta, {
+    const value = {
       latest: {
+        ...pkgMeta.latest,
         funding: {
           url: 'https://opencollective.com/verdaccio',
         },
       },
-    });
+    };
 
     const wrapper = render(<FundButton packageMeta={value} />);
 

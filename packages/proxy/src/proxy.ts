@@ -2,7 +2,6 @@ import JSONStream from 'JSONStream';
 import buildDebug from 'debug';
 import type { Agents, Delays, Hooks, RequestError, RetryOptions, Headers as gotHeaders } from 'got';
 import got, { Options } from 'got';
-import { isNil, isObject } from 'lodash-es';
 import type Stream from 'node:stream';
 import { PassThrough, Readable } from 'node:stream';
 import { URL } from 'node:url';
@@ -40,7 +39,7 @@ const contentTypeAccept = `${jsonContentType};`;
  * Just a helper (`config[key] || default` doesn't work because of zeroes)
  */
 const setConfig = (config: UpLinkConfLocal, key: string, def): string => {
-  return isNil(config[key]) === false ? config[key] : def;
+  return config[key] ?? def;
 };
 
 export type UpLinkConfLocal = UpLinkConf & {
@@ -216,7 +215,7 @@ class ProxyStorage implements IProxy {
       return headers;
     }
 
-    if (isObject(auth) === false && isObject((auth as any).token) === false) {
+    if (auth === null || typeof auth !== 'object') {
       this._throwErrorAuth('Auth invalid');
     }
 
@@ -225,10 +224,10 @@ class ProxyStorage implements IProxy {
     // https://github.com/verdaccio/verdaccio/releases/tag/v2.5.0
     let token: any;
     const tokenConf: any = auth;
-    if (isNil(tokenConf.token) === false && typeof tokenConf.token === 'string') {
+    if (typeof tokenConf.token === 'string') {
       debug('use token from config');
       token = tokenConf.token;
-    } else if (isNil(tokenConf.token_env) === false) {
+    } else if (tokenConf.token_env != null) {
       if (typeof tokenConf.token_env === 'string') {
         debug('use token from env %o', tokenConf.token_env);
         token = process.env[tokenConf.token_env];
@@ -335,7 +334,7 @@ class ProxyStorage implements IProxy {
     headers = this.addProxyHeaders(headers, options.remoteAddress, options.forwardedFor);
     headers = this.applyUplinkHeaders(headers);
     // the following headers cannot be overwritten
-    if (isNil(options.etag) === false) {
+    if (options.etag != null) {
       headers[HEADERS.NONE_MATCH] = options.etag;
       headers[HEADERS.ACCEPT] = contentTypeAccept;
     }
@@ -442,7 +441,7 @@ class ProxyStorage implements IProxy {
     headers = this.addProxyHeaders(headers, options.remoteAddress);
     headers = this.applyUplinkHeaders(headers);
     // the following headers cannot be overwritten
-    if (isNil(options.etag) === false) {
+    if (options.etag != null) {
       headers[HEADERS.NONE_MATCH] = options.etag;
       headers[HEADERS.ACCEPT] = contentTypeAccept;
     }

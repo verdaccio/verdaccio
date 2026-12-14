@@ -15,6 +15,9 @@ on:
       - 'package.json'
       - 'pnpm-workspace.yaml'
       - 'vite.lib.config.mjs'
+      - 'cypress.storybook.config.mjs'
+      - 'cypress/storybook/**'
+      - 'scripts/e2e-storybook.mjs'
 permissions:
   actions: read
   contents: read
@@ -164,6 +167,22 @@ jobs:
           name: cypress-screenshots-${{ matrix.shard }}
           path: cypress/screenshots
           if-no-files-found: ignore
+  e2e-storybook:
+    needs: [lint-and-format, build]
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    name: E2E Storybook
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/install-app
+        with:
+          node-version: 24
+      - uses: ./.github/actions/build-cache
+        with:
+          mode: restore
+          node-version: 24
+      - uses: ./.github/actions/cypress-binary
+      - run: pnpm e2e:storybook
   # Not a check: keeps the Cypress binary cached for master and 7.x PRs, only when its version changes
   cypress-cache:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
@@ -276,7 +295,7 @@ jobs:
             echo "no changesets present — nothing to validate"
           fi
   cleanup:
-    needs: [test, e2e-cli, e2e-ui]
+    needs: [test, e2e-cli, e2e-ui, e2e-storybook]
     if: ${{ always() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     name: Cleanup caches

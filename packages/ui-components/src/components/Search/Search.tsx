@@ -1,13 +1,16 @@
 import SearchMui from '@mui/icons-material/Search';
-import type { AutocompleteRenderGroupParams } from '@mui/material/Autocomplete';
+import type {
+  AutocompleteRenderGroupParams,
+  AutocompleteRenderInputParams,
+} from '@mui/material/Autocomplete';
 import ListSubheader from '@mui/material/ListSubheader';
-import { debounce } from 'lodash-es';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { useConfig, useSearch } from '../../';
 import { Route } from '../../utils';
+import { debounce } from '../../utils/debounce';
 import AutoComplete from './AutoComplete';
 import SearchItem, { ORIGIN_ICONS } from './SearchItem';
 import { StyledInputAdornment, StyledTextField } from './styles';
@@ -122,7 +125,7 @@ const Search: React.FC = () => {
 
   useEffect(() => {
     return () => {
-      debouncedFetch.cancel?.();
+      debouncedFetch.cancel();
       cancelAllSearchRequests();
     };
   }, [debouncedFetch, cancelAllSearchRequests]);
@@ -145,17 +148,20 @@ const Search: React.FC = () => {
     );
   };
 
-  const renderInput = (params) => {
+  const renderInput = (params: AutocompleteRenderInputParams) => {
     return (
       <StyledTextField
         {...params}
-        InputProps={{
-          ...params.InputProps,
-          startAdornment: (
-            <StyledInputAdornment position="start">
-              <SearchMui />
-            </StyledInputAdornment>
-          ),
+        slotProps={{
+          ...params.slotProps,
+          input: {
+            ...params.slotProps.input,
+            startAdornment: (
+              <StyledInputAdornment position="start">
+                <SearchMui />
+              </StyledInputAdornment>
+            ),
+          },
         }}
         label=""
         placeholder={t('search.packages')}

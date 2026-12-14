@@ -1,4 +1,17 @@
-import memoryStorage from 'localstorage-memory';
+// minimal in-memory stand-in for when localStorage is blocked or unavailable
+function createMemoryStorage(): Storage {
+  const items = new Map<string, string>();
+  return {
+    get length() {
+      return items.size;
+    },
+    clear: () => items.clear(),
+    getItem: (key) => items.get(key) ?? null,
+    key: (index) => [...items.keys()][index] ?? null,
+    removeItem: (key) => void items.delete(key),
+    setItem: (key, value) => void items.set(key, String(value)),
+  };
+}
 
 let storage: Storage;
 try {
@@ -7,7 +20,7 @@ try {
   storage = localStorage;
 } catch {
   // Fall back to memory storage if localStorage is not available
-  storage = memoryStorage;
+  storage = createMemoryStorage();
 }
 
 export function saveAuth(username: string, token: string): void {

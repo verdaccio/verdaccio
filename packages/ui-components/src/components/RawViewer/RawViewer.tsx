@@ -1,14 +1,13 @@
-import ReactJsonView from '@microlink/react-json-view';
 import CloseIcon from '@mui/icons-material/Close';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
-import { useTheme } from '@mui/material/styles';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { Theme } from '../../Theme';
+import type { PackageMetaInterface } from '../../types/packageMeta';
+import JsonTree from './JsonTree';
 
 export interface ViewerTitleProps {
   id: string;
@@ -44,26 +43,18 @@ const ViewerTitle = (props: ViewerTitleProps) => {
 type Props = {
   isOpen: boolean;
   onClose: () => void;
-  packageMeta: any;
+  packageMeta: PackageMetaInterface;
 };
 
 const RawViewer: React.FC<Props> = ({ isOpen = false, onClose, packageMeta }) => {
   const { t } = useTranslation();
-  const theme: Theme = useTheme();
   return (
     <Dialog data-testid={'rawViewer--dialog'} fullScreen={true} open={isOpen}>
       <ViewerTitle id="viewer-title" onClose={onClose}>
         {t('action-bar-action.raw-title', { package: packageMeta.latest.name })}
       </ViewerTitle>
       <DialogContent>
-        <ReactJsonView
-          collapseStringsAfterLength={200}
-          collapsed={2}
-          enableClipboard={true}
-          groupArraysAfterLength={10}
-          src={packageMeta as any}
-          theme={theme.palette.mode == 'light' ? 'bright:inverted' : 'bright'}
-        />
+        <JsonTree value={packageMeta} />
       </DialogContent>
     </Dialog>
   );

@@ -53,6 +53,18 @@ afterEach(() => {
 });
 
 describe('Storage.getRegistryKeys', () => {
+  test('keeps own keys first on an uplink collision and available during outages', async () => {
+    const { self, getRegistryKeys } = storageWith(
+      { npmjs: fakeUplink([key('own', 'different'), key('remote')]) },
+      proxyTo(['npmjs'])
+    );
+    self.signingKeys = [key('own'), key('previous')];
+    expect(await getRegistryKeys()).toEqual([key('own'), key('previous'), key('remote')]);
+    self.registryKeysCache = undefined;
+    self.uplinks.npmjs.getRegistryKeys.mockRejectedValue(new Error('offline'));
+    expect(await getRegistryKeys()).toEqual([key('own'), key('previous')]);
+  });
+
   test('merges the keys of every uplink by key id, first uplink wins on a conflict', async () => {
     const { getRegistryKeys } = storageWith(
       {

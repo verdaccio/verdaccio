@@ -1,4 +1,3 @@
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useCallback, useRef } from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../providers/AuthProvider';
 import { authErrorMessage } from '../../providers/AuthProvider/utils';
 import type { LoginFormValues } from '../../utils/schemas';
-import { loginSchema } from '../../utils/schemas';
 
 type Options = {
   onSuccess?: () => void;
@@ -20,7 +18,6 @@ export function useLoginForm({ onSuccess }: Options = {}): UseFormReturn<LoginFo
 
   const form = useForm<LoginFormValues>({
     mode: 'onChange',
-    resolver: yupResolver(loginSchema),
   });
 
   const { setError } = form;

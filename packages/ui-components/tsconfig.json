@@ -7,7 +7,7 @@
     "resolveJsonModule": true,
     "sourceMap": true,
     "outDir": "./build",
-    "preserveSymlinks": true,
+    "preserveSymlinks": false,
     "jsx": "react",
     "allowJs": true,
     "types": ["node"]

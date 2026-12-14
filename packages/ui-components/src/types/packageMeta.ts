@@ -48,10 +48,16 @@ export type Latest = {
   type?: ModuleType;
   types?: string;
   description?: string;
-  funding?: Funding;
+  // npm accepts a url string, an object, or a list of either
+  funding?: string | Funding | (string | Funding)[];
   maintainers?: Developer[];
   contributors?: Developer[];
   keywords?: string | string[];
+  dependencies?: PackageDependencies;
+  devDependencies?: PackageDependencies;
+  peerDependencies?: PackageDependencies;
+  optionalDependencies?: PackageDependencies;
+  bundleDependencies?: string[];
 };
 
 export interface PackageMetaInterface {
