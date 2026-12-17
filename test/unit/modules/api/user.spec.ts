@@ -163,6 +163,59 @@ describe('token', () => {
       }
     );
 
+    test.each([['user.yaml'], ['user.jwt.yaml']])(
+      'should return 401 when basic credentials are invalid for %s',
+      async (conf) => {
+        const app = await initializeServer(conf);
+        const basicToken = Buffer.from('admin:admin').toString('base64');
+        const response = await supertest(app)
+          .get('/-/user/org.couchdb.user:admin')
+          .set(HEADERS.AUTHORIZATION, `Basic ${basicToken}`)
+          .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_CHARSET)
+          .expect(HTTP_STATUS.UNAUTHORIZED);
+        expect(response.body.error).toBe(API_ERROR.BAD_USERNAME_PASSWORD);
+      }
+    );
+
+    test.each([['user.yaml'], ['user.jwt.yaml']])(
+      'should return 401 when the bearer token is invalid for %s',
+      async (conf) => {
+        const app = await initializeServer(conf);
+        const response = await supertest(app)
+          .get('/-/user/org.couchdb.user:admin')
+          .set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, 'invalidToken'))
+          .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_CHARSET)
+          .expect(HTTP_STATUS.UNAUTHORIZED);
+        expect(response.body.error).toBe(API_ERROR.BAD_USERNAME_PASSWORD);
+      }
+    );
+
+    test.each([['user.yaml'], ['user.jwt.yaml']])(
+      'should not report an authenticated user without credentials for %s',
+      async (conf) => {
+        const app = await initializeServer(conf);
+        const response = await supertest(app)
+          .get('/-/user/org.couchdb.user:admin')
+          .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_CHARSET)
+          .expect(HTTP_STATUS.OK);
+        expect(response.body.ok).toBe(false);
+      }
+    );
+
+    test.each([['user.yaml'], ['user.jwt.yaml']])(
+      'should verify a user with valid basic credentials for %s',
+      async (conf) => {
+        const app = await initializeServer(conf);
+        await createUser(app, 'jota', 'secretPass');
+        const basicToken = Buffer.from('jota:secretPass').toString('base64');
+        const response = await supertest(app)
+          .get('/-/user/org.couchdb.user:jota')
+          .set(HEADERS.AUTHORIZATION, `Basic ${basicToken}`)
+          .expect(HTTP_STATUS.OK);
+        expect(response.body.ok).toBe("you are authenticated as 'jota'");
+      }
+    );
+
     test.each([['user.yaml'], ['user.jwt.yaml']])('should logout user', async (conf) => {
       const app = await initializeServer(conf);
       const credentials = { name: 'jota', password: 'secretPass' };
