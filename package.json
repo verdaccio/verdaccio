@@ -161,7 +161,7 @@
   },
   "preferGlobal": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=22 <26 || >=26.15.1"
   },
   "packageManager": "yarn@4.19.0",
   "collective": {
