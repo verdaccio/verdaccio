@@ -1,5 +1,13 @@
 # @verdaccio/core
 
+## 9.0.0-next-9.50
+
+### Patch Changes
+
+- 9ada3b9: Verdaccio now ships a smaller manifest viewer and no longer depends directly on Lodash.
+  
+  The registry uses native JavaScript and shared core utilities to merge configuration and plugin settings. The web UI loads the JSON tree on demand, keeps large version lists collapsed and lets you copy individual values or the entire manifest. No configuration changes or migration are required.
+
 ## 9.0.0-next-9.49
 
 No changes in this release.
