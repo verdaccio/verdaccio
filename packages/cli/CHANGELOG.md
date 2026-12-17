@@ -1,5 +1,17 @@
 # @verdaccio/cli
 
+## 9.0.0-next-9.50
+
+### Patch Changes
+
+- Updated dependencies [00040af]
+- Updated dependencies [9ada3b9]
+  - @verdaccio/logger@9.0.0-next-9.50
+  - @verdaccio/config@9.0.0-next-9.50
+  - @verdaccio/core@9.0.0-next-9.50
+  - @verdaccio/node-api@9.0.0-next-9.50
+  - @verdaccio/server@9.0.0-next-9.50
+
 ## 9.0.0-next-9.49
 
 ### Patch Changes
