@@ -1,5 +1,15 @@
 # @verdaccio/auth
 
+## 9.0.0-next-9.51
+
+### Patch Changes
+
+- @verdaccio/config@9.0.0-next-9.51
+  - @verdaccio/core@9.0.0-next-9.51
+  - @verdaccio/loaders@9.0.0-next-9.51
+  - verdaccio-htpasswd@14.0.0-next-9.51
+  - @verdaccio/signature@9.0.0-next-9.51
+
 ## 9.0.0-next-9.50
 
 ### Patch Changes
