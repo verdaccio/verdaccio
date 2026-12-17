@@ -12,6 +12,17 @@ import type { ConfigAudit } from './types';
 // FUTURE: we should be able to overwrite this
 export const REGISTRY_DOMAIN = 'https://registry.npmjs.org';
 
+// Enumerated, not matched by prefix: the client's credentials and arbitrary npm-* headers stay here.
+const FORWARDED_HEADERS = new Set([
+  'accept',
+  'accept-language',
+  'user-agent',
+  'npm-command',
+  'npm-in-ci',
+  'npm-scope',
+  'npm-session',
+]);
+
 export default class ProxyAudit
   extends pluginUtils.Plugin<ConfigAudit>
   implements pluginUtils.ExpressMiddleware<ConfigAudit, {}, Auth>
@@ -34,9 +45,14 @@ export default class ProxyAudit
       req: Request,
       res: Response & { report_error?: Function }
     ): Promise<void> => {
-      const headers = req.headers;
-
+      const headers: Record<string, string | string[] | undefined> = {};
+      for (const [key, value] of Object.entries(req.headers)) {
+        if (FORWARDED_HEADERS.has(key)) {
+          headers[key] = value;
+        }
+      }
       headers['host'] = 'registry.npmjs.org';
+      headers['content-type'] = 'application/json';
       headers['content-encoding'] = 'gzip,deflate,br';
 
       let requestOptions: any = {
