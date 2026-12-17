@@ -1,5 +1,16 @@
 # @verdaccio/auth
 
+## 8.1.10
+
+### Patch Changes
+
+- Updated dependencies [a0e295d]
+  - @verdaccio/config@8.4.3
+  - @verdaccio/loaders@8.1.10
+  - verdaccio-htpasswd@13.1.10
+  - @verdaccio/signature@8.1.10
+  - @verdaccio/core@8.4.3
+
 ## 8.1.9
 
 ### Patch Changes

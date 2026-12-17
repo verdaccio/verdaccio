@@ -1,5 +1,11 @@
 # Change Log
 
+## 13.1.10
+
+### Patch Changes
+
+- @verdaccio/core@8.4.3
+
 ## 13.1.9
 
 ### Patch Changes

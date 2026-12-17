@@ -1,5 +1,13 @@
 # @verdaccio/e2e-auth-memory
 
+## 1.0.16
+
+### Patch Changes
+
+- @verdaccio/e2e-shared@1.0.16
+  - verdaccio-auth-memory@13.1.10
+  - @verdaccio/core@8.4.3
+
 ## 1.0.15
 
 ### Patch Changes

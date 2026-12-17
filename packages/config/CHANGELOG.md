@@ -1,5 +1,12 @@
 # @verdaccio/config
 
+## 8.4.3
+
+### Patch Changes
+
+- a0e295d: Fix a `TypeError` when the default configuration file is created with `XDG_CONFIG_HOME` set while `HOME` and `XDG_DATA_HOME` are undefined. The storage location is left at its default in that case.
+- @verdaccio/core@8.4.3
+
 ## 8.4.2
 
 ### Patch Changes
