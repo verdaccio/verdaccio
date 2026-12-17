@@ -63,6 +63,21 @@ describe('config-path', () => {
         );
       });
 
+      test('XDG_CONFIG_HOME is defined and neither HOME nor XDG_DATA_HOME are', () => {
+        statSyncMock.mockReturnValue(fakeStats);
+        mkdirSyncMock.mockReturnValue(true);
+        writeFileSyncMock.mockReturnValue(undefined);
+        vi.stubEnv('XDG_CONFIG_HOME', '/home/user');
+        vi.stubEnv('XDG_DATA_HOME', undefined);
+        vi.stubEnv('HOME', undefined);
+
+        expect(findConfigFile()).toEqual(platformPath('/home/user/verdaccio/config.yaml'));
+        expect(writeFileSyncMock).toHaveBeenCalledWith(
+          platformPath('/home/user/verdaccio/config.yaml'),
+          expect.stringMatching(/^storage: \.\/storage$/m)
+        );
+      });
+
       test('with HOME if directory exist but config file is missing', () => {
         // mock
         statSyncMock.mockReturnValue(fakeStats);
