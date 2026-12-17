@@ -1,5 +1,16 @@
 # Change Log
 
+## 4.1.12
+
+### Patch Changes
+
+- Updated dependencies [a0e295d]
+  - @verdaccio/config@8.4.3
+  - @verdaccio/auth@8.1.10
+  - @verdaccio/middleware@8.2.4
+  - @verdaccio/core@8.4.3
+  - @verdaccio/logger@8.1.10
+
 ## 4.1.11
 
 ### Patch Changes

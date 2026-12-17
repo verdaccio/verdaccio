@@ -1,5 +1,12 @@
 # @verdaccio/hooks
 
+## 8.1.11
+
+### Patch Changes
+
+- @verdaccio/core@8.4.3
+  - @verdaccio/logger@8.1.10
+
 ## 8.1.10
 
 ### Patch Changes

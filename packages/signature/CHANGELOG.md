@@ -1,5 +1,13 @@
 # @verdaccio/signature
 
+## 8.1.10
+
+### Patch Changes
+
+- Updated dependencies [a0e295d]
+  - @verdaccio/config@8.4.3
+  - @verdaccio/core@8.4.3
+
 ## 8.1.9
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # Change Log
 
+## 13.1.11
+
+### Patch Changes
+
+- 36e1717: Forward only audit-safe request headers to registry.npmjs.org, so client credentials (authorization, cookie, proxy-authorization, npm-otp and arbitrary npm-prefixed headers) are not relayed upstream.
+- Updated dependencies [a0e295d]
+  - @verdaccio/config@8.4.3
+  - @verdaccio/core@8.4.3
+
 ## 13.1.10
 
 ### Patch Changes

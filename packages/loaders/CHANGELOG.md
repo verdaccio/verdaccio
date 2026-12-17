@@ -1,5 +1,11 @@
 # @verdaccio/loaders
 
+## 8.1.10
+
+### Patch Changes
+
+- @verdaccio/core@8.4.3
+
 ## 8.1.9
 
 ### Patch Changes
