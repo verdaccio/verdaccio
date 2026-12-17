@@ -1,5 +1,17 @@
 # @verdaccio/api
 
+## 9.0.0-next-9.51
+
+### Patch Changes
+
+- @verdaccio/config@9.0.0-next-9.51
+  - @verdaccio/core@9.0.0-next-9.51
+  - @verdaccio/auth@9.0.0-next-9.51
+  - @verdaccio/hooks@9.0.0-next-9.51
+  - @verdaccio/middleware@9.0.0-next-9.51
+  - @verdaccio/store@9.0.0-next-9.51
+  - @verdaccio/logger@9.0.0-next-9.51
+
 ## 9.0.0-next-9.50
 
 ### Patch Changes
