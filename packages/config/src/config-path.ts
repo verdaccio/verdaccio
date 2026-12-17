@@ -105,8 +105,9 @@ function updateStorageLinks(configLocation: SetupDirectory, defaultConfig: strin
   // files should be stored, If $XDG_DATA_HOME is either not set or empty, a default
   // equal to $HOME/.local/share should be used.
   let dataDir =
-    process.env.XDG_DATA_HOME || path.join(process.env.HOME as string, '.local', 'share');
-  if (folderExists(dataDir)) {
+    process.env.XDG_DATA_HOME ||
+    (process.env.HOME && path.join(process.env.HOME, '.local', 'share'));
+  if (dataDir && folderExists(dataDir)) {
     debug(`previous storage located`);
     debug(`update storage links to %s`, dataDir);
     dataDir = path.resolve(path.join(dataDir, pkgJSON.name, 'storage'));
