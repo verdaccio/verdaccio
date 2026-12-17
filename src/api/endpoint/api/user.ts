@@ -22,9 +22,22 @@ export default function (route: Router, auth: Auth, config: Config): void {
     '/-/user/:org_couchdb_user',
     rateLimit(config?.userRateLimit),
     function (req: $RequestExtend, res: Response, next: $NextFunctionVer): void {
+      const name = req.remote_user?.name;
+      if (typeof name !== 'string' || name === '') {
+        if (req.remote_user?.error === API_ERROR.BAD_AUTH_HEADER) {
+          return next(ErrorCode.getBadRequest(API_ERROR.BAD_AUTH_HEADER));
+        }
+        // the auth middleware keeps rejected credentials as an anonymous user
+        if (req.remote_user?.error || req.headers.authorization) {
+          return next(ErrorCode.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));
+        }
+        res.status(HTTP_STATUS.OK);
+        return next({ ok: false });
+      }
+
       res.status(HTTP_STATUS.OK);
       next({
-        ok: getAuthenticatedMessage(req.remote_user.name),
+        ok: getAuthenticatedMessage(name),
       });
     }
   );
