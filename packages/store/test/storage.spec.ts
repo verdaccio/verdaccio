@@ -3133,6 +3133,62 @@ describe('storage', () => {
       // readme should be stripped from package list results
       expect(response[0].readme).toEqual('');
     });
+
+    const createStorageWithPackage = async (name: string) => {
+      const config = new Config(
+        configExample({
+          ...getDefaultConfig(),
+          storage: generateRandomStorage(),
+          publish: { allow_offline: true },
+        })
+      );
+      const req = httpMocks.createRequest({
+        method: 'GET',
+        connection: { remoteAddress: fakeHost },
+        headers: {
+          host: 'host',
+        },
+        url: '/',
+      });
+      const storage = new Storage(config, logger);
+      await storage.init(config);
+      const ac = new AbortController();
+      await storage.updateManifest(generatePackageMetadata(name), {
+        signal: ac.signal,
+        name,
+        uplinksLook: false,
+        requestOptions: {
+          headers: req.headers as any,
+          protocol: req.protocol,
+          host: req.get('host') as string,
+        },
+      });
+      return storage;
+    };
+
+    test('skips a name whose package is gone and returns the others', async () => {
+      const storage = await createStorageWithPackage('real-pkg');
+      vi.spyOn(storage.localStorage.getStoragePlugin(), 'get').mockResolvedValue([
+        'ghost-pkg',
+        'real-pkg',
+      ]);
+      const warn = vi.spyOn(storage.logger, 'warn');
+
+      const response = await storage.getLocalDatabase();
+
+      expect(response.map((version) => version.name)).toEqual(['real-pkg']);
+      expect(warn).toHaveBeenCalledWith(
+        expect.objectContaining({ packageName: 'ghost-pkg' }),
+        expect.any(String)
+      );
+    });
+
+    test('fails when a listed package cannot be read for any other reason', async () => {
+      const storage = await createStorageWithPackage('real-pkg');
+      vi.spyOn(storage, 'getPackageLocalMetadata').mockRejectedValue(errorUtils.getInternalError());
+
+      await expect(storage.getLocalDatabase()).rejects.toThrow();
+    });
   });
 
   describe('tokens', () => {
