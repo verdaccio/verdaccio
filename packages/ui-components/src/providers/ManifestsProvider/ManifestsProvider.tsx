@@ -25,7 +25,7 @@ export interface ManifestWeb extends Omit<Manifest, 'time' | 'author'> {
   time: string;
   author: Author;
   version: string;
-  dist: Dist;
+  dist?: Dist;
 }
 
 export const ManifestsContext = createContext<Partial<ManifestsContextProps>>({});

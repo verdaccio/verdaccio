@@ -68,6 +68,32 @@ describe('LocalMemory', () => {
       });
     });
 
+    test('distinguishes cached manifests, private packages and lookups without a write', async () => {
+      const storage = new LocalMemory({}, getDefaultConfig());
+      const name = '@scope/cached';
+      storage.getPackageStorage('missing');
+      const handler = storage.getPackageStorage(name);
+      await handler.savePackage(name, { ...pkgExample, name });
+      await storage.add('published');
+      const query = { text: '', quality: 1, popularity: 1, maintenance: 1 };
+      expect(await storage.get()).toEqual(['published']);
+      expect(await storage.search(query)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            package: { name },
+            verdaccioPrivate: false,
+            verdaccioPkgCached: true,
+          }),
+          expect.objectContaining({ package: { name: 'published' }, verdaccioPrivate: true }),
+        ])
+      );
+      await storage.add(name);
+      expect(await storage.search(query)).toHaveLength(2);
+      await storage.remove(name);
+      await handler.removePackage(name);
+      expect(await storage.search(query)).toHaveLength(1);
+    });
+
     test('should search for packages by substring', async () => {
       const localMemory = new LocalMemory({}, { ...getDefaultConfig(), config });
       await localMemory.add('alpha');

@@ -51,7 +51,6 @@ import type {
   Author,
   Config,
   DistFile,
-  GenericBody,
   Logger,
   Manifest,
   MergeTags,
@@ -65,6 +64,8 @@ import type {
 import type { PublishOptions, UpdateManifestOptions } from '.';
 import { cleanUpReadme, isDeprecatedManifest, tagVersion, tagVersionNext } from '.';
 import { type Filters, applyManifestFilters, loadFilterPlugins } from './filter-pipeline';
+import { CachedPackages, type PackageSummary } from './features/cached-packages';
+import { listedVersion } from './lib/listed-version';
 import { isPublishablePackage } from './lib/publish-utils';
 import {
   type RegistrySigner,
@@ -142,6 +143,8 @@ class Storage {
   private searchService: Search;
   private stageStorage: StageStorage | null = null;
   private tarballMetadata: TarballMetadataService | null = null;
+  private cachedPackages?: CachedPackages;
+
   public constructor(config: Config, logger: Logger) {
     this.config = config;
     this.logger = logger.child({ module: 'storage' });
@@ -826,26 +829,24 @@ class Storage {
       debug('get local database %o', pkg);
       const manifest = await this.getPackageLocalMetadata(pkg);
       const [filteredManifest] = await this.applyFilters(manifest);
-      const latest = filteredManifest[DIST_TAGS].latest;
-      if (latest && filteredManifest.versions[latest]) {
-        const version: Version = filteredManifest.versions[latest];
-        const timeList = filteredManifest.time as GenericBody;
-        const time = timeList[latest];
-        // @ts-ignore
-        version.time = time;
-
-        // Add for stars api
-        // @ts-ignore
-        version.users = filteredManifest.users;
-        // Remove readmes for packages list (which might exist with keep_readmes config)
-        version.readme = '';
-
+      const version = listedVersion(filteredManifest);
+      if (version) {
         packages.push(version);
       } else {
         this.logger.warn({ package: pkg }, 'package @{package} does not have a "latest" tag?');
       }
     }
     return packages;
+  }
+
+  /** Returns cached package names before access checks, or an empty list when the feature is disabled. */
+  public async getCachedPackageNames(): Promise<readonly string[]> {
+    return this.cachedPackages?.getNames() ?? [];
+  }
+
+  /** Returns filtered summaries for names the caller has authorized. Disabled registries return an empty list. */
+  public async getCachedPackagesSummaries(names: readonly string[]): Promise<PackageSummary[]> {
+    return this.cachedPackages?.getSummaries(names) ?? [];
   }
 
   public saveToken(token: Token): Promise<any> {
@@ -911,6 +912,9 @@ class Storage {
       debug('local init storage initialized');
       await this.localStorage.getSecret(config);
       debug('local storage secret initialized');
+      if (config.flags?.cachedPackages === true) {
+        this.cachedPackages = new CachedPackages(this.localStorage.getStoragePlugin(), this);
+      }
     } else {
       debug('storage has been already initialized');
     }
@@ -1113,6 +1117,8 @@ class Storage {
       // remove package.json
       debug('remove package.json');
       await storage.deletePackage(STORAGE.PACKAGE_FILE_NAME);
+      // the manifest is gone even when the folder cleanup below fails
+      this.cachedPackages?.forget(pkgName);
       // remove folder
       debug('remove package folder');
       await storage.removePackage(pkgName);
@@ -2060,6 +2066,7 @@ class Storage {
       try {
         debug('%s add on database', name);
         await this.localStorage.getStoragePlugin().add(name);
+        this.cachedPackages?.forget(name);
         this.logger.debug({ name, version }, 'version @{version} added to database for @{name}');
       } catch (err: any) {
         throw errorUtils.getBadData(err.message);
@@ -2105,6 +2112,7 @@ class Storage {
 
     try {
       await storage.createPackage(name, packageData);
+      this.cachedPackages?.forget(name);
       this.logger.info({ name }, 'created new package @{name}');
       return;
     } catch (err: any) {
@@ -2172,6 +2180,7 @@ class Storage {
       throw errorUtils.getBadData();
     }
     await storage.savePackage(name, this.setDefaultRevision(json));
+    await this.cachedPackages?.remember(name, json);
   }
 
   /**
