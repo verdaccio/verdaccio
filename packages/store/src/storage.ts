@@ -824,7 +824,21 @@ class Storage {
     const packages: Version[] = [];
     for (const pkg of database) {
       debug('get local database %o', pkg);
-      const manifest = await this.getPackageLocalMetadata(pkg);
+      let manifest: Manifest;
+      try {
+        manifest = await this.getPackageLocalMetadata(pkg);
+      } catch (err: any) {
+        // a name the plugin still lists after the package is gone is skipped;
+        // any other read error fails the request instead of returning a partial list
+        if (err?.status !== HTTP_STATUS.NOT_FOUND) {
+          throw err;
+        }
+        this.logger.warn(
+          { packageName: pkg },
+          'package @{packageName} listed by the storage plugin was not found, skipping it'
+        );
+        continue;
+      }
       const [filteredManifest] = await this.applyFilters(manifest);
       const latest = filteredManifest[DIST_TAGS].latest;
       if (latest && filteredManifest.versions[latest]) {
