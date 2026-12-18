@@ -171,13 +171,17 @@ export default function stage(
         const abort = new AbortController();
         req.on('aborted', () => abort.abort());
 
+        const access = validationUtils.validateAccess(manifest.access);
+        if (!access) {
+          return next(errorUtils.getBadRequest(API_ERROR.INVALID_ACCESS_LEVEL));
+        }
         const record = await stageStorage.add(
           {
             packageName,
             version,
             tag: Object.keys(manifest['dist-tags'] ?? {})[0] ?? 'latest',
             actor: username,
-            access: manifest.access === 'private' ? 'private' : 'public',
+            access,
             shasum: cryptoUtils.createTarballHash().update(tarball).digest('hex'),
             tarballFilename: attachmentName.split('/').pop() as string,
             // the tarball lives next to the record, not inlined as base64
