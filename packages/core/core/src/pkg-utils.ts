@@ -49,7 +49,7 @@ export function getLatest(pkg: Manifest): string {
   }
 
   const versions: string[] = semverSort(listVersions);
-  const latest: string | undefined = pkg[DIST_TAGS]?.latest ? pkg[DIST_TAGS].latest : versions[0];
+  const latest: string | undefined = pkg[DIST_TAGS]?.latest ? pkg[DIST_TAGS].latest : versions[versions.length - 1];
 
   return latest;
 }
