@@ -28,7 +28,7 @@
     "@vitejs/plugin-react": "6.1.2",
     "country-flag-icons": "1.6.20",
     "cross-env": "10.1.0",
-    "i18next": "27.2.11",
+    "i18next": "27.2.12",
     "mutationobserver-shim": "0.3.7",
     "react": "19.3.1",
     "react-dom": "19.3.1",
