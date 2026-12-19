@@ -48,10 +48,17 @@ export function getLatest(pkg: Manifest): string {
     throw Error('cannot get lastest version of none');
   }
 
-  const versions: string[] = semverSort(listVersions);
-  const latest: string | undefined = pkg[DIST_TAGS]?.latest ? pkg[DIST_TAGS].latest : versions[versions.length - 1];
+  if (pkg[DIST_TAGS]?.latest) {
+    return pkg[DIST_TAGS].latest;
+  }
 
-  return latest;
+  // semverSort drops invalid versions, so the sorted list can be empty.
+  const versions: string[] = semverSort(listVersions);
+  if (versions.length < 1) {
+    throw Error('cannot get latest version: no valid semver versions');
+  }
+
+  return versions[versions.length - 1];
 }
 
 /**
