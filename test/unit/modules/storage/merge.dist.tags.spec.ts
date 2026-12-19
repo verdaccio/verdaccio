@@ -24,6 +24,42 @@ describe('Storage._merge_versions versions', () => {
     });
   });
 
+  test('copies a deprecation from the uplink onto a cached version', () => {
+    const pkg: any = {
+      versions: {
+        '1.0.0': { version: '1.0.0' },
+        '1.1.0': { version: '1.1.0', deprecated: 'local' },
+      },
+      'dist-tags': {},
+    };
+
+    mergeVersions(pkg, {
+      versions: {
+        '1.0.0': { version: '1.0.0', deprecated: 'use bar instead' },
+        '1.1.0': { version: '1.1.0', deprecated: 'from uplink' },
+      },
+      'dist-tags': {},
+    } as any);
+
+    assert.equal(pkg.versions['1.0.0'].deprecated, 'use bar instead');
+    assert.equal(pkg.versions['1.1.0'].deprecated, 'from uplink');
+  });
+
+  test('keeps a local deprecation when the uplink has none', () => {
+    const pkg: any = {
+      versions: { '1.0.0': { version: '1.0.0', deprecated: 'local' } },
+      'dist-tags': {},
+    };
+
+    mergeVersions(pkg, {
+      versions: { '1.0.0': { version: '1.0.0' }, '1.1.0': { version: '1.1.0', deprecated: '' } },
+      'dist-tags': {},
+    } as any);
+
+    assert.equal(pkg.versions['1.0.0'].deprecated, 'local');
+    assert.equal(pkg.versions['1.1.0'].deprecated, '');
+  });
+
   test('dist-tags - compat', () => {
     let pkg = {
       versions: {},

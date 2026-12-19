@@ -16,9 +16,12 @@ import { DIST_TAGS } from './constants';
 export function mergeVersions(local: Package, up: Package) {
   // copy new versions to a cache
   // NOTE: if a certain version was updated, we can't refresh it reliably
+  // however, we can refresh the deprecated status
   for (const i in up.versions) {
     if (_.isNil(local.versions[i])) {
       local.versions[i] = up.versions[i];
+    } else if (up.versions[i]?.deprecated) {
+      local.versions[i].deprecated = up.versions[i].deprecated;
     }
   }
 
