@@ -2990,6 +2990,34 @@ describe('storage', () => {
         expect((response as Manifest).name).toEqual(fooManifest.name);
         expect((response as Manifest)[DIST_TAGS].latest).toEqual('8.0.0');
       });
+      test('should refresh the deprecation of a cached version deprecated on the uplink', async () => {
+        const config = getConfig('syncSingleUplinksMetadata.yaml');
+        const storage = new Storage(config, logger);
+        await storage.init(config);
+        nock('https://fake.verdaccio.org')
+          .get('/foo')
+          .reply(200, generateRemotePackageMetadata('foo', '1.0.0'));
+        await storage.syncUplinksMetadata('foo', null, { retry: { limit: 0 } });
+        const cached = await storage.getPackageLocalMetadata('foo');
+        expect(cached.versions['1.0.0'].deprecated).toBeUndefined();
+
+        const deprecated = generateRemotePackageMetadata('foo', '1.0.0');
+        deprecated.versions['1.0.0'].deprecated = 'use bar instead';
+        nock('https://fake.verdaccio.org').get('/foo').reply(200, deprecated);
+        MockDate.set(Date.now() + 10 * 60 * 1000);
+        try {
+          const [response] = await storage.syncUplinksMetadata('foo', cached, {
+            retry: { limit: 0 },
+          });
+
+          expect((response as Manifest).versions['1.0.0'].deprecated).toEqual('use bar instead');
+          const stored = await storage.getPackageLocalMetadata('foo');
+          expect(stored.versions['1.0.0'].deprecated).toEqual('use bar instead');
+        } finally {
+          MockDate.reset();
+        }
+      });
+
       test.todo('should handle double proxy with last one success');
     });
 

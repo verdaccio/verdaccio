@@ -2609,6 +2609,16 @@ class Storage {
             }
           }
         }
+      } else if (
+        remoteManifest.versions[versionId].deprecated &&
+        remoteManifest.versions[versionId].deprecated !==
+          cacheManifest.versions[versionId].deprecated
+      ) {
+        // a removed message is not synced: it looks the same as a version deprecated only locally
+        debug('deprecation of %o updated from upstream', versionId);
+        cacheManifest.versions[versionId].deprecated =
+          remoteManifest.versions[versionId].deprecated;
+        change = true;
       }
     }
     if (newVersions > 0) {
