@@ -26,6 +26,50 @@ describe('pkg-utils', () => {
     ).toBe('1.0.0');
   });
 
+  test('getLatest falls back to the newest version when dist-tags.latest is absent', () => {
+    expect(
+      pkgUtils.getLatest({
+        versions: {
+          // @ts-expect-error
+          '1.0.0': {},
+          // @ts-expect-error
+          '2.0.0': {},
+          // @ts-expect-error
+          '3.0.0': {},
+        },
+        [DIST_TAGS]: {
+          next: '3.0.0',
+        },
+      })
+    ).toBe('3.0.0');
+  });
+
+  test('getLatest fails if no version is valid semver and dist-tags.latest is absent', () => {
+    expect(() =>
+      pkgUtils.getLatest({
+        versions: {
+          // @ts-expect-error
+          'not-a-version': {},
+        },
+        [DIST_TAGS]: {},
+      })
+    ).toThrow('cannot get latest version: no valid semver versions');
+  });
+
+  test('getLatest returns dist-tags.latest even when no version is valid semver', () => {
+    expect(
+      pkgUtils.getLatest({
+        versions: {
+          // @ts-expect-error
+          'not-a-version': {},
+        },
+        [DIST_TAGS]: {
+          latest: 'not-a-version',
+        },
+      })
+    ).toBe('not-a-version');
+  });
+
   test('semverSort', () => {
     expect(pkgUtils.semverSort(['1.2.3', '1.2', '1.2.3a', '1.2.3c', '1.2.3-b'])).toStrictEqual([
       '1.2.3a',
