@@ -2354,16 +2354,19 @@ class Storage {
 
     const failures: UplinkFailure[] = [];
     let syncedUplinkName: string | undefined;
+    let uplinkDeprecations: Record<string, string> = {};
     // we resolve uplinks async in series, first come first serve
     for (const uplink of upLinks) {
       try {
         const tempManifest =
           localManifest == null ? generatePackageTemplate(name) : { ...localManifest };
-        syncManifest = await this.mergeCacheRemoteMetadata(
+        const merged = await this.mergeCacheRemoteMetadata(
           this.uplinks[uplink],
           tempManifest,
           options
         );
+        syncManifest = merged.manifest;
+        uplinkDeprecations = merged.deprecations;
         debug('syncing on uplink %o', syncManifest.name);
         if (syncManifest != null) {
           found = true;
@@ -2382,6 +2385,7 @@ class Storage {
           typeof etag === 'string'
         ) {
           syncManifest = updateUpLinkMetadata(uplinkName, localManifest, etag);
+          uplinkDeprecations = {};
           localManifest = syncManifest;
           found = true;
           syncedUplinkName = uplinkName;
@@ -2396,7 +2400,12 @@ class Storage {
 
     if (found && syncManifest !== null) {
       // updates the local cache manifest with fresh data
-      const manifest = await this.updateVersionsNext(name, syncManifest, syncedUplinkName);
+      const manifest = await this.updateVersionsNext(
+        name,
+        syncManifest,
+        syncedUplinkName,
+        uplinkDeprecations
+      );
       return { manifest, failures, hasUplinks: true };
     }
     return { manifest: found ? localManifest : null, failures, hasUplinks: true };
@@ -2412,13 +2421,14 @@ class Storage {
    * @param uplink uplink instance
    * @param cachedManifest the local cached manifest
    * @param options options
-   * @returns Returns a promise that resolves with the merged manifest.
+   * @returns Returns a promise that resolves with the merged manifest and the deprecation
+   * messages the uplink itself reported, which the merge cannot tell apart from the cached ones.
    */
   private async mergeCacheRemoteMetadata(
     uplink: IProxy,
     cachedManifest: Manifest,
     options: Partial<ISyncUplinksOptions>
-  ): Promise<Manifest> {
+  ): Promise<{ manifest: Manifest; deprecations: Record<string, string> }> {
     // we store which uplink is updating the manifest
     const upLinkMeta = cachedManifest._uplinks[uplink.uplinkName];
     let _cacheManifest = { ...cachedManifest };
@@ -2429,7 +2439,7 @@ class Storage {
       // we check the uplink cache is fresh
       if (fetched && Date.now() - fetched < uplink.maxage) {
         debug('returning cached manifest for %o', uplink.uplinkName);
-        return cachedManifest;
+        return { manifest: cachedManifest, deprecations: {} };
       }
     }
 
@@ -2442,6 +2452,14 @@ class Storage {
       _cacheManifest.name,
       remoteOptions
     );
+
+    const deprecations: Record<string, string> = {};
+    for (const versionId in remoteManifest.versions) {
+      const deprecated = remoteManifest.versions[versionId].deprecated;
+      if (deprecated) {
+        deprecations[versionId] = deprecated;
+      }
+    }
 
     try {
       _cacheManifest = validationUtils.normalizeMetadata(_cacheManifest, _cacheManifest.name);
@@ -2470,7 +2488,7 @@ class Storage {
           uplink.uplinkName
         );
       }
-      return _cacheManifest;
+      return { manifest: _cacheManifest, deprecations };
     } catch (err: any) {
       this.logger.error({ err }, 'package.json merge has failed @{!err?.message}\n@{err.stack}');
       throw err;
@@ -2561,7 +2579,8 @@ class Storage {
   public async updateVersionsNext(
     name: string,
     remoteManifest: Manifest,
-    uplinkName?: string
+    uplinkName?: string,
+    uplinkDeprecations: Record<string, string> = {}
   ): Promise<Manifest> {
     debug(`updating versions for package %o`, name);
     const cacheManifest: Manifest = await this.readCreatePackage(name);
@@ -2610,14 +2629,14 @@ class Storage {
           }
         }
       } else if (
-        remoteManifest.versions[versionId].deprecated &&
-        remoteManifest.versions[versionId].deprecated !==
-          cacheManifest.versions[versionId].deprecated
+        uplinkDeprecations[versionId] &&
+        uplinkDeprecations[versionId] !== cacheManifest.versions[versionId].deprecated
       ) {
-        // a removed message is not synced: it looks the same as a version deprecated only locally
+        // only a message the uplink reported is applied: the one in remoteManifest may be a
+        // stale copy of the cache read before this update, and must not undo a newer local edit.
+        // A removed message is not synced: it looks the same as a version deprecated only locally
         debug('deprecation of %o updated from upstream', versionId);
-        cacheManifest.versions[versionId].deprecated =
-          remoteManifest.versions[versionId].deprecated;
+        cacheManifest.versions[versionId].deprecated = uplinkDeprecations[versionId];
         change = true;
       }
     }

@@ -3018,6 +3018,32 @@ describe('storage', () => {
         }
       });
 
+      test('should not restore a deprecation removed locally while the uplink was refreshed', async () => {
+        const config = getConfig('syncSingleUplinksMetadata.yaml');
+        const storage = new Storage(config, logger);
+        await storage.init(config);
+        nock('https://fake.verdaccio.org')
+          .get('/foo')
+          .reply(200, generateRemotePackageMetadata('foo', '1.0.0'));
+        await storage.syncUplinksMetadata('foo', null, { retry: { limit: 0 } });
+        // the copy read before the uplink request still holds a message the stored manifest lost
+        const stale = JSON.parse(JSON.stringify(await storage.getPackageLocalMetadata('foo')));
+        stale.versions['1.0.0'].deprecated = 'use bar instead';
+
+        nock('https://fake.verdaccio.org')
+          .get('/foo')
+          .reply(200, generateRemotePackageMetadata('foo', '1.0.0'));
+        MockDate.set(Date.now() + 10 * 60 * 1000);
+        try {
+          await storage.syncUplinksMetadata('foo', stale, { retry: { limit: 0 } });
+
+          const stored = await storage.getPackageLocalMetadata('foo');
+          expect(stored.versions['1.0.0'].deprecated).toBeUndefined();
+        } finally {
+          MockDate.reset();
+        }
+      });
+
       test.todo('should handle double proxy with last one success');
     });
 
