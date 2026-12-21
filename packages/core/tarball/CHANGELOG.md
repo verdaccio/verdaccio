@@ -1,5 +1,13 @@
 # Change Log
 
+## 14.0.0-next-9.50
+
+### Patch Changes
+
+- Updated dependencies [9ada3b9]
+  - @verdaccio/core@9.0.0-next-9.50
+  - @verdaccio/url@14.0.0-next-9.50
+
 ## 14.0.0-next-9.49
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/ui-theme",
-  "version": "9.0.0-next-9.49",
+  "version": "9.0.0-next-9.50",
   "description": "Verdaccio User Interface (Theme)",
   "author": {
     "name": "Verdaccio Contributors",
@@ -24,7 +24,7 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
-    "@verdaccio/ui-components": "workspace:5.0.0-next-9.29",
+    "@verdaccio/ui-components": "workspace:5.0.0-next-9.30",
     "@vitejs/plugin-react": "6.1.2",
     "country-flag-icons": "1.6.20",
     "cross-env": "10.1.0",
@@ -33,9 +33,9 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-i18next": "18.0.3",
-    "react-router": "8.5.3",
+    "react-router": "8.5.4",
     "rimraf": "6.1.3",
-    "vite": "8.3.4",
+    "vite": "8.3.7",
     "vitest": "5.0.5",
     "whatwg-fetch": "3.6.20"
   },
