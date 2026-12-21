@@ -6,6 +6,12 @@ Notes regarding breaking changes for next major release.
 
 ## Breaking Changes
 
+### Staged package access values
+
+Newly staged packages normalize the legacy `private` access value to `restricted`.
+Clients consuming staged-version responses should accept `restricted` in place of
+`private`. Previously persisted staged records may still contain `private`.
+
 ### New node-api interface [#2165](https://github.com/verdaccio/verdaccio/pull/2165)
 
 If you are using the `node-api`, the new structure is Promise based and less arguments.

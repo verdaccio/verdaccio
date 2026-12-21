@@ -9,8 +9,21 @@ import {
   validatePackage,
   validatePackageName,
   validatePassword,
+  validateAccess,
   validateUserName,
 } from '../src/validation-utils';
+
+describe('validateAccess', () => {
+  test.each([
+    ['public', 'public'],
+    ['restricted', 'restricted'],
+    ['private', 'restricted'],
+    [undefined, 'restricted'],
+    ['invalid', undefined],
+  ] as const)('normalizes %s access', (access, expected) => {
+    expect(validateAccess(access)).toBe(expected);
+  });
+});
 
 describe('validatePackage', () => {
   test('should validate package names', () => {
