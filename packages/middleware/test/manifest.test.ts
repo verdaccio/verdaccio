@@ -11,7 +11,7 @@ describe('manifest', () => {
     ]);
   });
 
-  test('getManifestValue with base', () => {
+  test('getManifestValue returns favicon without prefix', () => {
     expect(getManifestValue(['favicon.ico'], manifest)).toEqual(['-/static/favicon.ico']);
   });
 });

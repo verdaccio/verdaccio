@@ -87,6 +87,31 @@ describe('test web server', () => {
         expect(__VERDACCIO_BASENAME_UI_OPTIONS.favicon).toEqual('-/static/favicon.ico');
       });
 
+      test('should render relative assets for a prefixed deployment', async () => {
+        const app = initializeServer('file-logo.yaml');
+        const html = await supertest(app)
+          .get('/')
+          .set('Host', 'registry.example')
+          .expect(HTTP_STATUS.OK);
+        const optionsResponse = await supertest(app)
+          .get('/-/static/ui-options.js')
+          .set('Host', 'registry.example')
+          .expect(HTTP_STATUS.OK);
+        const options = JSON.parse(
+          optionsResponse.text.slice(optionsResponse.text.indexOf('=') + 1, -1)
+        );
+
+        expect(html.text.match(/<base href="([^"]*)">/)?.[1]).toBe(
+          'http://registry.example/prefix/'
+        );
+        expect(html.text.match(/<link rel="icon" href="([^"]*)">/)?.[1]).toBe(
+          '-/static/favicon.ico'
+        );
+        expect(options.logo).toBe('-/static/logo.png');
+        expect(options.logoDark).toBe('-/static/dark-logo.png');
+        expect(options.favicon).toBe('-/static/favicon.ico');
+      });
+
       test('should render logo and favicon as URL', async () => {
         const {
           window: { __VERDACCIO_BASENAME_UI_OPTIONS },
