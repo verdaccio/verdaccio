@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import supertest from 'supertest';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { HEADERS, HEADER_TYPE, HTTP_STATUS } from '@verdaccio/core';
 import { setup } from '@verdaccio/logger';
@@ -82,9 +82,58 @@ describe('test web server', () => {
         const {
           window: { __VERDACCIO_BASENAME_UI_OPTIONS },
         } = await render('file-logo.yaml');
-        expect(__VERDACCIO_BASENAME_UI_OPTIONS.logo).toMatch('/prefix/-/static/logo.png');
-        expect(__VERDACCIO_BASENAME_UI_OPTIONS.logoDark).toMatch('/prefix/-/static/dark-logo.png');
-        expect(__VERDACCIO_BASENAME_UI_OPTIONS.favicon).toMatch('/prefix/-/static/favicon.ico');
+        expect(__VERDACCIO_BASENAME_UI_OPTIONS.logo).toEqual('-/static/logo.png');
+        expect(__VERDACCIO_BASENAME_UI_OPTIONS.logoDark).toEqual('-/static/dark-logo.png');
+        expect(__VERDACCIO_BASENAME_UI_OPTIONS.favicon).toEqual('-/static/favicon.ico');
+      });
+
+      test('should render relative assets for a prefixed deployment', async () => {
+        const app = initializeServer('file-logo.yaml');
+        const html = await supertest(app)
+          .get('/')
+          .set('Host', 'registry.example')
+          .expect(HTTP_STATUS.OK);
+        const optionsResponse = await supertest(app)
+          .get('/-/static/ui-options.js')
+          .set('Host', 'registry.example')
+          .expect(HTTP_STATUS.OK);
+        const options = JSON.parse(
+          optionsResponse.text.slice(optionsResponse.text.indexOf('=') + 1, -1)
+        );
+
+        expect(html.text.match(/<base href="([^"]*)">/)?.[1]).toBe('/prefix/');
+        expect(html.text.match(/<link rel="icon" href="([^"]*)">/)?.[1]).toBe(
+          '-/static/favicon.ico'
+        );
+        expect(options.logo).toBe('-/static/logo.png');
+        expect(options.logoDark).toBe('-/static/dark-logo.png');
+        expect(options.favicon).toBe('-/static/favicon.ico');
+      });
+
+      test('should not reference the internal host in the page', async () => {
+        const response = await supertest(initializeServer('default-test.yaml'))
+          .get('/')
+          .set('Host', 'internal.example:4873')
+          .expect(HTTP_STATUS.OK);
+        expect(response.text).toContain('<base href="/">');
+        expect(response.text).not.toContain('internal.example');
+      });
+
+      test('should retain the public URL path when it has no trailing slash', async () => {
+        vi.stubEnv('VERDACCIO_PUBLIC_URL', 'https://example.com/registry');
+        try {
+          const app = initializeServer('default-test.yaml');
+          const html = await supertest(app).get('/').expect(HTTP_STATUS.OK);
+          const response = await supertest(app)
+            .get('/-/static/ui-options.js')
+            .expect(HTTP_STATUS.OK);
+          const options = JSON.parse(response.text.slice(response.text.indexOf('=') + 1, -1));
+          expect(html.text).toContain('<base href="/registry/">');
+          expect(options.basename).toBe('/registry/');
+          expect(options.base).toBe('https://example.com/registry');
+        } finally {
+          vi.unstubAllEnvs();
+        }
       });
 
       test('should render logo and favicon as URL', async () => {

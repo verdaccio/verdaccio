@@ -4,8 +4,7 @@ import React, { createContext, useContext, useState } from 'react';
 import type { Dist, Manifest } from '@verdaccio/types';
 
 import { useData } from '../../api/use-data';
-import { getConfiguration } from '../../configuration';
-import { stripTrailingSlash } from '../../store/utils';
+import { getApiBasePath } from '../../configuration';
 import { APIRoute } from '../../utils/routes';
 
 export interface ManifestsContextProps {
@@ -30,7 +29,7 @@ export interface ManifestWeb extends Omit<Manifest, 'time' | 'author'> {
 
 export const ManifestsContext = createContext<Partial<ManifestsContextProps>>({});
 
-const configuration = getConfiguration();
+const basePath = getApiBasePath();
 
 /** While the registry is empty the home page polls, so a first publish shows up without a reload. */
 export const EMPTY_REGISTRY_REFRESH_MS = 10_000;
@@ -39,7 +38,6 @@ const ManifestsProvider: React.FC<{ children: ReactElement; emptyRefreshMs?: num
   children,
   emptyRefreshMs = EMPTY_REGISTRY_REFRESH_MS,
 }) => {
-  const basePath = stripTrailingSlash(configuration.base);
   // a number, not SWR's function form: that one is read once at mount, before any data exists
   const [refreshInterval, setRefreshInterval] = useState(0);
 
