@@ -82,9 +82,9 @@ describe('test web server', () => {
         const {
           window: { __VERDACCIO_BASENAME_UI_OPTIONS },
         } = await render('file-logo.yaml');
-        expect(__VERDACCIO_BASENAME_UI_OPTIONS.logo).toMatch('-/static/logo.png');
-        expect(__VERDACCIO_BASENAME_UI_OPTIONS.logoDark).toMatch('-/static/dark-logo.png');
-        expect(__VERDACCIO_BASENAME_UI_OPTIONS.favicon).toMatch('-/static/favicon.ico');
+        expect(__VERDACCIO_BASENAME_UI_OPTIONS.logo).toEqual('-/static/logo.png');
+        expect(__VERDACCIO_BASENAME_UI_OPTIONS.logoDark).toEqual('-/static/dark-logo.png');
+        expect(__VERDACCIO_BASENAME_UI_OPTIONS.favicon).toEqual('-/static/favicon.ico');
       });
 
       test('should render logo and favicon as URL', async () => {
