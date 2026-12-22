@@ -7,13 +7,12 @@ import { useNavigate } from 'react-router';
 import { useDataMutation } from '../../api/use-data-mutation';
 import LoginDialog from '../../components/LoginDialog/LoginDialog';
 import LoginDialogFormError from '../../components/LoginDialog/LoginDialogFormError';
-import { getConfiguration } from '../../configuration';
+import { getApiBasePath, getConfiguration } from '../../configuration';
 import SecurityLayout from '../../layouts/Security/Dialog';
 import { useAuth } from '../../providers/AuthProvider';
 import { authErrorMessage } from '../../providers/AuthProvider/utils';
 import { CustomError } from '../../store/api';
 import { clearAuth } from '../../store/storage';
-import { stripTrailingSlash } from '../../store/utils';
 import { Route } from '../../utils';
 import { APIRoute } from '../../utils/routes';
 import type { ChangePasswordFormValues } from '../../utils/schemas';
@@ -56,7 +55,7 @@ const ChangePasswordForm: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { setUserState } = useAuth();
-  const basePath = stripTrailingSlash(getConfiguration().base);
+  const basePath = getApiBasePath();
   const form = useForm<ChangePasswordFormValues>({
     mode: 'onChange',
     defaultValues: {

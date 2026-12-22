@@ -11,8 +11,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useData } from '../../api/use-data';
-import { getConfiguration } from '../../configuration';
-import { stripTrailingSlash } from '../../store/utils';
+import { getApiBasePath } from '../../configuration';
 import type { PackageMetaInterface, Signature } from '../../types/packageMeta';
 import type { ProvenanceSummary } from '../../types/provenance';
 import { APIRoute } from '../../utils/routes';
@@ -95,7 +94,7 @@ const Detail: FC<{ label: string; children: React.ReactNode }> = ({ label, child
 
 const BuildDetails: FC<{ packageName: string; version?: string }> = ({ packageName, version }) => {
   const { t } = useTranslation();
-  const basePath = stripTrailingSlash(getConfiguration().base);
+  const basePath = getApiBasePath();
   const { data, error, isLoading } = useData<ProvenanceSummary>(
     basePath,
     APIRoute.PROVENANCE,

@@ -9,20 +9,19 @@ import type { LoginFormValues } from '../../components/LoginForm/Login';
 import LoginForm from '../../components/LoginForm/Login';
 import LoginFormHeader from '../../components/LoginForm/styles';
 import NotFound from '../../components/NotFound';
-import { getConfiguration } from '../../configuration';
+import { getApiBasePath, getConfiguration } from '../../configuration';
 import SecurityLayout from '../../layouts/Security/Dialog';
 import { useAuth } from '../../providers/AuthProvider/AuthProvider';
 import type { LoginBody } from '../../providers/AuthProvider/types';
 import { authErrorMessage } from '../../providers/AuthProvider/utils';
 import { saveAuth } from '../../store/storage';
-import { stripTrailingSlash } from '../../store/utils';
 import { Route } from '../../utils';
 import { MessageType } from './Success';
 import { SecurityContainer, SecurityForm } from './styles';
 import { getSecurityUrlParams } from './utils';
 
 const configuration = getConfiguration();
-const basePath = stripTrailingSlash(configuration.base);
+const basePath = getApiBasePath();
 
 const Login: React.FC = () => {
   const { t } = useTranslation();

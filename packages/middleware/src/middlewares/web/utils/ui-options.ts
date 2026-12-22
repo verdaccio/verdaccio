@@ -4,7 +4,12 @@ import { URL } from 'node:url';
 
 import { WEB_TITLE } from '@verdaccio/config';
 import type { ConfigYaml, TemplateUIOptions } from '@verdaccio/types';
-import { type RequestOptions, getPublicUrl, isURLhasValidProtocol } from '@verdaccio/url';
+import {
+  type RequestOptions,
+  getPublicUrl,
+  isURLhasValidProtocol,
+  wrapPrefix,
+} from '@verdaccio/url';
 
 import { hasLogin, validatePrimaryColor } from './web-utils';
 
@@ -32,7 +37,7 @@ export function getUIOptions(
 ): TemplateUIOptions {
   const { url_prefix } = config;
   const base = getPublicUrl(config?.url_prefix, requestOptions);
-  const basename = URL.canParse(base) ? new URL(base).pathname : base;
+  const basename = wrapPrefix(URL.canParse(base) ? new URL(base).pathname : base);
   const language = config?.i18n?.web ?? DEFAULT_LANGUAGE;
   const hideDeprecatedVersions = config?.web?.hideDeprecatedVersions ?? false;
   const darkMode = config?.web?.darkMode ?? false;

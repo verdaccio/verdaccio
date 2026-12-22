@@ -28,7 +28,7 @@ export default function renderTemplate(template: Template, manifest: AssetManife
       <html lang="en-us">
       <head>
         <meta charset="utf-8">
-        <base href="${template?.options.base}">
+        <base href="${template?.options.basename}">
         <title>${template?.options?.title ?? ''}</title>
         <link rel="icon" href="-/static/favicon.ico">
         <meta name="viewport" content="width=device-width, initial-scale=1">
