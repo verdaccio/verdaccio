@@ -17,7 +17,9 @@ describe('CopyToClipBoard component', () => {
     expect(screen.getByTestId('copy-component')).toBeInTheDocument();
 
     const copyComponent = await screen.findByTestId('copy-component');
-    await fireEvent.click(copyComponent);
+    await act(async () => {
+      fireEvent.click(copyComponent);
+    });
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(copyThis);
   });
@@ -37,7 +39,9 @@ describe('CopyToClipBoard component', () => {
     Object.assign(document, { execCommand });
 
     render(<CopyToClipBoard dataTestId={'copy-component'} text={'copy this'} title={'title'} />);
-    await fireEvent.click(await screen.findByTestId('copy-component'));
+    await act(async () => {
+      fireEvent.click(await screen.findByTestId('copy-component'));
+    });
 
     expect(execCommand).toHaveBeenCalledWith('copy');
     expect(copiedValue).toBe('copy this');
