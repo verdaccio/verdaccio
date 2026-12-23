@@ -298,7 +298,8 @@ log:
 #  }
 # Renamed from "experiments" to "flags" in next major release
 # flags:
-#  # Enables user password change functionality in the web UI.
+#  # Enables web UI signup and its API endpoint.
+#  # It does not control the npm user API, which can still register users when the flag is false
 #  changePassword: true
 #  # Enables user creation through the API.
 #  createUser: true
