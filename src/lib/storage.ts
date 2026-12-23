@@ -773,6 +773,7 @@ class Storage {
     callback: Callback
   ): void {
     let found = true;
+    let needsUpdate = false;
     const self = this;
     const upLinks: ProxyStorage[] = [];
     const hasToLookIntoUplinks = _.isNil(options.uplinksLook) || options.uplinksLook;
@@ -809,6 +810,7 @@ class Storage {
           _options.etag = upLinkMeta.etag;
         }
 
+        needsUpdate = true;
         upLink.getRemoteMetadata(name, _options, (err, upLinkResponse, eTag): void => {
           if (err && err.remoteStatus === 304) {
             debug('uplink %o responded 304 for %o, cache is up to date', upLink.upname, name);
@@ -901,7 +903,9 @@ class Storage {
         }
 
         try {
-          const packageJsonLocal = await self.localStorage.updateVersionsAsync(name, packageInfo);
+          const packageJsonLocal = needsUpdate
+            ? await self.localStorage.updateVersionsAsync(name, packageInfo)
+            : packageInfo;
           const { filteredPackage, filterErrors } = await self._applyFilters(packageJsonLocal);
           callback(null, filteredPackage, _.concat(upLinksErrors, filterErrors));
         } catch (err) {
