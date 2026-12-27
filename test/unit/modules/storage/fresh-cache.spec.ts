@@ -16,6 +16,7 @@ setup({});
 const NAME = 'fresh-cache';
 const FIRST = 'https://first.registry.test';
 const SECOND = 'https://second.registry.test';
+const UNRELATED = 'https://unrelated.registry.test';
 
 beforeEach(() => {
   vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-01-01T00:00:00Z'));
@@ -40,7 +41,7 @@ async function fixture() {
   const config = new AppConfig(
     configExample({
       storage: directory,
-      uplinks: { first: { url: FIRST }, second: { url: SECOND } },
+      uplinks: { first: { url: FIRST }, second: { url: SECOND }, unrelated: { url: UNRELATED } },
       packages: { '**': { access: '$all', publish: '$authenticated', proxy: ['first', 'second'] } },
     })
   );
@@ -141,6 +142,74 @@ describe('fresh uplink cache', () => {
     expect(Object.keys(manifest.versions).sort()).toEqual(['1.0.0', '2.0.0', '3.0.0']);
     expect(read().versions).toEqual(JSON.parse(JSON.stringify(manifest.versions)));
     expect(counter.reads).toEqual(1);
+  });
+
+  test.each([
+    ['first', 0, 50],
+    ['last', 50, 0],
+  ])(
+    'merges a new version and a 304 timestamp when the 304 arrives %s',
+    async (_order, notModifiedDelay, updateDelay) => {
+      const { storage, read, write, counter, remote } = await fixture();
+      const cached = read();
+      const fetched = Date.now() - 60 * 60 * 1000;
+      cached._uplinks.first.fetched = fetched;
+      cached._uplinks.second.fetched = fetched;
+      write(cached);
+      nock(FIRST).get(`/${NAME}`).delay(notModifiedDelay).reply(304);
+      nock(SECOND)
+        .get(`/${NAME}`)
+        .delay(updateDelay)
+        .reply(
+          200,
+          {
+            ...remote,
+            versions: {
+              ...remote.versions,
+              '2.0.0': { ...remote.versions['1.0.0'], version: '2.0.0' },
+            },
+          },
+          { etag: 'second-etag-updated' }
+        );
+
+      const manifest = await sync(storage, cached);
+
+      expect(Object.keys(manifest.versions).sort()).toEqual(['1.0.0', '2.0.0']);
+      const stored = read();
+      expect(Object.keys(stored.versions).sort()).toEqual(['1.0.0', '2.0.0']);
+      expect(stored._uplinks.first).toEqual({ etag: 'first-etag', fetched: Date.now() });
+      expect(stored._uplinks.second).toEqual({ etag: 'second-etag-updated', fetched: Date.now() });
+      expect(counter.reads).toEqual(1);
+    }
+  );
+
+  test('requests an uplink that was never cached while the other one is fresh', async () => {
+    const { storage, read, write, counter } = await fixture();
+    const cached = read();
+    delete cached._uplinks.second;
+    write(cached);
+    const request = nock(SECOND).get(`/${NAME}`).reply(404);
+
+    const manifest = await sync(storage, cached);
+
+    expect(request.isDone()).toBe(true);
+    expect(manifest.versions['1.0.0']).toBeDefined();
+    expect(read()._uplinks).toEqual(cached._uplinks);
+    expect(counter.reads).toEqual(1);
+  });
+
+  test('ignores an expired uplink that the package does not use', async () => {
+    const { storage, read, write, counter } = await fixture();
+    const cached = read();
+    cached._uplinks.unrelated = { etag: 'unrelated-etag', fetched: 0 };
+    write(cached);
+    const request = nock(UNRELATED).get(`/${NAME}`).reply(304);
+
+    const manifest = await sync(storage, cached);
+
+    expect(request.isDone()).toBe(false);
+    expect(manifest.versions['1.0.0']).toBeDefined();
+    expect(counter.reads).toEqual(0);
   });
 
   test('retains cached versions and reports an expired uplink failure', async () => {
