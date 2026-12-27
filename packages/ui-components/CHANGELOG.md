@@ -1,5 +1,14 @@
 # @verdaccio/ui-components
 
+## 5.0.0-next-9.31
+
+### Patch Changes
+
+- 0ca4eac: chore(ui): format generated github css
+- 8a1eab8: Fix the web UI loading assets, registry data, and tarball downloads from an internal host when a reverse proxy rewrites the Host header.
+  
+  Browser requests now use the origin serving the UI and retain the configured registry path. The registry URL shown to users remains unchanged. Tarball URLs in the package metadata are also built correctly when the public URL includes a path. This fixes the affected 9.x prereleases; no configuration change is required.
+
 ## 5.0.0-next-9.30
 
 ### Major Changes
