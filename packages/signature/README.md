@@ -47,8 +47,9 @@ const decrypted = aesDecrypt(encrypted, 'secret-key');
 
 - **`signPayload(payload, secret, options)`** - Signs a `RemoteUser` payload into a JWT token
 - **`verifyPayload(token, secret)`** - Verifies and decodes a JWT token
-- **`aesEncrypt(value, key)`** - Encrypts strings using AES-256-CTR
-- **`aesDecrypt(value, key)`** - Decrypts AES-encrypted strings
+- **`aesEncrypt(value, key)`** - Encrypts strings using AES-256-GCM
+- **`aesDecrypt(value, key)`** - Decrypts strings encrypted by `aesEncrypt`, in the current or the previous format
+- **`isSealedToken(token)`** - Whether a token uses the current format
 - **`parseBasicPayload(credentials)`** - Parses basic auth credentials
 
 ## Donations

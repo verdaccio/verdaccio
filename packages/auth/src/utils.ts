@@ -29,6 +29,11 @@ export function parseAuthTokenHeader(authorizationHeader: string): AuthTokenHead
   return { scheme, token };
 }
 
+export function isBearerHeader(authorizationHeader: string): boolean {
+  const { scheme } = parseAuthTokenHeader(authorizationHeader);
+  return scheme.toUpperCase() === TOKEN_BEARER.toUpperCase();
+}
+
 export function parseAESCredentials(authorizationHeader: string, secret: string) {
   debug('parseAESCredentials init');
   const { scheme, token } = parseAuthTokenHeader(authorizationHeader);
@@ -64,6 +69,16 @@ export function getMiddlewareCredentials(
     const parsedCredentials = parseBasicPayload(credentials);
     if (!parsedCredentials) {
       debug('parse legacy basic payload credentials failed');
+      return;
+    }
+
+    const { user, password, tokenKey } = parsedCredentials;
+    if (
+      isBearerHeader(authorizationHeader) &&
+      !tokenKey &&
+      credentials !== buildUser(user, password)
+    ) {
+      debug('legacy token payload is not valid');
       return;
     }
 
