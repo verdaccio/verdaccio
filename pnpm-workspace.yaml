@@ -56,6 +56,9 @@ overrides:
   # body-parser DoS via trailing bytes after a compressed request body, reached through express.
   # See GHSA-27r3-jxmh-p828 (fixed in 2.4.0).
   body-parser: '>=2.4.0'
+  # http-cache-semantics improper matching of Vary wildcard values, reached through got.
+  # See GHSA-f27v-pv5m-c5g6 (fixed in 4.3.0).
+  http-cache-semantics: '>=4.3.0'
 saveExact: true
 ignoreScripts: true
 preferFrozenLockfile: true
@@ -66,8 +69,6 @@ auditConfig:
     - GHSA-vfj7-8cjw-p6xm
     # picomatch: production use through globby only receives fixed '*' patterns; no patched release yet
     - GHSA-fc5q-39xc-vjpf
-    # http-cache-semantics: no patched release yet; got only uses it with the `cache` option, which is never set
-    - GHSA-ch52-4w7c-c8xp
     # Express.js unreleased
     - GHSA-j3q9-mxjg-w52f
     # Express.js unreleased
