@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
-import { WebUrlsNamespace, rateLimit } from '@verdaccio/middleware';
+import { logger } from '@verdaccio/logger';
+import { WebUrlsNamespace, enforceGeneratedTokenMetadata, rateLimit } from '@verdaccio/middleware';
 
 import { hasLogin, hasSearch } from '../web-utils';
 import packageApi from './package';
@@ -20,6 +21,8 @@ export default (auth, storage, config) => {
       ...config?.web?.rateLimit,
     })
   );
+  // the API router skips these routes, so the token settings are checked here too
+  route.use(enforceGeneratedTokenMetadata(storage, logger));
   route.use(WebUrlsNamespace.data, packageApi(storage, auth, config));
   if (hasSearch(config)) {
     route.use(WebUrlsNamespace.data, search(storage, auth));
