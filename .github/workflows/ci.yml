@@ -98,6 +98,37 @@ jobs:
         run: pnpm ${{ matrix.filter }} test
         env:
           NODE_OPTIONS: ${{ matrix.node_version == 26 && '--no-webstorage' || '' }}
+  # Packages that must also run on Node.js 22, the minimum of 6.x: keep the list in sync with
+  # the packages whose `engines` allow it
+  test-node-22:
+    needs: [lint-and-format, build]
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    name: Test / ubuntu-latest / Node 22 / shared
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install dependencies
+        uses: ./.github/actions/install-app
+        with:
+          node-version: 24
+      - uses: ./.github/actions/build-cache
+        with:
+          mode: restore
+          node-version: 24
+      - name: Use Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Test
+        run: >-
+          pnpm
+          --filter @verdaccio/core
+          --filter @verdaccio/config
+          --filter @verdaccio/file-locking
+          --filter @verdaccio/package-filter
+          --filter @verdaccio/signature
+          --filter @verdaccio/url
+          test
   e2e-cli:
     needs: [lint-and-format, build]
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == false && !failure() && !cancelled() }}

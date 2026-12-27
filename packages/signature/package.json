@@ -30,7 +30,7 @@
     "verdaccio"
   ],
   "engines": {
-    "node": ">=24"
+    "node": ">=22"
   },
   "scripts": {
     "clean": "rimraf ./build",
