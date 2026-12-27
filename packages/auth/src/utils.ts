@@ -62,6 +62,12 @@ export function getMiddlewareCredentials(
       return;
     }
 
+    const { user, password, tokenKey } = parsedCredentials;
+    if (!tokenKey && credentials !== buildUser(user, password)) {
+      debug('legacy token payload is not valid');
+      return;
+    }
+
     return parsedCredentials;
   }
   const { scheme, token } = parseAuthTokenHeader(authorizationHeader);
