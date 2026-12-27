@@ -302,7 +302,13 @@ log:
 #  }
 # Renamed from "experiments" to "flags" in next major release
 # flags:
+#  # Enables web UI signup and its API endpoint.
+#  # It does not control the npm user API, which can still register users when the flag is false
 #  changePassword: true
+#  # Enables user creation through the API.
+#  createUser: true
+#  # Enables browser-based login for the CLI.
+#  webLogin: true
 #  # Staged publishing (`npm stage`). Versions are uploaded for review and only
 #  # become installable once a maintainer approves them.
 #  stage: false
@@ -313,6 +319,7 @@ log:
 #  # Experimental: read tarballs in the background for dist.fileCount/unpackedSize
 #  # and per-version READMEs in the web UI.
 #  tarballMetadata: false
+#
 # tarball_metadata:
 #  # tarballs above this size are never unpacked
 #  max_size_mb: 20
