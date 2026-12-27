@@ -26,6 +26,9 @@ function goToVerdaccioWebsite(): void {
   window.open('https://verdaccio.org', '_blank');
 }
 
+// only the translated text goes through; the translation does not decide how it is rendered
+const Heart: React.FC<{ children?: React.ReactNode }> = ({ children }) => <Love>{children}</Love>;
+
 const Footer = () => {
   const { t } = useTranslation();
   const { configOptions } = useConfig();
@@ -41,7 +44,7 @@ const Footer = () => {
           </CustomContent>
         ) : (
           <Left>
-            <Trans components={[<Love key="love" />]} i18nKey="footer.made-with-love-on" />
+            <Trans components={[<Heart key="love" />]} i18nKey="footer.made-with-love-on" />
             <ToolTip>
               <StyledEarth />
               <FlagList data-flags="true">

@@ -1,6 +1,7 @@
 import React from 'react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, onTestFinished, test } from 'vitest';
 
+import i18nConfig from '../../test/i18n-config';
 import { render } from '../../test/test-react-testing-library';
 import FundButton from './FundButton';
 
@@ -127,5 +128,25 @@ describe('test FundButton', () => {
     const wrapper = render(<FundButton packageMeta={value} />);
 
     expect(wrapper.queryByText('button.fund-this-package')).toBeNull();
+  });
+
+  test('renders the translated label in its own element', () => {
+    i18nConfig.addResource(
+      'en-US',
+      'translation',
+      'button.fund-this-package',
+      '<0 as="section" title="x">Fund</0> it'
+    );
+    onTestFinished(() => {
+      i18nConfig.removeResourceBundle('en-US', 'translation');
+    });
+    const value = {
+      latest: { ...pkgMeta.latest, funding: 'https://opencollective.com/verdaccio' },
+    };
+
+    const label = render(<FundButton packageMeta={value} />).getByText('Fund');
+
+    expect(label.localName).toBe('strong');
+    expect(label).not.toHaveAttribute('title');
   });
 });

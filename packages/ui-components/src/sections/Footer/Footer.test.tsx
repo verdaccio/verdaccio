@@ -1,6 +1,7 @@
 import React from 'react';
-import { beforeAll, afterAll, describe, expect, test } from 'vitest';
+import { beforeAll, afterAll, describe, expect, onTestFinished, test } from 'vitest';
 
+import i18nConfig from '../../test/i18n-config';
 import { render, renderWith, screen } from '../../test/test-react-testing-library';
 import Footer from './Footer';
 
@@ -60,5 +61,22 @@ describe('<Footer /> component', () => {
   test('keeps the powered by link when poweredBy is true or blank', () => {
     renderWith(<Footer />, { poweredBy: '  ' });
     expect(screen.getByTestId('version-footer')).toBeInTheDocument();
+  });
+
+  test('renders the translated message in its own element', () => {
+    i18nConfig.addResource(
+      'en-US',
+      'translation',
+      'footer.made-with-love-on',
+      'Made with <0 as="section" title="x">♥</0> on'
+    );
+    onTestFinished(() => {
+      i18nConfig.removeResourceBundle('en-US', 'translation');
+    });
+    render(<Footer />);
+    const heart = screen.getByText('♥');
+
+    expect(heart.localName).toBe('span');
+    expect(heart).not.toHaveAttribute('title');
   });
 });
