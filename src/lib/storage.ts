@@ -3,6 +3,7 @@ import async from 'async';
 import buildDebug from 'debug';
 import _ from 'lodash';
 import Stream from 'stream';
+import { promisify } from 'util';
 
 import { hasProxyTo } from '@verdaccio/config';
 import { PLUGIN_CATEGORY, pluginUtils, validationUtils } from '@verdaccio/core';
@@ -33,6 +34,7 @@ import {
   checkPackageRemote,
   cleanUpLinksRef,
   convertAbbreviatedManifest,
+  findVersionDistFile,
   generatePackageTemplate,
   lookupDistFile,
   mergeUplinkTimeIntoLocal,
@@ -344,9 +346,9 @@ class Storage {
   /**
    * Get a tarball. Synchronous, returns a readable stream.
    * The tarball is read locally first; on a local miss the distfile record
-   * is resolved from the package metadata (see lookupDistFile), syncing the
-   * uplinks when the local metadata does not know the file, and the tarball
-   * is then fetched from the uplink that serves the distfile url.
+   * is resolved from the package metadata (see lookupDistFile), asking the
+   * uplinks when there is no record for the file, and the tarball is then
+   * fetched from the uplink that serves the distfile url.
    * Used storages: local || uplink (just one)
    * @param {String} name package name
    * @param {String} filename tarball file name
@@ -426,6 +428,20 @@ class Storage {
               // information about this file exists locally
               debug('dist file found, using it %o', (distFile as DistFile).url);
               serveFile(distFile as DistFile, info);
+            } else if (findVersionDistFile(info, filename) !== null) {
+              debug('distfile record missing for %o, asking the uplinks', filename);
+              self._recoverDistFile(name, filename).then(
+                (recovered) => {
+                  if (recovered === null) {
+                    return readStream.emit('error', err404);
+                  }
+                  serveFile(recovered, {
+                    ...info,
+                    _distfiles: { ...info._distfiles, [filename]: recovered },
+                  });
+                },
+                (recoverErr) => readStream.emit('error', recoverErr)
+              );
             } else {
               // we know nothing about this file, trying to get information elsewhere
               debug('dist file not found, proceed update upstream');
@@ -913,6 +929,41 @@ class Storage {
         }
       }
     );
+  }
+
+  /**
+   * Resolve a missing distfile record from the uplinks' own metadata for the package.
+   * Null when no uplink knows the file; throws when one of them could not answer.
+   */
+  private async _recoverDistFile(name: string, filename: string): Promise<DistFile | null> {
+    let unavailable = false;
+    for (const uplinkId in this.uplinks) {
+      if (!hasProxyTo(name, uplinkId, this.config.packages)) {
+        continue;
+      }
+      const uplink = this.uplinks[uplinkId];
+      try {
+        const response = await promisify(uplink.getRemoteMetadata.bind(uplink))(name, {});
+        const manifest = validationUtils.normalizeMetadata(response as Manifest, name);
+        const distFile = findVersionDistFile(manifest, filename);
+        if (distFile !== null && URL.canParse(distFile.url)) {
+          this.localStorage._updateUplinkToRemoteProtocol(distFile, uplinkId);
+          return distFile;
+        }
+      } catch (err: any) {
+        if (err.status !== HTTP_STATUS.NOT_FOUND) {
+          unavailable = true;
+          this.logger.warn(
+            { name, uplink: uplinkId, err },
+            'metadata of @{name} unavailable on uplink @{uplink}: @{err.message}'
+          );
+        }
+      }
+    }
+    if (unavailable) {
+      throw ErrorCode.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE);
+    }
+    return null;
   }
 
   /**

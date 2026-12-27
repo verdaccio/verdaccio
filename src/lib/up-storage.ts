@@ -425,12 +425,10 @@ class ProxyStorage {
       (urlDomainParsed.port === '' || urlDomainParsed.port === '443');
     const getHost = (urlDomainParsed: URL): string =>
       isHTTPS(urlDomainParsed) ? urlDomainParsed.hostname : urlDomainParsed.host;
-    // WHATWG URL has no `path`; reconstruct it from `pathname` + `search`
-    const getPath = (urlDomainParsed: URL): string =>
-      urlDomainParsed.pathname + urlDomainParsed.search;
+    const basePath = this.url.pathname.replace(/\/?$/, '/');
     const isMatchProtocol: boolean = urlParsed.protocol === this.url.protocol;
     const isMatchHost: boolean = getHost(urlParsed) === getHost(this.url);
-    const isMatchPath: boolean = getPath(urlParsed).indexOf(getPath(this.url)) === 0;
+    const isMatchPath: boolean = urlParsed.pathname.startsWith(basePath);
 
     return isMatchProtocol && isMatchHost && isMatchPath;
   }

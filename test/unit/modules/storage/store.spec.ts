@@ -467,6 +467,7 @@ describe('StorageTest', () => {
       metadata.versions['1.0.0'].dist.tarball = `http://internal-ssrf.test/SECRET/${filename}`;
       fs.writeFileSync(path.join(pkgDir, 'package.json'), JSON.stringify(metadata));
 
+      nock(UPLINK_URL).get(`/${pkgName}`).reply(404, {});
       const leak = nock('http://internal-ssrf.test')
         .get(`/SECRET/${filename}`)
         .reply(200, 'should-not-be-fetched');
@@ -786,6 +787,14 @@ describe('StorageTest', () => {
         });
       });
 
+    const fetchTarballError = (storage: any, pkgName: string, filename: string): Promise<any> =>
+      new Promise((resolve, reject) => {
+        const stream = storage.getTarball(pkgName, filename);
+        stream.on('error', resolve);
+        stream.on('data', () => reject(new Error('Expected an error instead of a tarball')));
+        stream.on('end', () => reject(new Error('Expected an error instead of a tarball')));
+      });
+
     test('should pick the uplink that serves the distfile url, not the last match', async () => {
       const storage: any = await generateMultiUplinkStorage();
       const pkgName = 'uplink-pick';
@@ -962,6 +971,8 @@ describe('StorageTest', () => {
 
       let capturedAuth;
       nock(UPLINK1_URL)
+        .get(`/${pkgName}`)
+        .reply(200, remoteManifest(pkgName, { '1.0.0': tarballUrl }))
         .get(`/${pkgName}/-/${filename}`)
         .reply(function () {
           capturedAuth = this.req.headers.authorization;
@@ -969,9 +980,91 @@ describe('StorageTest', () => {
         });
 
       await fetchTarball(storage, pkgName, filename);
-      // the distfile is synthesized from the version dist metadata and the
-      // fetch still goes through the uplink that serves the url
+      // the distfile is recovered from the uplink metadata and the fetch
+      // still goes through the uplink that serves the url
       expect(capturedAuth).toBe('Bearer uplink1-token');
+    });
+
+    test('should return 404 when no uplink knows the tarball', async () => {
+      const storage: any = await generateMultiUplinkStorage();
+      const pkgName = 'recover-unknown';
+      const filename = `${pkgName}-1.0.0.tgz`;
+      await seedCachedPackage(storage, pkgName, {
+        '1.0.0': `${UPLINK1_URL}/${pkgName}/-/${filename}`,
+      });
+      await dropDistFileRecords(storage, pkgName);
+
+      nock(UPLINK1_URL)
+        .get(`/${pkgName}`)
+        .reply(404, {})
+        .get(`/${pkgName}/-/${filename}`)
+        .replyWithFile(200, tarballFixture);
+      nock(UPLINK2_URL).get(`/${pkgName}`).reply(404, {});
+
+      const err = await fetchTarballError(storage, pkgName, filename);
+      expect(err.status).toBe(HTTP_STATUS.NOT_FOUND);
+    });
+
+    test('should recover the tarball location from the uplink that knows the package', async () => {
+      const storage: any = await generateMultiUplinkStorage();
+      const pkgName = 'recover-location';
+      const filename = `${pkgName}-1.0.0.tgz`;
+      await seedCachedPackage(storage, pkgName, {
+        '1.0.0': `${UPLINK1_URL}/old/${filename}`,
+      });
+      await dropDistFileRecords(storage, pkgName);
+
+      // the first uplink does not know the package, the second one does
+      nock(UPLINK1_URL).get(`/${pkgName}`).reply(404, {});
+      let capturedAuth;
+      nock(UPLINK2_URL)
+        .get(`/${pkgName}`)
+        .reply(200, remoteManifest(pkgName, { '1.0.0': `${UPLINK2_URL}/new/${filename}` }))
+        .get(`/new/${filename}`)
+        .reply(function () {
+          capturedAuth = this.req.headers.authorization;
+          return [200, fs.readFileSync(tarballFixture)];
+        });
+
+      await fetchTarball(storage, pkgName, filename);
+      expect(capturedAuth).toBe('Bearer uplink2-token');
+    });
+
+    test('should recover a tarball hosted on a CDN', async () => {
+      const storage: any = await generateMultiUplinkStorage();
+      const pkgName = 'recover-cdn';
+      const filename = `${pkgName}-1.0.0.tgz`;
+      const versions = { '1.0.0': `http://recover-cdn.test/${pkgName}/-/${filename}` };
+      await seedCachedPackage(storage, pkgName, versions);
+      await dropDistFileRecords(storage, pkgName);
+
+      nock(UPLINK1_URL).get(`/${pkgName}`).reply(200, remoteManifest(pkgName, versions));
+      let capturedAuth;
+      nock('http://recover-cdn.test')
+        .get(`/${pkgName}/-/${filename}`)
+        .reply(function () {
+          capturedAuth = this.req.headers.authorization;
+          return [200, fs.readFileSync(tarballFixture)];
+        });
+
+      await fetchTarball(storage, pkgName, filename);
+      expect(capturedAuth).toBeUndefined();
+    });
+
+    test('should return 503 when an uplink fails while recovering a distfile record', async () => {
+      const storage: any = await generateMultiUplinkStorage();
+      const pkgName = 'recover-unavailable';
+      const filename = `${pkgName}-1.0.0.tgz`;
+      await seedCachedPackage(storage, pkgName, {
+        '1.0.0': `${UPLINK1_URL}/${pkgName}/-/${filename}`,
+      });
+      await dropDistFileRecords(storage, pkgName);
+
+      nock(UPLINK1_URL).get(`/${pkgName}`).reply(500, {});
+      nock(UPLINK2_URL).get(`/${pkgName}`).reply(404, {});
+
+      const err = await fetchTarballError(storage, pkgName, filename);
+      expect(err.status).toBe(HTTP_STATUS.SERVICE_UNAVAILABLE);
     });
 
     test('should persist the healed distfile record when the tarball is cached', async () => {
@@ -1001,6 +1094,9 @@ describe('StorageTest', () => {
       });
       await dropDistFileRecords(storage, pkgName);
 
+      nock(HEAL_UP)
+        .get(`/${pkgName}`)
+        .reply(200, remoteManifest(pkgName, { '1.0.0': tarballUrl }));
       nock(HEAL_UP).get(`/${pkgName}/-/${filename}`).replyWithFile(200, tarballFixture, {
         'Content-Type': 'application/octet-stream',
       });

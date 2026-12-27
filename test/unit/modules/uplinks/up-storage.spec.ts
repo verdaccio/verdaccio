@@ -572,9 +572,29 @@ describe('UpStorage', () => {
       test('should validate tarball path against uplink case#8', () => {
         expect(validateUpLink('https://localhost:5539')).toBe(true);
       });
+
+      test.each(['https://my.domain.test/registry', 'https://my.domain.test/registry/'])(
+        'should validate a tarball under the uplink path %s',
+        (url) => {
+          expect(validateUpLink(url, 'https://my.domain.test/registry/pk/-/pk-1.0.0.tgz')).toBe(
+            true
+          );
+        }
+      );
     });
 
     describe('invalid use cases', () => {
+      test.each(['https://my.domain.test/registry', 'https://my.domain.test/registry/'])(
+        'should not match a sibling path of the uplink path %s',
+        (url) => {
+          const proxy: any = generateProxy({ url });
+
+          expect(proxy.isUplinkValid('https://my.domain.test/registry2/pk/-/pk-1.0.0.tgz')).toBe(
+            false
+          );
+        }
+      );
+
       test('should fails on validate tarball path against uplink', () => {
         const url = 'https://artifactory.mydomain.com';
         const tarBallUrl = 'https://localhost/api/npm/npm/pk1-juan/-/pk1-juan-1.0.7.tgz';
