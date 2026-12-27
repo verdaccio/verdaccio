@@ -2738,7 +2738,7 @@ class Storage {
         }
         this.logger.warn(
           { name, version: versionToPublish, maxSizeMB: MAX_TARBALL_STATS_SIZE_MB },
-          '@{name}@@{version} unpacks to more than @{maxSizeMB} MB, published without file count and unpacked size'
+          '@{name}@@{version} unpacks to more than @{maxSizeMB} MB, its file count and unpacked size are omitted'
         );
         return {};
       }

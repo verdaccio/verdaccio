@@ -83,7 +83,7 @@ describe('publish tarball stats', () => {
     expect(logger.warn).toHaveBeenCalledTimes(1);
     expect(logger.warn).toHaveBeenCalledWith(
       { name: pkgName, version: '1.0.0', maxSizeMB: 200 },
-      expect.stringContaining('without file count and unpacked size')
+      expect.stringContaining('file count and unpacked size are omitted')
     );
   });
 
