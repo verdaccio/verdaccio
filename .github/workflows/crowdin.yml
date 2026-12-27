@@ -44,7 +44,9 @@ jobs:
           done
           exit 1
       - name: Check translations
-        run: test -n "$(ls -A packages/ui-components/src/i18n/download_translations)"
+        run: |
+          test -n "$(ls -A packages/ui-components/src/i18n/download_translations)"
+          node packages/ui-components/tools/check-translations.mjs
       - name: Save translations
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:

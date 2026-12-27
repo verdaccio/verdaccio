@@ -24,6 +24,11 @@ const StyledFundStrong = styled('strong')({
   marginRight: 3,
 });
 
+// only the translated text goes through; the translation does not decide how it is rendered
+const FundLabel: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
+  <StyledFundStrong>{children}</StyledFundStrong>
+);
+
 const FundButton: React.FC<{ packageMeta?: PackageMetaInterface }> = ({ packageMeta }) => {
   // funding can be a string, an object or an array of both
   const fundingUrl = utils.getFundingUrl(packageMeta?.latest?.funding);
@@ -40,7 +45,7 @@ const FundButton: React.FC<{ packageMeta?: PackageMetaInterface }> = ({ packageM
         startIcon={<StyledFavoriteIcon />}
         variant="outlined"
       >
-        <Trans components={[<StyledFundStrong key="fund" />]} i18nKey="button.fund-this-package" />
+        <Trans components={[<FundLabel key="fund" />]} i18nKey="button.fund-this-package" />
       </Button>
     </StyledLink>
   );

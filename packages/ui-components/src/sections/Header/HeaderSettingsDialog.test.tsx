@@ -15,7 +15,7 @@ describe('<HeaderSettingsDialog /> publishing tab', () => {
     const panel = openPublishTab();
     expect(within(panel).getByTestId('help-guide')).toBeInTheDocument();
     expect(within(panel).getAllByRole('listitem')).toHaveLength(3);
-    expect(within(panel).getByText('help.second-step-command-line')).toBeInTheDocument();
+    expect(within(panel).getByText(/^npm publish --registry /)).toBeInTheDocument();
     expect(within(panel).queryByText('help.steps.wait.title')).not.toBeInTheDocument();
     expect(within(panel).queryByTestId('help-uplinks-note')).not.toBeInTheDocument();
     // the documentation link lives once in the dialog footer, not in each tab

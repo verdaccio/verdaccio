@@ -140,8 +140,6 @@
         "description": "This page checks for new packages every few seconds, so there is no need to reload it."
       }
     },
-    "first-step-command-line": "npm adduser --registry {{registryUrl}}",
-    "second-step-command-line": "npm publish --registry {{registryUrl}}",
     "uplinks-note": "Packages installed through this registry from its uplinks, such as npmjs, are cached but not listed here: this page only shows packages published to this registry.",
     "uplinks-link": "How uplinks work"
   },

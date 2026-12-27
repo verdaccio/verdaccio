@@ -25,15 +25,15 @@ describe('<Help /> component', () => {
   });
 
   test('keeps the adduser and publish commands in the card', () => {
-    renderWith(<Help />, { login: true });
-    expect(screen.getByText('help.first-step-command-line')).toBeInTheDocument();
-    expect(screen.getByText('help.second-step-command-line')).toBeInTheDocument();
+    renderWith(<Help />, { login: true, base: REGISTRY });
+    expect(screen.getByText(`npm adduser --registry ${REGISTRY}`)).toBeInTheDocument();
+    expect(screen.getByText(`npm publish --registry ${REGISTRY}`)).toBeInTheDocument();
   });
 
   test('skips the login step when the web login is disabled', () => {
     renderWith(<Help />, { login: false });
     expect(screen.queryByText('help.steps.login.title')).not.toBeInTheDocument();
-    expect(screen.queryByText('help.first-step-command-line')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('help-login-command')).not.toBeInTheDocument();
     expect(within(screen.getByTestId('help-card')).getAllByRole('listitem')).toHaveLength(3);
   });
 

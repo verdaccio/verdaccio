@@ -12,3 +12,5 @@ files:
     translation: '/packages/ui-components/src/i18n/download_translations/%locale%/%original_file_name%'
     # only translated strings, so the UI can show each language's real progress
     skip_untranslated_strings: true
+    # anyone can suggest a translation, only reviewed ones are bundled
+    export_only_approved: true
