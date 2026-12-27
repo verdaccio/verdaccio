@@ -130,7 +130,7 @@ describe('test web server', () => {
           const options = JSON.parse(response.text.slice(response.text.indexOf('=') + 1, -1));
           expect(html.text).toContain('<base href="/registry/">');
           expect(options.basename).toBe('/registry/');
-          expect(options.base).toBe('https://example.com/registry');
+          expect(options.base).toBe('https://example.com/registry/');
         } finally {
           vi.unstubAllEnvs();
         }
