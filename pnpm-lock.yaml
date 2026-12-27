@@ -188,7 +188,7 @@ importers:
         specifier: workspace:8.1.10
         version: link:../logger/logger
       '@verdaccio/middleware':
-        specifier: workspace:8.2.4
+        specifier: workspace:8.2.5
         version: link:../middleware
       '@verdaccio/types':
         specifier: workspace:13.1.1
@@ -305,7 +305,7 @@ importers:
         specifier: workspace:8.4.3
         version: link:../core
       '@verdaccio/url':
-        specifier: workspace:13.1.10
+        specifier: workspace:13.1.11
         version: link:../url
       debug:
         specifier: 4.4.3
@@ -579,7 +579,7 @@ importers:
         specifier: workspace:8.4.3
         version: link:../core/core
       '@verdaccio/url':
-        specifier: workspace:13.1.10
+        specifier: workspace:13.1.11
         version: link:../core/url
       debug:
         specifier: 4.4.3
@@ -888,7 +888,7 @@ importers:
         specifier: workspace:8.1.10
         version: link:../logger/logger
       '@verdaccio/middleware':
-        specifier: workspace:8.2.4
+        specifier: workspace:8.2.5
         version: link:../middleware
       '@verdaccio/types':
         specifier: workspace:13.1.1

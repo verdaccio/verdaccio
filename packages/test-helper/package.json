@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/test-helper",
-  "version": "4.1.12",
+  "version": "4.1.13",
   "description": "Verdaccio Test Helpers",
   "homepage": "https://verdaccio.org",
   "bugs": {
@@ -45,7 +45,7 @@
     "@verdaccio/config": "workspace:8.4.3",
     "@verdaccio/core": "workspace:8.4.3",
     "@verdaccio/logger": "workspace:8.1.10",
-    "@verdaccio/middleware": "workspace:8.2.4",
+    "@verdaccio/middleware": "workspace:8.2.5",
     "@verdaccio/types": "workspace:13.1.1",
     "body-parser": "1.20.9",
     "debug": "4.4.3",

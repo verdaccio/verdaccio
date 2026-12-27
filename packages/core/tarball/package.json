@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/tarball",
-  "version": "13.1.10",
+  "version": "13.1.11",
   "description": "Verdaccio Tarball Utilities",
   "keywords": [
     "enterprise",
@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "@verdaccio/core": "workspace:8.4.3",
-    "@verdaccio/url": "workspace:13.1.10",
+    "@verdaccio/url": "workspace:13.1.11",
     "debug": "4.4.3",
     "gunzip-maybe": "1.4.2",
     "tar-stream": "3.2.2"

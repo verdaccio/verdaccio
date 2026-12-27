@@ -1,5 +1,12 @@
 # Change Log
 
+## 4.1.13
+
+### Patch Changes
+
+- Updated dependencies [09d28fb]
+  - @verdaccio/middleware@8.2.5
+
 ## 4.1.12
 
 ### Patch Changes

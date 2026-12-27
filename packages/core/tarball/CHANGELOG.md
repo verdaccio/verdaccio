@@ -1,5 +1,12 @@
 # Change Log
 
+## 13.1.11
+
+### Patch Changes
+
+- Updated dependencies [09d28fb]
+  - @verdaccio/url@13.1.11
+
 ## 13.1.10
 
 ### Patch Changes
