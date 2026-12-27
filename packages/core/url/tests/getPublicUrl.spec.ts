@@ -1,5 +1,5 @@
 import * as httpMocks from 'node-mocks-http';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { HEADERS } from '@verdaccio/core';
 
@@ -191,6 +191,10 @@ describe('X-Forwarded-Proto', () => {
 });
 
 describe('env variable', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   test('with a valid X-Forwarded-Proto https and env variable', () => {
     process.env.VERDACCIO_PUBLIC_URL = 'https://env.domain.com';
     const req = httpMocks.createRequest({
@@ -231,6 +235,17 @@ describe('env variable', () => {
       })
     ).toEqual('https://env.domain.com/urlPrefix/');
     delete process.env.VERDACCIO_PUBLIC_URL;
+  });
+
+  test.each([
+    [undefined, 'https://env.domain.com/urlPrefix/'],
+    ['', 'https://env.domain.com/urlPrefix/'],
+    ['/other', 'https://env.domain.com/other/'],
+  ])('with env variable path without trailing slash and prefix %o', (prefix, expected) => {
+    vi.stubEnv('VERDACCIO_PUBLIC_URL', 'https://env.domain.com/urlPrefix');
+    expect(
+      getPublicUrl(prefix, { host: 'some.com', protocol: 'http', headers: { host: 'some.com' } })
+    ).toEqual(expected);
   });
 
   test('with a invalid X-Forwarded-Proto https and env variable', () => {
