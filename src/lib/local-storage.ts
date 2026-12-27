@@ -903,7 +903,7 @@ class LocalStorage {
    * @param {String} upLinkKey registry key
    * @private
    */
-  private _updateUplinkToRemoteProtocol(hash: DistFile, upLinkKey: string): void {
+  public _updateUplinkToRemoteProtocol(hash: DistFile, upLinkKey: string): void {
     // if we got this information from a known registry,
     // use the same protocol for the tarball
     //

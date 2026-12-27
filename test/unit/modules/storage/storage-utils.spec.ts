@@ -9,6 +9,7 @@ import { generatePackageMetadata } from '@verdaccio/test-helper';
 import { DIST_TAGS, STORAGE } from '../../../../src/lib/constants';
 import {
   distFileFromVersion,
+  findVersionDistFile,
   lookupDistFile,
   mergeUplinkTimeIntoLocal,
   normalizePackage,
@@ -311,7 +312,7 @@ describe('Storage Utils', () => {
       },
     } as any as Manifest;
 
-    test('should prefer the _distfiles record when present', () => {
+    test('should return the _distfiles record', () => {
       expect(lookupDistFile(manifest, 'pkg-2.0.0.tgz')).toEqual({
         url: 'https://registry.domain.test/pkg/-/pkg-2.0.0.tgz',
         sha: 'sha-from-distfiles',
@@ -319,15 +320,33 @@ describe('Storage Utils', () => {
       });
     });
 
-    test('should fall back to the version dist when the record is missing', () => {
-      expect(lookupDistFile(manifest, 'pkg-1.0.0.tgz')).toEqual({
+    test('should return null when there is no record', () => {
+      expect(lookupDistFile(manifest, 'pkg-1.0.0.tgz')).toBeNull();
+    });
+  });
+
+  describe('findVersionDistFile', () => {
+    const manifest = {
+      name: 'pkg',
+      versions: {
+        '1.0.0': {
+          dist: {
+            tarball: 'https://registry.domain.test/pkg/-/pkg-1.0.0.tgz',
+            shasum: 'sha-from-version',
+          },
+        },
+      },
+    } as any as Manifest;
+
+    test('should resolve the version dist by file name', () => {
+      expect(findVersionDistFile(manifest, 'pkg-1.0.0.tgz')).toEqual({
         url: 'https://registry.domain.test/pkg/-/pkg-1.0.0.tgz',
         sha: 'sha-from-version',
       });
     });
 
     test('should return null when the tarball is unknown', () => {
-      expect(lookupDistFile(manifest, 'pkg-9.9.9.tgz')).toBeNull();
+      expect(findVersionDistFile(manifest, 'pkg-9.9.9.tgz')).toBeNull();
     });
 
     test('should resolve scoped and dashed package names via the filename fast path', () => {
@@ -344,7 +363,7 @@ describe('Storage Utils', () => {
         _distfiles: {},
       } as any as Manifest;
 
-      expect(lookupDistFile(scoped, 'my-pkg-2.0.0-next.1.tgz')).toEqual({
+      expect(findVersionDistFile(scoped, 'my-pkg-2.0.0-next.1.tgz')).toEqual({
         url: 'https://registry.domain.test/@scope/my-pkg/-/my-pkg-2.0.0-next.1.tgz',
         sha: 'sha-scoped',
       });
@@ -365,7 +384,7 @@ describe('Storage Utils', () => {
         _distfiles: {},
       } as any as Manifest;
 
-      expect(lookupDistFile(odd, 'custom-build.tgz')).toEqual({
+      expect(findVersionDistFile(odd, 'custom-build.tgz')).toEqual({
         url: 'https://registry.domain.test/pkg/-/custom-build.tgz?token=abc',
         sha: 'sha-odd',
       });
@@ -388,12 +407,12 @@ describe('Storage Utils', () => {
 
       // the advertised local tarball filename is the url path basename,
       // ie. the digest — not <name>-<version>.tgz
-      expect(lookupDistFile(github, digest)).toEqual({
+      expect(findVersionDistFile(github, digest)).toEqual({
         url: `https://npm.pkg.github.com/download/@owner/gh-pkg/1.0.0/${digest}`,
         sha: 'sha-gh',
       });
       // and the digest of another version must not match
-      expect(lookupDistFile(github, 'a'.repeat(64))).toBeNull();
+      expect(findVersionDistFile(github, 'a'.repeat(64))).toBeNull();
     });
   });
 });
