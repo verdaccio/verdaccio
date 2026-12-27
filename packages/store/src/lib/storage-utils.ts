@@ -533,23 +533,18 @@ export function distFileFromVersion(
 }
 
 /**
- * Resolve the distfile record for a tarball filename. Prefers the
- * `_distfiles` bookkeeping, but falls back to the version metadata when the
- * record is missing (storages written by other verdaccio versions cache
- * versions without their distfile records, which made those tarballs
- * permanently unavailable).
- *
- * Note: no extension pre-filter before the scan on purpose — GitHub
- * Packages advertises tarball urls ending in a bare sha-256 digest.
- * @param manifest cached manifest
- * @param filename tarball file name, eg. pkg-1.0.0.tgz
+ * Get the distfile record of a tarball.
  */
 export function lookupDistFile(manifest: Manifest, filename: string): DistFile | null {
-  const distFile = manifest?._distfiles?.[filename];
-  if (distFile != null) {
-    return distFile;
-  }
+  return manifest?._distfiles?.[filename] ?? null;
+}
 
+/**
+ * Build a distfile record from the version whose tarball url matches the file name.
+ * Expects an uplink manifest; on a local one it only tells whether the file is known.
+ * GitHub Packages urls end in a bare digest, so the extension is not checked.
+ */
+export function findVersionDistFile(manifest: Manifest, filename: string): DistFile | null {
   const versions = manifest?.versions ?? {};
 
   // tarballs are conventionally named <basename>-<version>.tgz, so the
@@ -561,7 +556,7 @@ export function lookupDistFile(manifest: Manifest, filename: string): DistFile |
     const distFromVersion = distFileFromVersion(versions[versionId], filename);
 
     if (distFromVersion) {
-      debug('distfile record missing for %o, using version %o dist', filename, versionId);
+      debug('version %o dist matches %o', versionId, filename);
       return distFromVersion;
     }
   }
@@ -571,12 +566,12 @@ export function lookupDistFile(manifest: Manifest, filename: string): DistFile |
     const distFromVersion = distFileFromVersion(versions[versionId], filename);
 
     if (distFromVersion) {
-      debug('distfile record missing for %o, using version %o dist', filename, versionId);
+      debug('version %o dist matches %o', versionId, filename);
       return distFromVersion;
     }
   }
 
-  debug('no distfile record or version dist found for %o', filename);
+  debug('no version dist found for %o', filename);
   return null;
 }
 
