@@ -172,7 +172,7 @@ importers:
         specifier: workspace:8.1.10
         version: link:../loaders
       '@verdaccio/signature':
-        specifier: workspace:8.1.10
+        specifier: workspace:8.1.11
         version: link:../signature
       debug:
         specifier: 4.4.3
@@ -638,7 +638,7 @@ importers:
         version: 2.6.7
     devDependencies:
       '@verdaccio/auth':
-        specifier: workspace:8.1.10
+        specifier: workspace:8.1.11
         version: link:../../auth
       '@verdaccio/logger':
         specifier: workspace:8.1.10
@@ -876,7 +876,7 @@ importers:
   packages/test-helper:
     dependencies:
       '@verdaccio/auth':
-        specifier: workspace:8.1.10
+        specifier: workspace:8.1.11
         version: link:../auth
       '@verdaccio/config':
         specifier: workspace:8.4.3

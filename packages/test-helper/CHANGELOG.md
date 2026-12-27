@@ -1,5 +1,12 @@
 # Change Log
 
+## 4.1.14
+
+### Patch Changes
+
+- Updated dependencies [96dae31]
+  - @verdaccio/auth@8.1.11
+
 ## 4.1.13
 
 ### Patch Changes

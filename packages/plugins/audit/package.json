@@ -59,7 +59,7 @@
     "node-fetch": "cjs"
   },
   "devDependencies": {
-    "@verdaccio/auth": "workspace:8.1.10",
+    "@verdaccio/auth": "workspace:8.1.11",
     "@verdaccio/logger": "workspace:8.1.10",
     "@verdaccio/types": "workspace:13.1.1",
     "nock": "13.5.6",
