@@ -1,5 +1,5 @@
 name: 'Crowdin translations'
-description: 'Restore the UI translations cached by the crowdin workflow; fails when no cache exists'
+description: 'Restore and check the UI translations cached by the crowdin workflow; fails when no cache exists'
 
 runs:
   using: composite
@@ -12,3 +12,7 @@ runs:
         key: crowdin-translations-${{ github.run_id }}
         restore-keys: crowdin-translations-
         fail-on-cache-miss: true
+    # the cache can be older than the current checks
+    - name: Check translations
+      shell: bash
+      run: node packages/ui-components/tools/check-translations.mjs
