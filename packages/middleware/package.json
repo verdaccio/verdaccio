@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/middleware",
-  "version": "8.2.4",
+  "version": "8.2.5",
   "description": "Verdaccio Express Middleware",
   "keywords": [
     "enterprise",
@@ -57,7 +57,7 @@
   "dependencies": {
     "@verdaccio/config": "workspace:8.4.3",
     "@verdaccio/core": "workspace:8.4.3",
-    "@verdaccio/url": "workspace:13.1.10",
+    "@verdaccio/url": "workspace:13.1.11",
     "debug": "4.4.3",
     "express": "4.22.3",
     "express-rate-limit": "5.5.1",

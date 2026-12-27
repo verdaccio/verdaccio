@@ -65,7 +65,7 @@
   },
   "devDependencies": {
     "@verdaccio/logger": "workspace:8.1.10",
-    "@verdaccio/middleware": "workspace:8.2.4",
+    "@verdaccio/middleware": "workspace:8.2.5",
     "@verdaccio/types": "workspace:13.1.1",
     "express": "4.22.3",
     "supertest": "7.3.2",
