@@ -1,5 +1,22 @@
 # @verdaccio/auth
 
+## 9.0.0-next-9.52
+
+### Patch Changes
+
+- d772453: Update the format of the default (legacy) API tokens.
+  
+  `npm login` and `npm token create` now create tokens in the new format, the same one that 6.x uses. Tokens created by earlier versions keep working, and a warning is logged once while they are still in use. Registries that configure `security.api.jwt` are not affected, and no configuration change is required.
+  
+  Two-factor records are also saved in the new format when they change; existing ones are still read. Earlier versions do not read the new format: when several instances share the same storage, upgrade all of them.
+- 2024fcb: Apply the settings of the tokens created with `npm token create` to the web endpoints too, the same way the registry API does. Web sessions and `npm login` tokens are not affected, and no configuration change is required.
+- Updated dependencies [d772453]
+  - @verdaccio/signature@9.0.0-next-9.52
+  - @verdaccio/config@9.0.0-next-9.52
+  - @verdaccio/core@9.0.0-next-9.52
+  - @verdaccio/loaders@9.0.0-next-9.52
+  - verdaccio-htpasswd@14.0.0-next-9.52
+
 ## 9.0.0-next-9.51
 
 ### Patch Changes

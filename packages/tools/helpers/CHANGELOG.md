@@ -1,5 +1,17 @@
 # Change Log
 
+## 5.0.0-next-9.53
+
+### Patch Changes
+
+- Updated dependencies [d772453]
+- Updated dependencies [2024fcb]
+  - @verdaccio/auth@9.0.0-next-9.52
+  - @verdaccio/config@9.0.0-next-9.52
+  - @verdaccio/core@9.0.0-next-9.52
+  - @verdaccio/middleware@9.0.0-next-9.52
+  - @verdaccio/logger@9.0.0-next-9.52
+
 ## 5.0.0-next-9.52
 
 ### Patch Changes

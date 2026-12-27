@@ -1,5 +1,26 @@
 # @verdaccio/api
 
+## 9.0.0-next-9.52
+
+### Patch Changes
+
+- 8830eed: Improve the error handling of the login and signup endpoints.
+  
+  With the experimental `webLogin` flag enabled, a browser login is now accepted only for a login session that is still pending, otherwise the response is `400`. Unexpected failures while logging in or creating a user are now logged and answered with `500`. No configuration change is required.
+- Updated dependencies [d772453]
+- Updated dependencies [92b6878]
+- Updated dependencies [8bd2ecf]
+- Updated dependencies [bb275d7]
+- Updated dependencies [96deea6]
+- Updated dependencies [2024fcb]
+  - @verdaccio/auth@9.0.0-next-9.52
+  - @verdaccio/hooks@9.0.0-next-9.52
+  - @verdaccio/store@9.0.0-next-9.52
+  - @verdaccio/config@9.0.0-next-9.52
+  - @verdaccio/core@9.0.0-next-9.52
+  - @verdaccio/middleware@9.0.0-next-9.52
+  - @verdaccio/logger@9.0.0-next-9.52
+
 ## 9.0.0-next-9.51
 
 ### Patch Changes
