@@ -2,7 +2,6 @@ import buildDebug from 'debug';
 import type { Method } from 'got';
 import got from 'got';
 
-import { HTTP_STATUS } from '@verdaccio/core';
 import { logger } from '@verdaccio/logger';
 
 const debug = buildDebug('verdaccio:hooks:request');
@@ -78,7 +77,7 @@ export async function notifyRequest(url: string, options: FetchOptions): Promise
     });
     debug('response.status %o', response.statusCode);
 
-    if (response.statusCode >= HTTP_STATUS.BAD_REQUEST) {
+    if (!response.ok) {
       throw new Error(`notification service responded with status code ${response.statusCode}`);
     }
 

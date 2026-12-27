@@ -345,8 +345,11 @@ describe('Notifications', () => {
     expect(notificationResponse).toEqual([true]);
   });
 
-  test('when the service replies with a plain text error', async () => {
-    nock(domain).post(options.path).reply(404, 'no_service');
+  test.each([
+    ['a plain text error', 404, 'no_service'],
+    ['a redirect without location', 302, ''],
+  ])('when the service replies with %s', async (_type, status, body) => {
+    nock(domain).post(options.path).reply(status, body);
     const config = parseConfigFile(parseConfigurationNotifyFile('single.header.post.notify'));
 
     const notificationResponse = await notify(
