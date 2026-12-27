@@ -89,6 +89,7 @@ import {
   normalizePackage,
   scopeUpstreamMaintainers,
   updateUpLinkMetadata,
+  findVersionDistFile,
   lookupDistFile,
   uplinkServesUrl,
 } from './lib/storage-utils';
@@ -386,8 +387,7 @@ class Storage {
     } catch (err) {
       debug('error on get package local metadata %o', err);
     }
-    // dist url should be on local cache metadata; when the bookkeeping
-    // record is missing, the version dist metadata still knows the url
+    // dist url should be on local cache metadata
     const cachedDistFile =
       cachedManifest !== null ? lookupDistFile(cachedManifest, filename) : null;
     if (cachedDistFile !== null && typeof cachedDistFile.url === 'string') {
@@ -396,6 +396,17 @@ class Storage {
       return this.fetchTarballFromDistFile(name, filename, cachedDistFile, cachedManifest, {
         signal,
       });
+    } else if (cachedManifest !== null && findVersionDistFile(cachedManifest, filename) !== null) {
+      debug('dist file record missing for %o, asking the uplinks', filename);
+      const recovered = await this.recoverDistFile(name, filename);
+      if (recovered === null) {
+        throw errorUtils.getNotFound(API_ERROR.NO_SUCH_FILE);
+      }
+      const origin = {
+        ...cachedManifest,
+        _distfiles: { ...cachedManifest._distfiles, [filename]: recovered },
+      };
+      return this.fetchTarballFromDistFile(name, filename, recovered, origin, { signal });
     } else {
       debug('dist file not found, proceed update upstream');
       // the cached manifest does not know the file, ask the uplinks for a newer one
@@ -421,6 +432,36 @@ class Storage {
         signal,
       });
     }
+  }
+
+  /**
+   * Resolve a missing distfile record from the uplinks' own metadata for the package.
+   * Null when no uplink knows the file; throws when one of them could not answer.
+   */
+  private async recoverDistFile(name: string, filename: string): Promise<DistFile | null> {
+    let unavailable = false;
+    for (const uplinkName of getProxiesForPackage(name, this.config.packages)) {
+      try {
+        const [manifest] = await this.uplinks[uplinkName].getRemoteMetadata(name, {});
+        const distFile = findVersionDistFile(manifest, filename);
+        if (distFile !== null && URL.canParse(distFile.url)) {
+          this.updateUplinkToRemoteProtocol(distFile, uplinkName);
+          return distFile;
+        }
+      } catch (err: any) {
+        if (isUplinkUnavailable(err)) {
+          unavailable = true;
+          this.logger.warn(
+            { name, uplink: uplinkName, reason: describeUplinkFailure(err) },
+            'metadata of @{name} unavailable on uplink @{uplink}: @{reason}'
+          );
+        }
+      }
+    }
+    if (unavailable) {
+      throw errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE);
+    }
+    return null;
   }
 
   private fetchTarballFromDistFile(
