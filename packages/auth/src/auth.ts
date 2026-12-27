@@ -849,8 +849,11 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
       }
 
       if (this._isRemoteUserValid(credentials)) {
-        const { name, groups } = credentials as RemoteUser;
-        req.remote_user = createRemoteUser(name as string, groups);
+        const { name, groups, token: tokenMetadata } = credentials as RemoteUser;
+        const remoteUser = createRemoteUser(name as string, groups);
+        req.remote_user = tokenMetadata?.key
+          ? { ...remoteUser, token: { key: tokenMetadata.key } }
+          : remoteUser;
       } else {
         req.remote_user = createAnonymousRemoteUser();
       }
