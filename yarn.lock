@@ -1832,18 +1832,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/auth@npm:8.1.10":
-  version: 8.1.10
-  resolution: "@verdaccio/auth@npm:8.1.10"
+"@verdaccio/auth@npm:8.1.11":
+  version: 8.1.11
+  resolution: "@verdaccio/auth@npm:8.1.11"
   dependencies:
     "@verdaccio/config": "npm:8.4.3"
     "@verdaccio/core": "npm:8.4.3"
     "@verdaccio/loaders": "npm:8.1.10"
-    "@verdaccio/signature": "npm:8.1.10"
+    "@verdaccio/signature": "npm:8.1.11"
     debug: "npm:4.4.3"
     lodash: "npm:4.18.1"
     verdaccio-htpasswd: "npm:13.1.10"
-  checksum: 10c0/9baf591ab65f794c0aea319cdc0d8776262940805acf2c1ec130e2cd60dff1afa57f779207af76c27c0aab1d7e4754802a344dffa0a95577cba95c12857efee6
+  checksum: 10c0/81480ff2f8cce63ddd4df56fda83328214f1f7a012bd147147e7ac8ecb30138af8489d0bb187004a6cbfb49c1f190de291a3b8f9e707e7f7d26585344cb369c8
   languageName: node
   linkType: hard
 
@@ -2154,15 +2154,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/signature@npm:8.1.10":
-  version: 8.1.10
-  resolution: "@verdaccio/signature@npm:8.1.10"
+"@verdaccio/signature@npm:8.1.11":
+  version: 8.1.11
+  resolution: "@verdaccio/signature@npm:8.1.11"
   dependencies:
     "@verdaccio/config": "npm:8.4.3"
     "@verdaccio/core": "npm:8.4.3"
     debug: "npm:4.4.3"
     jsonwebtoken: "npm:9.0.3"
-  checksum: 10c0/e019003a0e1cc8e8cd372d93715e2df763c449a9ecc85cc20d3ea95c16058d75320582e2385459fe845df3045becc9d42292ea140fee9a5a46a663701186ed7b
+  checksum: 10c0/d30c83b516bf01df20fddc192cb5f8ceab7281eaff479fac55a4d53acb3e776b46393f2105111cffce04fb61b7e7c50f99da2e8af78531a467fdcd1a2431997d
   languageName: node
   linkType: hard
 
@@ -2231,12 +2231,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/ui-theme@npm:9.0.0-next-9.51":
-  version: 9.0.0-next-9.51
-  resolution: "@verdaccio/ui-theme@npm:9.0.0-next-9.51"
+"@verdaccio/ui-theme@npm:9.0.0-next-9.52":
+  version: 9.0.0-next-9.52
+  resolution: "@verdaccio/ui-theme@npm:9.0.0-next-9.52"
   dependencies:
     debug: "npm:4.4.3"
-  checksum: 10c0/c2011f5b3408b6f47bc29a5173556708ab9bdd970805c0cff5096afe2e2cd300684788e75c4886ea1f72d9b48f8e6080dcf5be0f101d71de93155a3d81088712
+  checksum: 10c0/1d6865c6a9833d5d86e44a30c38b49275dd383110c79d0f4bdd82e2701dc46327599e00295ff0ea9b40f67ec01f3343460b3f7de02a074fe8b4838c2c4a8a520
   languageName: node
   linkType: hard
 
@@ -7442,7 +7442,7 @@ __metadata:
     "@types/semver": "npm:7.7.1"
     "@types/supertest": "npm:6.0.3"
     "@verdaccio-scope/verdaccio-auth-foo": "npm:0.0.2"
-    "@verdaccio/auth": "npm:8.1.10"
+    "@verdaccio/auth": "npm:8.1.11"
     "@verdaccio/config": "npm:8.4.3"
     "@verdaccio/core": "npm:8.4.3"
     "@verdaccio/e2e-cli": "npm:4.2.0"
@@ -7454,12 +7454,12 @@ __metadata:
     "@verdaccio/middleware": "npm:8.2.5"
     "@verdaccio/package-filter": "npm:13.3.2"
     "@verdaccio/search-indexer": "npm:8.1.1"
-    "@verdaccio/signature": "npm:8.1.10"
+    "@verdaccio/signature": "npm:8.1.11"
     "@verdaccio/streams": "npm:10.3.1"
     "@verdaccio/tarball": "npm:13.1.11"
     "@verdaccio/test-helper": "npm:4.1.8"
     "@verdaccio/types": "npm:13.1.0"
-    "@verdaccio/ui-theme": "npm:9.0.0-next-9.51"
+    "@verdaccio/ui-theme": "npm:9.0.0-next-9.52"
     "@verdaccio/url": "npm:13.1.11"
     "@vitest/coverage-v8": "npm:4.1.11"
     JSONStream: "npm:1.3.5"
