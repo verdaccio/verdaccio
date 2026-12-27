@@ -2107,19 +2107,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/middleware@npm:8.2.4":
-  version: 8.2.4
-  resolution: "@verdaccio/middleware@npm:8.2.4"
+"@verdaccio/middleware@npm:8.2.5":
+  version: 8.2.5
+  resolution: "@verdaccio/middleware@npm:8.2.5"
   dependencies:
     "@verdaccio/config": "npm:8.4.3"
     "@verdaccio/core": "npm:8.4.3"
-    "@verdaccio/url": "npm:13.1.10"
+    "@verdaccio/url": "npm:13.1.11"
     debug: "npm:4.4.3"
     express: "npm:4.22.3"
     express-rate-limit: "npm:5.5.1"
     lodash: "npm:4.18.1"
     lru-cache: "npm:7.18.3"
-  checksum: 10c0/f27c5d123c0390ccde2b758874d0e3d9e7574646f95c686abd3b1daa7292cea58d20dcc8906a115d66bb49bb9a6b308ac122a9d33b40a2c185dca49f28eaecfd
+  checksum: 10c0/626c51c1fb8f60e12b3fa8c70bac575e91130445cbf1f5b8d18a8049260a45f5e5dcc17048c8109a03e1a48632c32b25b16ee323c453a93684d371ecff09d6d9
   languageName: node
   linkType: hard
 
@@ -2192,16 +2192,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/tarball@npm:13.1.10":
-  version: 13.1.10
-  resolution: "@verdaccio/tarball@npm:13.1.10"
+"@verdaccio/tarball@npm:13.1.11":
+  version: 13.1.11
+  resolution: "@verdaccio/tarball@npm:13.1.11"
   dependencies:
     "@verdaccio/core": "npm:8.4.3"
-    "@verdaccio/url": "npm:13.1.10"
+    "@verdaccio/url": "npm:13.1.11"
     debug: "npm:4.4.3"
     gunzip-maybe: "npm:1.4.2"
     tar-stream: "npm:3.2.2"
-  checksum: 10c0/ba47c0508bb19353a4d41f7ca2db35e6d64bdf32aea3b892de0ef44777f9d6f31983d63bc5769918c469c001543ee75a455f0dec8c4644007bd4252aeb66adb0
+  checksum: 10c0/e07c741a85840f41c4c1e7125b32ac0e73fa7b84d3572438dd6e588897c4805e917b735e6b2ad65a2903b24d19c766f0db6af34b34f5aa9ee52baddef482f6af
   languageName: node
   linkType: hard
 
@@ -2231,23 +2231,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/ui-theme@npm:9.0.0-next-9.50":
-  version: 9.0.0-next-9.50
-  resolution: "@verdaccio/ui-theme@npm:9.0.0-next-9.50"
+"@verdaccio/ui-theme@npm:9.0.0-next-9.51":
+  version: 9.0.0-next-9.51
+  resolution: "@verdaccio/ui-theme@npm:9.0.0-next-9.51"
   dependencies:
     debug: "npm:4.4.3"
-  checksum: 10c0/de9368c89ba23d8a1d05c73ed5ab7a8cffc4dd80f4cddaecd89a4a3121413de8dae84938e44ec4815bb4a166ea144c6c6ac37ed44f9c21bef110c5d16e6539dc
+  checksum: 10c0/c2011f5b3408b6f47bc29a5173556708ab9bdd970805c0cff5096afe2e2cd300684788e75c4886ea1f72d9b48f8e6080dcf5be0f101d71de93155a3d81088712
   languageName: node
   linkType: hard
 
-"@verdaccio/url@npm:13.1.10":
-  version: 13.1.10
-  resolution: "@verdaccio/url@npm:13.1.10"
+"@verdaccio/url@npm:13.1.11":
+  version: 13.1.11
+  resolution: "@verdaccio/url@npm:13.1.11"
   dependencies:
     "@verdaccio/core": "npm:8.4.3"
     debug: "npm:4.4.3"
     validator: "npm:13.15.35"
-  checksum: 10c0/c536a06741db81e2284d33eb12b99ff4fc0b9650fb77e7450ca4eba947913fb575324988faae43e69be9d29e5d3e4298c0551409cf95905aba3698f707da318e
+  checksum: 10c0/c7429dd5c5f3dc2e669651bdabcea860824b7c62a9921cf3f107d031a52b7b2952af9c5bc223febe5e10b01479c16869e552cbd4b58d8b7b769eb9eef2281e20
   languageName: node
   linkType: hard
 
@@ -7451,16 +7451,16 @@ __metadata:
     "@verdaccio/loaders": "npm:8.1.10"
     "@verdaccio/local-storage-legacy": "npm:11.4.10"
     "@verdaccio/logger": "npm:8.1.10"
-    "@verdaccio/middleware": "npm:8.2.4"
+    "@verdaccio/middleware": "npm:8.2.5"
     "@verdaccio/package-filter": "npm:13.3.2"
     "@verdaccio/search-indexer": "npm:8.1.1"
     "@verdaccio/signature": "npm:8.1.10"
     "@verdaccio/streams": "npm:10.3.1"
-    "@verdaccio/tarball": "npm:13.1.10"
+    "@verdaccio/tarball": "npm:13.1.11"
     "@verdaccio/test-helper": "npm:4.1.8"
     "@verdaccio/types": "npm:13.1.0"
-    "@verdaccio/ui-theme": "npm:9.0.0-next-9.50"
-    "@verdaccio/url": "npm:13.1.10"
+    "@verdaccio/ui-theme": "npm:9.0.0-next-9.51"
+    "@verdaccio/url": "npm:13.1.11"
     "@vitest/coverage-v8": "npm:4.1.11"
     JSONStream: "npm:1.3.5"
     async: "npm:3.2.6"
