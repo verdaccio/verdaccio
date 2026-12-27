@@ -41,6 +41,7 @@ import Search, { SEARCH_MAX_CANDIDATES } from '@verdaccio/search';
 import type { TarballDetails, TarballMetadata } from '@verdaccio/tarball';
 import type { RequestOptions } from '@verdaccio/url';
 import {
+  TarballLimitError,
   convertDistRemoteToLocalTarballUrls,
   convertDistVersionToLocalTarballsUrl,
   getTarballDetails,
@@ -102,6 +103,8 @@ import type { IGetPackageOptionsNext, OwnerManifestBody } from './type';
 const debug = buildDebug('verdaccio:storage');
 // registry signing keys rotate every few years; refresh hourly
 const REGISTRY_KEYS_TTL = 60 * 60 * 1000;
+// larger tarballs are published without file count and unpacked size
+const MAX_TARBALL_STATS_SIZE_MB = 200;
 
 export interface SignPackageResult {
   signed: string[];
@@ -1786,7 +1789,7 @@ class Storage {
     // 1. after tarball has been successfully uploaded, we update the version
     try {
       const version = versions[versionToPublish];
-      const tarballStats = await this.getTarballStats(version, buffer);
+      const tarballStats = await this.getTarballStats(name, versionToPublish, version, buffer);
       // Older clients such as npm 6 may supply the README only on the root manifest.
       if (typeof version.readme !== 'string' || version.readme.length === 0) {
         version.readme = typeof manifest.readme === 'string' ? manifest.readme : '';
@@ -2020,7 +2023,7 @@ class Storage {
     version: string,
     metadata: Version,
     tag: StringValue,
-    tarballStats: TarballDetails
+    tarballStats: Partial<TarballDetails>
   ): Promise<void> {
     debug(`add version %s package for %s`, version, name);
     await this.updatePackage(name, async (data: Manifest): Promise<Manifest> => {
@@ -2713,14 +2716,32 @@ class Storage {
     }
   }
 
-  private async getTarballStats(version: Version, buffer: Buffer): Promise<TarballDetails> {
+  private async getTarballStats(
+    name: string,
+    versionToPublish: string,
+    version: Version,
+    buffer: Buffer
+  ): Promise<Partial<TarballDetails>> {
     if (
       version.dist == undefined ||
       version.dist?.fileCount == undefined ||
       version.dist?.unpackedSize == undefined
     ) {
       debug('tarball stats not found, calculating');
-      return await getTarballDetails(buffer);
+      try {
+        return await getTarballDetails(buffer, {
+          maxUnpackedSize: MAX_TARBALL_STATS_SIZE_MB * 1024 * 1024,
+        });
+      } catch (err: any) {
+        if (!(err instanceof TarballLimitError)) {
+          throw err;
+        }
+        this.logger.warn(
+          { name, version: versionToPublish, maxSizeMB: MAX_TARBALL_STATS_SIZE_MB },
+          '@{name}@@{version} unpacks to more than @{maxSizeMB} MB, its file count and unpacked size are omitted'
+        );
+        return {};
+      }
     } else {
       debug('tarball stats found');
       return { fileCount: version.dist.fileCount, unpackedSize: version.dist.unpackedSize };
