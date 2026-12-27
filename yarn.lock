@@ -1940,12 +1940,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@verdaccio/e2e-ui@npm:2.10.0":
-  version: 2.10.0
-  resolution: "@verdaccio/e2e-ui@npm:2.10.0"
+"@verdaccio/e2e-ui@npm:2.11.0":
+  version: 2.11.0
+  resolution: "@verdaccio/e2e-ui@npm:2.11.0"
   peerDependencies:
     cypress: ">=12.0.0"
-  checksum: 10c0/0b96ea1fc84714b0c4223b35fd9294b2581b8fb1fea294ff1277ae9cbaefdf7c949932fd2649e8bf80224ab0947b6edb65190cfb461b333e060d9771072ccc2d
+  checksum: 10c0/9fcf7054c7d6aadfdd5dc377d46c7971b88eae8a5397d2917341664de84767c7d0741d9ee2db07d76ec3154469733f29b4d97100f8bd3d1d49a263d670f08389
   languageName: node
   linkType: hard
 
@@ -7446,7 +7446,7 @@ __metadata:
     "@verdaccio/config": "npm:8.4.3"
     "@verdaccio/core": "npm:8.4.3"
     "@verdaccio/e2e-cli": "npm:4.2.0"
-    "@verdaccio/e2e-ui": "npm:2.10.0"
+    "@verdaccio/e2e-ui": "npm:2.11.0"
     "@verdaccio/hooks": "npm:8.1.11"
     "@verdaccio/loaders": "npm:8.1.10"
     "@verdaccio/local-storage-legacy": "npm:11.4.10"
