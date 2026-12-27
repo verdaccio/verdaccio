@@ -2,14 +2,13 @@ import useSWR from 'swr';
 
 import { useAuth } from '../../providers/AuthProvider';
 import API from '../../store/api';
-import { getConfiguration } from '../../configuration';
-import { stripTrailingSlash } from '../../store/utils';
+import { getApiBasePath } from '../../configuration';
 import { APIRoute } from '../../utils/routes';
 import { downloadFile } from '../../utils/url';
 import type { StagePackageList, StagePackageVersion } from './types';
 
 function stageUrl(path = ''): string {
-  const basePath = stripTrailingSlash(getConfiguration().base);
+  const basePath = getApiBasePath();
   return `${basePath}${APIRoute.STAGE}${path}`;
 }
 

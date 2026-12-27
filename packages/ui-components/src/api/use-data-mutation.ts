@@ -1,5 +1,6 @@
 import useSWRMutation from 'swr/mutation';
 
+import { toBrowserUrl } from '../configuration';
 import API from '../store/api';
 import type { APIRoute } from '../utils/routes';
 import { HEADERS } from '../store/utils';
@@ -47,7 +48,7 @@ async function tarballFetcher(url: string, { arg }: { arg: { link: string } }): 
   // and `include` makes the browser reject the registry's wildcard
   // `Access-Control-Allow-Origin: *` when the UI dev server is a different origin
   // than the registry (pnpm start: :4873 vs :8000)
-  return API.request<Blob>(arg.link, 'GET', {
+  return API.request<Blob>(toBrowserUrl(arg.link), 'GET', {
     headers: {
       accept:
         'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3',

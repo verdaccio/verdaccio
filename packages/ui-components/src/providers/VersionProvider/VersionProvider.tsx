@@ -2,8 +2,7 @@ import React, { createContext, useContext, useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import { useData } from '../../api/use-data';
-import { getConfiguration } from '../../configuration';
-import { stripTrailingSlash } from '../../store/utils';
+import { getApiBasePath } from '../../configuration';
 import type { PackageMetaInterface } from '../../types/packageMeta';
 import { APIRoute } from '../../utils/routes';
 
@@ -37,8 +36,7 @@ const VersionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) 
     version: packageVersion,
   } = useParams<Record<'scope' | 'package' | 'version', string | undefined>>();
 
-  const configuration = getConfiguration();
-  const basePath = stripTrailingSlash(configuration.base);
+  const basePath = getApiBasePath();
   const packageName = getRouterPackageName(pkgName ?? '', scope);
 
   const readmeData = useData<string>(basePath, APIRoute.README, packageName, packageVersion);

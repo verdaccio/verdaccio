@@ -5,8 +5,7 @@ import useSWRMutation from 'swr/mutation';
 import type { SearchResultWeb } from '@verdaccio/types';
 
 import { fetcher } from '../../api/use-data-mutation';
-import { getConfiguration } from '../../configuration';
-import { stripTrailingSlash } from '../../store/utils';
+import { getApiBasePath } from '../../configuration';
 import { APIRoute } from '../../utils/routes';
 
 export interface SearchContextProps {
@@ -23,7 +22,7 @@ export const SearchContext = createContext<Partial<SearchContextProps>>({
   isLoading: false,
 });
 
-const configuration = getConfiguration();
+const basePath = getApiBasePath();
 
 function useDataSearchMutation<T>(basePath: string, route: APIRoute | string, method = 'POST') {
   const key = `${basePath}${route}`;
@@ -41,8 +40,6 @@ function useDataSearchMutation<T>(basePath: string, route: APIRoute | string, me
 }
 
 export const SearchProvider: React.FC<{ children: ReactElement }> = ({ children }) => {
-  const basePath = stripTrailingSlash(configuration.base);
-
   const { data, isMutating, error, trigger, reset } = useDataSearchMutation<SearchResultWeb[]>(
     basePath,
     APIRoute.SEARCH,

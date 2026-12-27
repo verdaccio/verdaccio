@@ -202,8 +202,9 @@ export type TemplateUIOptions = {
   uri?: string;
   protocol?: string;
   host?: string;
-  // @deprecated use base instead
+  /** Public path with a trailing slash, for anything the browser requests. */
   basename?: string;
+  /** Absolute registry URL, for display and client configuration. */
   base: string;
   version?: string;
   flags?: FlagsConfig;

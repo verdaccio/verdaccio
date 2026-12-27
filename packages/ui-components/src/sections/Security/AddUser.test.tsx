@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { mockAddUser } from '../../../vitest/msw-utils';
 import { server } from '../../../vitest/server';
+import API from '../../store/api';
 import {
   act,
   cleanup,
@@ -170,6 +171,48 @@ describe('<AddUser /> component', () => {
       expect(mockNavigate).toHaveBeenCalledWith(expect.stringContaining(Route.SUCCESS));
     });
     expect(screen.queryByTestId('error')).not.toBeInTheDocument();
+  });
+
+  test('submits signup through the page origin under the registry prefix', async () => {
+    const originalOptions = window.__VERDACCIO_BASENAME_UI_OPTIONS;
+    const request = vi
+      .spyOn(API, 'request')
+      .mockResolvedValue({ username: 'newuser', token: 'token' });
+    window.__VERDACCIO_BASENAME_UI_OPTIONS = {
+      ...originalOptions,
+      base: 'http://internal.example:4873/registry/',
+      basename: '/registry/',
+      flags: { createUser: true },
+    };
+
+    try {
+      await act(async () => {
+        renderWithRouter(<AddUser />, Route.ADD_USER, [Route.ADD_USER]);
+      });
+      fireEvent.change(screen.getByPlaceholderText('form-placeholder.username'), {
+        target: { value: 'newuser' },
+      });
+      fireEvent.change(screen.getByPlaceholderText('form-placeholder.password'), {
+        target: { value: 'testpass' },
+      });
+      fireEvent.change(screen.getByLabelText('security.addUser.email'), {
+        target: { value: 'new@example.com' },
+      });
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'security.addUser.submit' })).not.toBeDisabled()
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'security.addUser.submit' }));
+      await waitFor(() =>
+        expect(request).toHaveBeenCalledWith(
+          '/registry/-/verdaccio/sec/signup',
+          'PUT',
+          expect.any(Object)
+        )
+      );
+    } finally {
+      request.mockRestore();
+      window.__VERDACCIO_BASENAME_UI_OPTIONS = originalOptions;
+    }
   });
 
   test('should show error message on failed submission', async () => {
