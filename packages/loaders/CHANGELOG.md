@@ -1,5 +1,11 @@
 # @verdaccio/loaders
 
+## 9.0.0-next-9.52
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.52
+
 ## 9.0.0-next-9.51
 
 ### Patch Changes

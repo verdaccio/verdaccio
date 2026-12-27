@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/package-filter",
-  "version": "14.0.0-next-9.75",
+  "version": "14.0.0-next-9.76",
   "description": "Package filter plugin for Verdaccio that allows blocking packages by name, scope, version or date",
   "keywords": [
     "private",
@@ -35,16 +35,16 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@verdaccio/core": "workspace:9.0.0-next-9.51",
+    "@verdaccio/core": "workspace:9.0.0-next-9.52",
     "debug": "4.4.3",
     "minimatch": "11.0.10",
     "semver": "7.8.6"
   },
   "devDependencies": {
     "@types/debug": "4.1.13",
-    "@verdaccio/config": "workspace:9.0.0-next-9.51",
-    "@verdaccio/logger": "workspace:9.0.0-next-9.51",
-    "@verdaccio/plugin-verifier": "workspace:1.0.0-next-9.47",
+    "@verdaccio/config": "workspace:9.0.0-next-9.52",
+    "@verdaccio/logger": "workspace:9.0.0-next-9.52",
+    "@verdaccio/plugin-verifier": "workspace:1.0.0-next-9.48",
     "@verdaccio/types": "workspace:14.0.0-next-9.22",
     "rimraf": "6.1.3",
     "vite": "8.3.7",

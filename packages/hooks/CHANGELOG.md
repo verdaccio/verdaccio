@@ -1,5 +1,14 @@
 # @verdaccio/hooks
 
+## 9.0.0-next-9.52
+
+### Patch Changes
+
+- 92b6878: Notifications are no longer logged as failed when the service receives them but does not reply with JSON, as Slack does with a plain `ok`. The result now depends only on the HTTP status of the reply, the same way as in 6.x. No configuration change is required.
+- 8bd2ecf: A notification is logged as failed when the service replies with a redirect that cannot be followed. No configuration change is required.
+- @verdaccio/core@9.0.0-next-9.52
+  - @verdaccio/logger@9.0.0-next-9.52
+
 ## 9.0.0-next-9.51
 
 ### Patch Changes

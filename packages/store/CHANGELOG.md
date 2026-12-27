@@ -1,5 +1,26 @@
 # @verdaccio/store
 
+## 9.0.0-next-9.52
+
+### Patch Changes
+
+- bb275d7: Limit the work done to calculate the file count and unpacked size of a published package.
+  
+  When the client does not send `dist.fileCount` and `dist.unpackedSize`, Verdaccio calculates them for packages that unpack to 200 MB or less. Larger packages are still published, but without those fields, and a warning is logged. The web UI and `npm view` do not show the size of those versions. Values sent by the client are kept. No configuration change is required.
+- 96deea6: Recover missing tarball records of cached packages from the uplinks.
+  
+  When a cached package is missing the internal record of a tarball (`_distfiles`), Verdaccio now asks the uplinks configured for the package. This includes uplinks that serve their tarballs from another host, which returned `404` in this case. If an uplink cannot be reached in the meantime the response is `503`, so clients can retry. No configuration change is required.
+- Updated dependencies [bb275d7]
+  - @verdaccio/tarball@14.0.0-next-9.52
+  - @verdaccio/config@9.0.0-next-9.52
+  - @verdaccio/core@9.0.0-next-9.52
+  - @verdaccio/loaders@9.0.0-next-9.52
+  - @verdaccio/proxy@9.0.0-next-9.52
+  - @verdaccio/search@9.0.0-next-9.52
+  - @verdaccio/url@14.0.0-next-9.52
+  - @verdaccio/logger@9.0.0-next-9.52
+  - @verdaccio/local-storage@14.0.0-next-9.52
+
 ## 9.0.0-next-9.51
 
 ### Patch Changes
