@@ -62,8 +62,7 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         # Compare the committed package.json (pre-update) against the working
         # tree to list exactly which verdaccio packages moved, and to what
-        # version. The resulting markdown bullet list is reused by both the
-        # changeset and the PR body so they document the real changes.
+        # version. The PR body uses the resulting markdown bullet list.
         run: |
           git show HEAD:package.json > "$RUNNER_TEMP/package.old.json"
           node -e "
@@ -91,13 +90,16 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         # The bumped modules are developed on 8.x and @verdaccio/ui-theme on
         # master: their CHANGELOG.md entries between the old and new versions
-        # become the changeset body. Stable filename so re-runs overwrite it.
+        # become the changeset body. Stable filename so re-runs overwrite it, so
+        # the base is the last release: it keeps the bumps merged since then.
         # GH_TOKEN lets the script credit each entry to its PR author.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git fetch --no-tags origin 8.x master
+          LAST_RELEASE=$(git log -1 --format=%H -G'^  "version":' -- package.json)
           node scripts/dependency-update-changeset.mjs \
+            --base "${LAST_RELEASE:?no release commit found}" \
             --modules origin/8.x --ui origin/master \
             --out .changeset/update-verdaccio-dependencies.md
           cat .changeset/update-verdaccio-dependencies.md
