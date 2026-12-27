@@ -34,7 +34,6 @@ export function verifyMethod(value: any): Method {
 
 const baseHeaders = { 'Content-Type': 'application/json' };
 export async function notifyRequest(url: string, options: FetchOptions): Promise<boolean> {
-  let response;
   try {
     const method: Method = verifyMethod(options.method);
     debug('uri %o', url);
@@ -72,16 +71,15 @@ export async function notifyRequest(url: string, options: FetchOptions): Promise
       throw new Error('Notification body is undefined');
     }
 
-    response = await got(finalUrl, {
+    // only the status matters: the body may not be JSON (e.g. Slack replies with a plain "ok")
+    const response = await got(finalUrl, {
       ...requestOptions,
-      responseType: 'json',
+      throwHttpErrors: false,
     });
+    debug('response.status %o', response.statusCode);
 
-    const body = await response.body;
-    debug('response.status %o', body.statusCode);
-
-    if (body.statusCode >= HTTP_STATUS.BAD_REQUEST) {
-      throw new Error(body);
+    if (response.statusCode >= HTTP_STATUS.BAD_REQUEST) {
+      throw new Error(`notification service responded with status code ${response.statusCode}`);
     }
 
     logger.info(

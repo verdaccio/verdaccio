@@ -326,6 +326,40 @@ describe('Notifications', () => {
     expect(notificationResponse).toEqual([true]);
   });
 
+  test.each([
+    ['plain text', 'ok'],
+    ['an empty body', ''],
+    ['json', { ok: true }],
+  ])('when the service replies with %s', async (_type, body) => {
+    nock(domain).post(options.path).reply(200, body);
+    const config = parseConfigFile(parseConfigurationNotifyFile('single.header.post.notify'));
+
+    const notificationResponse = await notify(
+      generatePackageMetadata('bar'),
+      // @ts-expect-error notify expects Config but we are testing partial config
+      config,
+      createRemoteUser('foo', []),
+      'bar'
+    );
+
+    expect(notificationResponse).toEqual([true]);
+  });
+
+  test('when the service replies with a plain text error', async () => {
+    nock(domain).post(options.path).reply(404, 'no_service');
+    const config = parseConfigFile(parseConfigurationNotifyFile('single.header.post.notify'));
+
+    const notificationResponse = await notify(
+      generatePackageMetadata('bar'),
+      // @ts-expect-error notify expects Config but we are testing partial config
+      config,
+      createRemoteUser('foo', []),
+      'bar'
+    );
+
+    expect(notificationResponse).toEqual([false]);
+  });
+
   test('when notification endpoint is missing', async () => {
     nock(domain).post(options.path).reply(200);
     const config: Partial<Config> = {
