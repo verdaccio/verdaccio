@@ -17,7 +17,7 @@ import {
   warningUtils,
 } from '@verdaccio/core';
 import { asyncLoadPlugin } from '@verdaccio/loaders';
-import { aesEncrypt, parseBasicPayload, signPayload } from '@verdaccio/signature';
+import { aesEncrypt, isSealedToken, parseBasicPayload, signPayload } from '@verdaccio/signature';
 import type {
   AllowAccess,
   Callback,
@@ -43,6 +43,7 @@ import {
   getMiddlewareCredentials,
   isAESLegacy,
   isAuthHeaderValid,
+  isBearerHeader,
   parseAuthTokenHeader,
   verifyJWTPayload,
 } from './utils';
@@ -72,6 +73,7 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
   public options: { legacyMergeConfigs: boolean };
   private legacyAuthCache: Map<string, LegacyAuthCacheEntry>;
   private legacyAuthCacheWaiters: Map<string, LegacyAuthCacheWaiter[]>;
+  private previousTokenFormatWarned = false;
 
   public constructor(config: Config, logger: Logger, options = { legacyMergeConfigs: false }) {
     this.config = config;
@@ -553,6 +555,8 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
     debug('api middleware authorization %o', typeof authorization === 'string');
     const credentials: any = getMiddlewareCredentials(security, secret, authorization);
     debug('api middleware credentials %o', credentials?.name);
+    const isBearer = isBearerHeader(authorization);
+    const isPreviousFormat = isBearer && !isSealedToken(parseAuthTokenHeader(authorization).token);
     if (credentials) {
       const cacheKey = this.getLegacyAuthCacheKey(authorization);
       const cachedUser = this.getLegacyAuthCacheEntry(cacheKey);
@@ -567,6 +571,9 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
         if (!err && user) {
           req.remote_user = tokenKey ? { ...user, token: { key: tokenKey } } : user;
           debug('generating a remote user');
+          if (isPreviousFormat) {
+            this.warnPreviousTokenFormat();
+          }
           next();
         } else {
           req.remote_user = createAnonymousRemoteUser();
@@ -599,8 +606,22 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
     } else {
       // we force npm client to ask again with basic authentication
       debug('legacy invalid header');
-      return next(errorUtils.getBadRequest(API_ERROR.BAD_AUTH_HEADER));
+      return next(
+        isBearer
+          ? errorUtils.getForbidden(API_ERROR.BAD_USERNAME_PASSWORD)
+          : errorUtils.getBadRequest(API_ERROR.BAD_AUTH_HEADER)
+      );
     }
+  }
+
+  private warnPreviousTokenFormat(): void {
+    if (this.previousTokenFormatWarned) {
+      return;
+    }
+    this.previousTokenFormatWarned = true;
+    this.logger.warn(
+      'an API token created by an earlier version is in use, create new tokens with "npm login" or "npm token create"'
+    );
   }
 
   private enqueueLegacyAuthCacheWaiter(
