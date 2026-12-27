@@ -12,19 +12,23 @@ const exampleManifest = {
   ico: 'favicon.ico',
 };
 
-// "base" is expected to be result of getPublicUrl
-// i.e. it must be valid URL with trailing slash
 describe('template', () => {
   test('custom render', () => {
     expect(
-      template({ options: { base: 'http://domain.com/' }, manifest: exampleManifest }, manifest)
+      template(
+        { options: { base: 'http://domain.com/', basename: '/' }, manifest: exampleManifest },
+        manifest
+      )
     ).toMatchSnapshot();
   });
 
   test('custom title', () => {
     expect(
       template(
-        { options: { base: 'http://domain.com/', title: 'foo title' }, manifest: exampleManifest },
+        {
+          options: { base: 'http://domain.com/', basename: '/', title: 'foo title' },
+          manifest: exampleManifest,
+        },
         manifest
       )
     ).toMatchSnapshot();
@@ -34,7 +38,7 @@ describe('template', () => {
     expect(
       template(
         {
-          options: { base: 'http://domain.com/' },
+          options: { base: 'http://domain.com/', basename: '/' },
           metaScripts: [`<style>.someclass{font-size:10px;}</style>`],
           manifest: exampleManifest,
         },
@@ -47,7 +51,7 @@ describe('template', () => {
     expect(
       template(
         {
-          options: { base: 'http://domain.com/' },
+          options: { base: 'http://domain.com/', basename: '/' },
           scriptsBodyAfter: [`<script src="foo"/>`],
           manifest: exampleManifest,
         },
@@ -60,7 +64,7 @@ describe('template', () => {
     expect(
       template(
         {
-          options: { base: 'http://domain.com/' },
+          options: { base: 'http://domain.com/', basename: '/' },
           scriptsBodyBefore: [`<script src="fooBefore"/>`, `<script src="barBefore"/>`],
           manifest: exampleManifest,
         },

@@ -115,9 +115,11 @@ export type RequestOptions = {
 
 export function getPublicUrl(url_prefix: string = '', requestOptions: RequestOptions): string {
   if (validateURL(process.env.VERDACCIO_PUBLIC_URL as string)) {
-    const envURL = new URL(wrapPrefix(url_prefix), process.env.VERDACCIO_PUBLIC_URL as string).href;
-    debug('public url by env %o', envURL);
-    return envURL;
+    const envURL = new URL(wrapPrefix(url_prefix), process.env.VERDACCIO_PUBLIC_URL as string);
+    // callers append paths to the result
+    envURL.pathname = wrapPrefix(envURL.pathname);
+    debug('public url by env %o', envURL.href);
+    return envURL.href;
   } else if (requestOptions.headers['host']) {
     const host = requestOptions.headers['host'];
     if (!isHost(host)) {
