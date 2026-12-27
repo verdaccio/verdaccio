@@ -14,6 +14,7 @@ import {
   errorUtils,
   validationUtils,
 } from '@verdaccio/core';
+import { logger } from '@verdaccio/logger';
 import { WebUrls, rateLimit } from '@verdaccio/middleware';
 import type { Config, JWTSignOptions, RemoteUser } from '@verdaccio/types';
 
@@ -49,10 +50,13 @@ function addUserAuthApi(auth: Auth, config: Config, storage: Storage): Router {
             req.remote_user = user as RemoteUser;
             const jWTSignOptions: JWTSignOptions = config.security.web.sign;
             res.set(HEADERS.CACHE_CONTROL, HEADERS.NO_CACHE);
-            return next({
-              token: await auth.jwtEncrypt(user as RemoteUser, jWTSignOptions),
-              username: req.remote_user.name,
-            });
+            try {
+              const token = await auth.jwtEncrypt(user as RemoteUser, jWTSignOptions);
+              return next({ token, username: req.remote_user.name });
+            } catch (error: any) {
+              logger.error({ error: error.message }, 'web login has failed: @{error}');
+              return next(errorUtils.getInternalError(API_ERROR.INTERNAL_SERVER_ERROR));
+            }
           }
         }
       );
@@ -91,47 +95,52 @@ function addUserAuthApi(auth: Auth, config: Config, storage: Storage): Router {
             return next(err);
           }
 
-          const tokens = await storage.readTokens({ user: sessionId });
-          debug('tokens found for sessionId %o: %o', sessionId, tokens.length);
-          if (tokens && tokens.length === 1 && tokens[0].key === WEB_LOGIN_SESSION_ID) {
-            if (tokens[0].token.length === 0) {
-              debug('waiting for authentication');
-              // Poll again after short delay
-              // TODO: make this configurable (default 5 seconds)
-              res.status(HTTP_STATUS.ACCEPTED);
-              res.set(HEADERS.RETRY_AFTER, '5');
-              res.json({});
+          try {
+            const tokens = await storage.readTokens({ user: sessionId });
+            debug('tokens found for sessionId %o: %o', sessionId, tokens.length);
+            if (tokens && tokens.length === 1 && tokens[0].key === WEB_LOGIN_SESSION_ID) {
+              if (tokens[0].token.length === 0) {
+                debug('waiting for authentication');
+                // Poll again after short delay
+                // TODO: make this configurable (default 5 seconds)
+                res.status(HTTP_STATUS.ACCEPTED);
+                res.set(HEADERS.RETRY_AFTER, '5');
+                res.json({});
+                return;
+              }
+
+              // session token can only be used once
+              debug('deleting session token');
+              await storage.deleteToken(sessionId, tokens[0].key);
+
+              // Check if token has expired
+              // TODO: make this configurable (default 2 minutes)
+              const tokenCreatedDate = new Date(tokens[0].created);
+              const minutesAgo = new Date(Date.now() - 2 * 60 * 1000);
+              if (tokenCreatedDate < minutesAgo) {
+                debug('session token expired');
+                return next(errorUtils.getUnauthorized(API_ERROR.SESSION_TOKEN_EXPIRED));
+              }
+
+              debug('session token is valid, login successful');
+              res.status(HTTP_STATUS.OK);
+              res.json({ token: tokens[0].token });
               return;
             }
 
-            // session token can only be used once
-            debug('deleting session token');
-            await storage.deleteToken(sessionId, tokens[0].key);
-
-            // Check if token has expired
-            // TODO: make this configurable (default 2 minutes)
-            const tokenCreatedDate = new Date(tokens[0].created);
-            const minutesAgo = new Date(Date.now() - 2 * 60 * 1000);
-            if (tokenCreatedDate < minutesAgo) {
-              debug('session token expired');
-              return next(errorUtils.getUnauthorized(API_ERROR.SESSION_TOKEN_EXPIRED));
+            // the UI stores this token as its web session: it must be the web
+            // JWT the login endpoint issues, not the opaque npm API token
+            if (name && password) {
+              const jWTSignOptions: JWTSignOptions = config.security.web.sign;
+              const token = await auth.jwtEncrypt(user as RemoteUser, jWTSignOptions);
+              debug('adduser: new token %o', cryptoUtils.mask(token as string, 4));
+              return next({ token, username: name });
             }
-
-            debug('session token is valid, login successful');
-            res.status(HTTP_STATUS.OK);
-            res.json({ token: tokens[0].token });
-            return;
+            return next(errorUtils.getUnauthorized());
+          } catch (error: any) {
+            logger.error({ error: error.message }, 'web signup has failed: @{error}');
+            return next(errorUtils.getInternalError(API_ERROR.INTERNAL_SERVER_ERROR));
           }
-
-          // the UI stores this token as its web session: it must be the web
-          // JWT the login endpoint issues, not the opaque npm API token
-          if (name && password) {
-            const jWTSignOptions: JWTSignOptions = config.security.web.sign;
-            const token = await auth.jwtEncrypt(user as RemoteUser, jWTSignOptions);
-            debug('adduser: new token %o', cryptoUtils.mask(token as string, 4));
-            return next({ token, username: name });
-          }
-          return next(errorUtils.getUnauthorized());
         });
       }
     );
