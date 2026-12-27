@@ -17,7 +17,7 @@ import {
   warningUtils,
 } from '@verdaccio/core';
 import { asyncLoadPlugin } from '@verdaccio/loaders';
-import { aesEncrypt, signPayload } from '@verdaccio/signature';
+import { aesEncrypt, isSealedToken, signPayload } from '@verdaccio/signature';
 import type {
   AllowAccess,
   Callback,
@@ -72,6 +72,7 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
   public options: { legacyMergeConfigs: boolean };
   private legacyAuthCache: Map<string, LegacyAuthCacheEntry>;
   private legacyAuthCacheWaiters: Map<string, LegacyAuthCacheWaiter[]>;
+  private previousTokenFormatWarned = false;
 
   public constructor(config: Config, logger: Logger, options = { legacyMergeConfigs: false }) {
     this.config = config;
@@ -604,16 +605,24 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
       }
 
       const { user, password } = credentials;
+      const isPreviousFormat = !isSealedToken(parseAuthTokenHeader(authorization).token);
       const applyAuthResult = (err: VerdaccioError | null, user?: RemoteUser): void => {
         if (!err && user) {
           req.remote_user = credentials.tokenKey
             ? { ...user, token: { key: credentials.tokenKey } }
             : user;
           debug('generating a remote user');
+          if (isPreviousFormat) {
+            this.warnPreviousTokenFormat();
+          }
           next();
         } else {
           req.remote_user = createAnonymousRemoteUser();
           debug('generating anonymous user');
+          if (isPreviousFormat) {
+            this.logAuthBackendError(err);
+            return next(errorUtils.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));
+          }
           next(err || errorUtils.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));
         }
       };
@@ -649,6 +658,22 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
 
       debug('legacy invalid header');
       return next(errorUtils.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));
+    }
+  }
+
+  private warnPreviousTokenFormat(): void {
+    if (this.previousTokenFormatWarned) {
+      return;
+    }
+    this.previousTokenFormatWarned = true;
+    this.logger.warn(
+      'an API token created by an earlier version is in use, create new tokens with "npm login" or "npm token create"'
+    );
+  }
+
+  private logAuthBackendError(err: VerdaccioError | null): void {
+    if (err && err.status >= HTTP_STATUS.INTERNAL_ERROR) {
+      this.logger.error({ error: err.message }, 'token authentication failed: @{error}');
     }
   }
 

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createCipheriv, createHash, randomBytes } from 'node:crypto';
 import { Secret, TOTP } from 'otpauth';
 import { beforeAll, describe, expect, test } from 'vitest';
 
@@ -300,6 +300,18 @@ describe('TfaStore', () => {
       await expect(store.status('jota')).resolves.toBe(false);
       expect(storage.rows.filter((r) => r.key === TFA_TOKEN_KEY)).toHaveLength(0);
     });
+  });
+
+  test('should read a record saved by an earlier version', async () => {
+    const { store, storage } = await enrol();
+    const record = await store.get('jota');
+    const iv = randomBytes(16);
+    const cipher = createCipheriv('aes-256-ctr', SECRET_KEY, iv);
+    const encrypted = cipher.update(JSON.stringify(record), 'utf8', 'hex') + cipher.final('hex');
+    const row = storage.rows.find((r) => r.key === TFA_TOKEN_KEY)!;
+    row.token = Buffer.from(`${iv.toString('hex')}:${encrypted}`).toString('base64');
+
+    await expect(store.get('jota')).resolves.toEqual(record);
   });
 
   describe('unreadable records', () => {
