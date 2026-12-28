@@ -193,6 +193,15 @@ class LocalStorage {
               }
             }
           }
+        } else if (
+          packageInfo.versions[versionId]?.deprecated &&
+          packageInfo.versions[versionId].deprecated !==
+            packageLocalJson.versions[versionId].deprecated
+        ) {
+          // a removed message is not synced: it looks the same as a version deprecated only locally
+          packageLocalJson.versions[versionId].deprecated =
+            packageInfo.versions[versionId].deprecated;
+          change = true;
         }
       }
 

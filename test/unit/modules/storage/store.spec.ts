@@ -211,6 +211,88 @@ describe('StorageTest', () => {
     });
   });
 
+  describe('uplink deprecation refresh', () => {
+    const remoteManifest = (name: string, deprecated?: string) => ({
+      name,
+      versions: {
+        '1.0.0': {
+          name,
+          version: '1.0.0',
+          ...(deprecated ? { deprecated } : {}),
+          dist: {
+            tarball: `${UPLINK_URL}/${name}/-/${name.split('/')[1]}-1.0.0.tgz`,
+            shasum: '2b8d6c5b1d2b8c2d3f5a1e0f6e7b8a9c0d1e2f3a',
+          },
+        },
+      },
+      'dist-tags': { latest: '1.0.0' },
+      time: { created: '2024-01-01T00:00:00.000Z', '1.0.0': '2024-01-01T00:00:00.000Z' },
+    });
+
+    const sync = (storage: any, name: string, cached: any): Promise<any> =>
+      new Promise((resolve, reject) => {
+        storage._syncUplinksMetadata(name, cached, {}, (err: any, metadata: any) => {
+          return err ? reject(err) : resolve(metadata);
+        });
+      });
+
+    const cacheThenSync = async (
+      name: string,
+      uplinkDeprecated?: string,
+      localDeprecated?: string
+    ) => {
+      const storage: any = await generateStorage();
+      nock(UPLINK_URL)
+        .get(`/${name.replace('/', '%2F')}`)
+        .reply(200, remoteManifest(name));
+      await sync(storage, name, null);
+      let cached = await storage.localStorage.getPackageMetadataAsync(name);
+      if (localDeprecated) {
+        cached.versions['1.0.0'].deprecated = localDeprecated;
+        await new Promise((resolve, reject) =>
+          storage.localStorage._writePackage(name, cached, (err: any) =>
+            err ? reject(err) : resolve(true)
+          )
+        );
+        cached = await storage.localStorage.getPackageMetadataAsync(name);
+      }
+      nock(UPLINK_URL)
+        .get(`/${name.replace('/', '%2F')}`)
+        .reply(200, remoteManifest(name, uplinkDeprecated));
+      // expire the cached uplink metadata so the next sync fetches again
+      storage.uplinks.npmjs.maxage = 0;
+      const response = await sync(storage, name, cached);
+      const stored = await storage.localStorage.getPackageMetadataAsync(name);
+      return { response, stored };
+    };
+
+    test('should copy a deprecation set on the uplink after the version was cached', async () => {
+      const { response, stored } = await cacheThenSync('@deprecation/added', 'use bar instead');
+      expect(response.versions['1.0.0'].deprecated).toEqual('use bar instead');
+      expect(stored.versions['1.0.0'].deprecated).toEqual('use bar instead');
+    });
+
+    test('should replace a different local deprecation with the uplink one', async () => {
+      const { response, stored } = await cacheThenSync(
+        '@deprecation/replaced',
+        'from uplink',
+        'from local'
+      );
+      expect(response.versions['1.0.0'].deprecated).toEqual('from uplink');
+      expect(stored.versions['1.0.0'].deprecated).toEqual('from uplink');
+    });
+
+    test('should keep a deprecation that only exists locally', async () => {
+      const { response, stored } = await cacheThenSync(
+        '@deprecation/local-only',
+        undefined,
+        'from local'
+      );
+      expect(response.versions['1.0.0'].deprecated).toEqual('from local');
+      expect(stored.versions['1.0.0'].deprecated).toEqual('from local');
+    });
+  });
+
   describe('delegate methods', () => {
     test('addVersion should delegate to localStorage', async () => {
       const storage: any = await generateStorage();
