@@ -1,5 +1,23 @@
 # @verdaccio/api
 
+## 9.0.0-next-9.53
+
+### Patch Changes
+
+- c6c3c51: Check the `publish` and `unpublish` permissions of a package consistently when it is updated.
+  
+  Removing a version still needs only `unpublish` access. The other updates that npm sends with a package revision, such as `npm owner`, now need `publish` access as well.
+  
+  Nothing changes when the same users have both permissions, as in the default configuration, or when `unpublish` is not configured. If your configuration gives them to different users, check that whoever manages the owners of a package has both. No configuration change is required otherwise.
+- Updated dependencies [c6c3c51]
+  - @verdaccio/store@9.0.0-next-9.53
+  - @verdaccio/config@9.0.0-next-9.53
+  - @verdaccio/core@9.0.0-next-9.53
+  - @verdaccio/auth@9.0.0-next-9.53
+  - @verdaccio/hooks@9.0.0-next-9.53
+  - @verdaccio/middleware@9.0.0-next-9.53
+  - @verdaccio/logger@9.0.0-next-9.53
+
 ## 9.0.0-next-9.52
 
 ### Patch Changes

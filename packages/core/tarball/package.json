@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/tarball",
-  "version": "14.0.0-next-9.52",
+  "version": "14.0.0-next-9.53",
   "description": "Verdaccio Tarball Utilities",
   "keywords": [
     "private",
@@ -33,8 +33,8 @@
     "access": "public"
   },
   "dependencies": {
-    "@verdaccio/core": "workspace:9.0.0-next-9.52",
-    "@verdaccio/url": "workspace:14.0.0-next-9.52",
+    "@verdaccio/core": "workspace:9.0.0-next-9.53",
+    "@verdaccio/url": "workspace:14.0.0-next-9.53",
     "debug": "4.4.3",
     "gunzip-maybe": "1.4.2",
     "tar-stream": "3.3.0"

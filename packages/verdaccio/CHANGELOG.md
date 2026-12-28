@@ -1,5 +1,18 @@
 # verdaccio
 
+## 9.0.0-next-9.53
+
+### Patch Changes
+
+- @verdaccio/server@9.0.0-next-9.53
+  - @verdaccio/cli@9.0.0-next-9.53
+  - @verdaccio/config@9.0.0-next-9.53
+  - @verdaccio/node-api@9.0.0-next-9.53
+  - @verdaccio/ui-theme@9.0.0-next-9.53
+  - verdaccio-audit@14.0.0-next-9.53
+  - verdaccio-htpasswd@14.0.0-next-9.53
+  - @verdaccio/package-filter@14.0.0-next-9.77
+
 ## 9.0.0-next-9.52
 
 ### Patch Changes

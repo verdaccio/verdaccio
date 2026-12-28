@@ -1,5 +1,12 @@
 # @verdaccio/proxy
 
+## 9.0.0-next-9.53
+
+### Patch Changes
+
+- @verdaccio/config@9.0.0-next-9.53
+  - @verdaccio/core@9.0.0-next-9.53
+
 ## 9.0.0-next-9.52
 
 ### Patch Changes
