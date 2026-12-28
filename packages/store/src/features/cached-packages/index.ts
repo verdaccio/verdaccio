@@ -57,8 +57,8 @@ export class CachedPackages {
 
   /** Applies the registry filters before choosing the version shown in the list. */
   private async getListedVersion(manifest: Manifest) {
-    const [filtered] = await this.source.applyFilters(manifest);
-    return listedVersion(filtered);
+    const [filtered, errors] = await this.source.applyFilters(manifest);
+    return { version: listedVersion(filtered), filtersFailed: errors.length > 0 };
   }
 
   /** Shares one pending read per name and releases it on settlement so a later request can retry. */
@@ -77,12 +77,18 @@ export class CachedPackages {
     // a packument can be tens of megabytes; let queued requests run between two parses
     await yieldToEventLoop();
     try {
-      const version = await this.getListedVersion(await this.source.getPackageLocalMetadata(name));
+      const { version, filtersFailed } = await this.getListedVersion(
+        await this.source.getPackageLocalMetadata(name)
+      );
       if (!version) {
         return this.packageSummaries.get(name) ?? null;
       }
       const summary = toPackageSummary(version);
-      if (!this.packageSummaries.set(name, summary, generation)) {
+      if (filtersFailed && generation === this.packageSummaries.generation(name)) {
+        // the filters run again on the next request instead of keeping a partly filtered version
+        return summary;
+      }
+      if (filtersFailed || !this.packageSummaries.set(name, summary, generation)) {
         debug('cached package %o was written while being listed', name);
         return this.packageSummaries.get(name) ?? null;
       }
@@ -101,7 +107,10 @@ export class CachedPackages {
     }
   }
 
-  /** Refreshes the listing after a successful save. Indexing errors are logged without failing the original write. */
+  /**
+   * Refreshes the listing after a successful save. Never rejects, and reads the manifest before its
+   * first wait, so the writer can go on without waiting for filters or the plugin.
+   */
   public async remember(name: string, manifest: Manifest): Promise<void> {
     // A removal or a newer write supersedes this one while filters or the plugin are running.
     const write = Symbol();
@@ -109,13 +118,14 @@ export class CachedPackages {
     /** Guards asynchronous work against a newer write or removal of this package. */
     const isCurrent = () => this.pendingIndexWrites.get(name) === write;
     try {
-      // an in-place filter must not change the manifest the writer still holds
-      const isolated = this.source.filters?.length ? structuredClone(manifest) : manifest;
-      const version = await this.getListedVersion(isolated);
+      // the writer still holds the manifest: filters may change it in place, and so may the writer
+      const { version, filtersFailed } = this.source.filters?.length
+        ? await this.getListedVersion(structuredClone(manifest))
+        : { version: listedVersion(manifest), filtersFailed: false };
       if (!isCurrent()) {
         return;
       }
-      if (version) {
+      if (version && !filtersFailed) {
         this.packageSummaries.set(name, toPackageSummary(version));
       } else {
         this.packageSummaries.delete(name);

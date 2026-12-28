@@ -90,8 +90,12 @@ describe('LocalMemory', () => {
       await storage.add(name);
       expect(await storage.search(query)).toHaveLength(2);
       await storage.remove(name);
+      // a publication being removed is not an uplink copy
+      expect(await storage.search(query)).toHaveLength(1);
       await handler.removePackage(name);
       expect(await storage.search(query)).toHaveLength(1);
+      await handler.savePackage(name, { ...pkgExample, name });
+      expect(await storage.search(query)).toHaveLength(2);
     });
 
     test('should search for packages by substring', async () => {

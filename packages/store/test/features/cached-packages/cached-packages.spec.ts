@@ -89,6 +89,26 @@ describe('cached packages', () => {
     await expect(storage.getCachedPackagesSummaries(['foo'])).resolves.toEqual([]);
   });
 
+  test('finishes a write without waiting for the listing', async () => {
+    const config = new Config({
+      ...getDefaultConfig(),
+      storage: mkdtempSync(join(tmpdir(), 'verdaccio-cached-')),
+      flags: { cachedPackages: true },
+    });
+    const storage = new Storage(config, logger);
+    await storage.init(config);
+    const manifest = manifestWith('foo', '1.0.0');
+    const savePackage = vi.fn().mockResolvedValue(undefined);
+    vi.spyOn(storage as any, 'getPrivatePackageStorage').mockReturnValue({ savePackage });
+    const stalled = vi.fn(() => new Promise<Manifest>(() => {}));
+    storage.filters = [{ filter_metadata: stalled }] as unknown as Storage['filters'];
+
+    await (storage as any).writePackage('foo', manifest);
+
+    expect(savePackage).toHaveBeenCalledTimes(1);
+    expect(stalled).toHaveBeenCalledTimes(1);
+  });
+
   describe('getNames', () => {
     test('should list only non-private packages, sorted', async () => {
       const { cache, plugin } = setupCache();
@@ -230,10 +250,58 @@ describe('cached packages', () => {
       const { cache, source } = setupCache();
       const manifest = manifestWith('foo', '1.0.0');
       source.getPackageLocalMetadata.mockResolvedValue(manifest);
+      source.filters = [{}] as unknown as Storage['filters'];
       source.applyFilters.mockResolvedValue([{ ...manifest, versions: {} }, []]);
       await expect(cache.getSummaries(['foo'])).resolves.toEqual([]);
       await cache.remember('foo', manifest);
       expect(source.applyFilters).toHaveBeenCalledTimes(2);
+    });
+
+    test.each(['read', 'write'])(
+      'should filter again instead of keeping a version after a filter fails on a %s',
+      async (operation) => {
+        const { cache, source } = setupCache();
+        const manifest = manifestWith('foo', '1.0.0');
+        source.filters = [{}] as unknown as Storage['filters'];
+        source.getPackageLocalMetadata.mockResolvedValue(manifest);
+        source.applyFilters
+          .mockResolvedValueOnce([manifest, [new Error('filter offline')]])
+          .mockResolvedValue([{ ...manifest, versions: {} }, []]);
+
+        if (operation === 'read') {
+          await expect(cache.getSummaries(['foo'])).resolves.toHaveLength(1);
+        } else {
+          await cache.remember('foo', manifest);
+        }
+
+        await expect(cache.getSummaries(['foo'])).resolves.toEqual([]);
+      }
+    );
+
+    test('should not list a package removed while a failing filter runs', async () => {
+      const { cache, source } = setupCache();
+      const filtered = Promise.withResolvers<[Manifest, any[]]>();
+      const manifest = manifestWith('foo', '1.0.0');
+      source.getPackageLocalMetadata.mockResolvedValue(manifest);
+      source.applyFilters.mockReturnValue(filtered.promise);
+      const pending = cache.getSummaries(['foo']);
+      await vi.waitFor(() => expect(source.applyFilters).toHaveBeenCalled());
+      cache.forget('foo');
+      filtered.resolve([manifest, [new Error('filter offline')]]);
+
+      await expect(pending).resolves.toEqual([]);
+    });
+
+    test('should take the summary before the writer changes the manifest', async () => {
+      const { cache } = setupCache();
+      const manifest = manifestWith('foo', '1.0.0');
+      const pending = cache.remember('foo', manifest);
+      manifest.versions = {};
+      await pending;
+
+      await expect(cache.getSummaries(['foo'])).resolves.toEqual([
+        expect.objectContaining({ version: '1.0.0' }),
+      ]);
     });
 
     test('keeps an in-place filter away from the manifest being written', async () => {

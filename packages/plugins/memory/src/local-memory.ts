@@ -28,6 +28,8 @@ class LocalMemory
   public logger: Logger;
   private data: MemoryLocalStorage;
   private readonly manifests: DataHandler = Object.create(null);
+  /** Publications taken off the list whose manifest has not been removed yet. */
+  private readonly withdrawn = new Set<string>();
   public config: ConfigMemory;
 
   public constructor(config: ConfigMemory, options: pluginUtils.PluginOptions) {
@@ -63,6 +65,7 @@ class LocalMemory
         if (list.indexOf(name) === -1) {
           list.push(name);
         }
+        this.withdrawn.delete(name);
         resolve();
       } else {
         this.logger.info(
@@ -78,7 +81,8 @@ class LocalMemory
   public async search(query: searchUtils.SearchQuery): Promise<searchUtils.SearchItem[]> {
     const results: searchUtils.SearchItem[] = [];
     const published = new Set(this.data.list);
-    const names = new Set([...published, ...Object.keys(this.manifests)]);
+    const saved = Object.keys(this.manifests).filter((name) => !this.withdrawn.has(name));
+    const names = new Set([...published, ...saved]);
     const packagesOnStorage = this.filterByQuery([...names], query);
     debug('memory search: packages found %o', packagesOnStorage.length);
     for (const name of packagesOnStorage) {
@@ -119,6 +123,9 @@ class LocalMemory
 
       if (item !== -1) {
         list.splice(item, 1);
+        if (Object.hasOwn(this.manifests, name)) {
+          this.withdrawn.add(name);
+        }
       }
 
       return resolve();
@@ -132,7 +139,13 @@ class LocalMemory
 
   /** Returns a handler without registering a lookup as a local publication. */
   public getPackageStorage(packageInfo: string): MemoryHandler {
-    return new MemoryHandler(packageInfo, this.data.files, this.logger, this.manifests);
+    return new MemoryHandler(
+      packageInfo,
+      this.data.files,
+      this.logger,
+      this.manifests,
+      this.withdrawn
+    );
   }
 
   private _createEmtpyDatabase(): MemoryLocalStorage {

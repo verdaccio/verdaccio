@@ -27,7 +27,8 @@ class MemoryHandler implements pluginUtils.StorageHandler {
     packageName: string,
     data: DataHandler,
     logger: Logger,
-    private readonly manifests: DataHandler = data
+    private readonly manifests: DataHandler = data,
+    private readonly withdrawn: Set<string> = new Set()
   ) {
     this.data = data;
     this.logger = logger;
@@ -70,6 +71,7 @@ class MemoryHandler implements pluginUtils.StorageHandler {
   public async removePackage(packageName: string): Promise<void> {
     debug('remove package %o', packageName);
     delete this.manifests[packageName];
+    this.withdrawn.delete(packageName);
   }
 
   public async createPackage(packageName: string, manifest: Manifest): Promise<void> {

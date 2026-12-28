@@ -9,6 +9,14 @@ A page returns up to 50 packages by default, or at most 100 with `limit`.
 Each request examines at most 200 names. A page can therefore be empty and
 still have a continuation.
 
+## How fresh the list is
+
+Each process keeps its own index of names and its own summaries, and updates both
+after its own writes. With shared storage, changes made by other instances show up
+when these expire: five minutes for names and one hour for summaries. Until then a
+page can still list a package or version that another instance removed. The list is
+only a listing: installing a package or opening its page reads the storage again.
+
 ## How the cursor advances
 
 [The route](./index.ts) records the **last name examined**. It uses

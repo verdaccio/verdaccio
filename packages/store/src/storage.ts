@@ -2231,7 +2231,8 @@ class Storage {
       throw errorUtils.getBadData();
     }
     await storage.savePackage(name, this.setDefaultRevision(json));
-    await this.cachedPackages?.remember(name, json);
+    // not awaited: the manifest is saved, and the package stays locked until this returns
+    void this.cachedPackages?.remember(name, json);
   }
 
   /**

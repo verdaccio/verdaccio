@@ -288,6 +288,29 @@ describe('cached packages web api', () => {
     }
   );
 
+  test('should leave out a package published here while the page was built', async () => {
+    const app = await initializeServer('cached-packages.yaml');
+    await cacheFromUplink(app, 'pkg-a');
+    await cacheFromUplink(app, 'pkg-b');
+    const names = vi
+      .spyOn(Storage.prototype, 'getCachedPackageNames')
+      .mockResolvedValue(['pkg-b'])
+      .mockResolvedValueOnce(['pkg-a', 'pkg-b']);
+    try {
+      const page = await getJson(app, '/-/verdaccio/data/packages/cached').expect(HTTP_STATUS.OK);
+      expect(page.body.packages.map((pkg) => pkg.name)).toEqual(['pkg-b']);
+    } finally {
+      names.mockRestore();
+    }
+  });
+
+  test('should not let the list be stored by browsers or proxies', async () => {
+    const app = await initializeServer('cached-packages.yaml');
+    await getJson(app, '/-/verdaccio/data/packages/cached')
+      .expect(HEADERS.CACHE_CONTROL, HEADERS.NO_CACHE)
+      .expect(HTTP_STATUS.OK);
+  });
+
   test('should rewrite tarball urls for each request host', async () => {
     const app = await initializeServer('cached-packages.yaml');
     await cacheFromUplink(app, 'remote-a');

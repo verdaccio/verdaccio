@@ -2,6 +2,7 @@ import buildDebug from 'debug';
 import { Router } from 'express';
 
 import type { Auth } from '@verdaccio/auth';
+import { HEADERS } from '@verdaccio/core';
 import { logger } from '@verdaccio/logger';
 import {
   type $NextFunctionVer,
@@ -43,9 +44,11 @@ export default function cachedPackagesApi(storage: Storage, auth: Auth, config: 
     /** Scans at most 200 names after the cursor. An empty page can still have a continuation. */
     async function (
       req: $RequestExtend,
-      _res: $ResponseExtend,
+      res: $ResponseExtend,
       next: $NextFunctionVer
     ): Promise<void> {
+      // the list depends on who asks for it
+      res.set(HEADERS.CACHE_CONTROL, HEADERS.NO_CACHE);
       try {
         const limit = parseLimit(req.query.limit);
         const after =
@@ -68,7 +71,15 @@ export default function cachedPackagesApi(storage: Storage, auth: Auth, config: 
           }
         }
         debug('cached packages page: %o of %o names', packages.length, names.length);
-        next({ packages, next: scanned < names.length ? cursor.encode(names[scanned - 1]) : null });
+        // a package published or removed here while the page was built is no longer a cached one
+        const current = await storage.getCachedPackageNames();
+        const listed = packages.filter(
+          ({ name }) => current[indexAfter(current, name) - 1] === name
+        );
+        next({
+          packages: listed,
+          next: scanned < names.length ? cursor.encode(names[scanned - 1]) : null,
+        });
       } catch (error: any) {
         next(error);
       }
