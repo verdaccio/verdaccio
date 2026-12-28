@@ -45,7 +45,7 @@
     "debug": "4.4.3",
     "express": "5.3.0",
     "express-rate-limit": "8.7.1",
-    "lru-cache": "11.5.0"
+    "lru-cache": "11.6.4"
   },
   "funding": {
     "type": "opencollective",
