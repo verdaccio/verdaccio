@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import diagnostics from 'node:diagnostics_channel';
 import { once } from 'node:events';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -20,6 +21,10 @@ const SEARCH_PATH = '/-/verdaccio/data/search/match';
 const mockManifest = vi.hoisted(() => vi.fn());
 vi.mock('@verdaccio/ui-theme', () => ({ default: (...args: any[]) => mockManifest()(...args) }));
 
+const RESPONSE_CHANNEL = 'http.client.response.finish';
+const uplinkResponses: http.IncomingMessage[] = [];
+const onUplinkResponse = (message: any) => uplinkResponses.push(message.response);
+
 const servers: http.Server[] = [];
 const agents: http.Agent[] = [];
 
@@ -33,6 +38,8 @@ beforeAll(async () => {
 });
 
 afterEach(async () => {
+  diagnostics.unsubscribe(RESPONSE_CHANNEL, onUplinkResponse);
+  uplinkResponses.length = 0;
   vi.restoreAllMocks();
   agents.splice(0).forEach((agent) => agent.destroy());
   await Promise.all(
@@ -126,27 +133,37 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 describe('web search cancellation', () => {
   test.each([
-    { phase: 'before the headers', onSearch: undefined },
+    { phase: 'before the headers', onSearch: undefined, bodiesRead: 0 },
     {
       phase: 'in the middle of the body',
       onSearch: (res: http.ServerResponse) => res.write('{"objects":['),
+      bodiesRead: 2,
     },
-  ])('closes every uplink request when the client leaves $phase', async ({ onSearch }) => {
-    const uplinks = [await startUplink(onSearch), await startUplink(onSearch)];
-    const registry = await startRegistry(uplinks.map(({ url }) => url));
-    const error = vi.spyOn(logger, 'error').mockImplementation(() => {});
+  ])(
+    'closes every uplink request when the client leaves $phase',
+    async ({ onSearch, bodiesRead }) => {
+      const uplinks = [await startUplink(onSearch), await startUplink(onSearch)];
+      const registry = await startRegistry(uplinks.map(({ url }) => url));
+      const error = vi.spyOn(logger, 'error').mockImplementation(() => {});
+      diagnostics.subscribe(RESPONSE_CHANNEL, onUplinkResponse);
 
-    const client = startSearch(registry.url);
-    await vi.waitFor(() => uplinks.forEach(({ searches }) => expect(searches).toHaveLength(1)));
-    client.disconnect();
+      const client = startSearch(registry.url);
+      await vi.waitFor(() => uplinks.forEach(({ searches }) => expect(searches).toHaveLength(1)));
+      // the registry side of each uplink response, so the body is known to be partially read
+      await vi.waitFor(() =>
+        expect(uplinkResponses.filter((res) => res.readableDidRead)).toHaveLength(bodiesRead)
+      );
+      expect(uplinkResponses.every((res) => !res.complete)).toBe(true);
+      client.disconnect();
 
-    await vi.waitFor(() =>
-      uplinks.forEach(({ searches }) => expect(searches[0].destroyed).toBe(true))
-    );
-    expect(signalOf(registry.search).aborted).toBe(true);
-    await vi.waitFor(() => expect(registry.exchanges[0].hasSearchListeners()).toBe(false));
-    expect(error).not.toHaveBeenCalled();
-  });
+      await vi.waitFor(() =>
+        uplinks.forEach(({ searches }) => expect(searches[0].destroyed).toBe(true))
+      );
+      expect(signalOf(registry.search).aborted).toBe(true);
+      await vi.waitFor(() => expect(registry.exchanges[0].hasSearchListeners()).toBe(false));
+      expect(error).not.toHaveBeenCalled();
+    }
+  );
 
   test('does not search for a client that left before the handler ran', async () => {
     const reached = Promise.withResolvers<void>();
