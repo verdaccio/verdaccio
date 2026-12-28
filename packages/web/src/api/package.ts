@@ -2,23 +2,20 @@ import buildDebug from 'debug';
 import { Router } from 'express';
 
 import type { Auth } from '@verdaccio/auth';
-import { createAnonymousRemoteUser } from '@verdaccio/config';
 import { logger } from '@verdaccio/logger';
 import {
-  $NextFunctionVer,
-  $RequestExtend,
-  $ResponseExtend,
+  type $NextFunctionVer,
+  type $RequestExtend,
+  type $ResponseExtend,
   WebUrls,
-  getRequestOptions,
 } from '@verdaccio/middleware';
 import type { Storage } from '@verdaccio/store';
-import { getLocalRegistryTarballUri } from '@verdaccio/tarball';
-import type { Config, RemoteUser, Version } from '@verdaccio/types';
+import type { Config, Version } from '@verdaccio/types';
 
-import { formatAuthor, generateGravatarUrl } from '../author-utils';
-import { hasLogin, sortByName, sortByTime } from '../web-utils';
+import { sortByName, sortByTime } from '../web-utils';
+import { packageList } from './package-list';
 
-export { $RequestExtend, $ResponseExtend, $NextFunctionVer }; // Was required by other packages
+export type { $RequestExtend, $ResponseExtend, $NextFunctionVer };
 
 const getField = (field = 'name') => {
   return field === 'name' || field === 'time' ? field : 'name';
@@ -30,74 +27,16 @@ const getOrder = (order = 'asc') => {
 
 const debug = buildDebug('verdaccio:web:api:package');
 
-function addPackageWebApi(storage: Storage, auth: Auth, config: Config): Router {
-  const isLoginEnabled = hasLogin(config);
-  debug('is login enabled: %o', isLoginEnabled);
-  const pkgRouter = Router(); /* eslint new-cap: 0 */
-  const anonymousRemoteUser: RemoteUser = createAnonymousRemoteUser();
-
-  debug('initialized package web api');
-  const checkAllow = (name: string, remoteUser: RemoteUser): Promise<boolean> =>
-    new Promise((resolve, reject): void => {
-      const remoteUserAccess = !isLoginEnabled ? anonymousRemoteUser : remoteUser;
-      try {
-        auth.allow_access({ packageName: name }, remoteUserAccess, (err, allowed): void => {
-          if (err) {
-            resolve(false);
-          }
-          return resolve(allowed as boolean);
-        });
-      } catch (err: any) {
-        reject(err);
-      }
-    });
-
-  async function processPackages(packages: Version[] = [], req): Promise<Version[]> {
-    const permissions: Version[] = [];
-    const packagesToProcess = packages.slice();
-    debug('process packages %o', packagesToProcess.length);
-    const requestOptions = getRequestOptions(req);
-    for (const pkg of packagesToProcess) {
-      const pkgCopy = { ...pkg };
-      pkgCopy.author = formatAuthor(pkg.author);
-      try {
-        if (await checkAllow(pkg.name, req.remote_user)) {
-          if (config.web) {
-            // @ts-ignore
-            pkgCopy.author.avatar = generateGravatarUrl(pkgCopy.author.email, config.web.gravatar);
-          }
-          // convert any remote dist to a local reference
-          // eg: if the dist points to npmjs, switch to localhost:4873/prefix/etc.tar.gz
-          if (pkgCopy.dist != null && pkgCopy.dist.tarball !== null) {
-            pkgCopy.dist.tarball = getLocalRegistryTarballUri(
-              pkgCopy.dist.tarball,
-              pkg.name,
-              requestOptions,
-              config?.url_prefix
-            );
-          }
-          permissions.push(pkgCopy);
-        }
-      } catch (err: any) {
-        debug('process packages error %o', err);
-        logger.error(
-          { name: pkg.name, error: err },
-          'permission process for @{name} has failed: @{error}'
-        );
-        throw err;
-      }
-    }
-
-    debug('allowed %o packages', permissions.length);
-    return permissions;
-  }
+/** Lists locally published packages in the configured sort order. Supplying an origin labels each visible row. */
+function addPackageWebApi(storage: Storage, auth: Auth, config: Config, origin?: string): Router {
+  const pkgRouter = Router();
 
   // Get list of all visible package
   pkgRouter.get(
     WebUrls.packages_all,
     async function (
       req: $RequestExtend,
-      res: $ResponseExtend,
+      _res: $ResponseExtend,
       next: $NextFunctionVer
     ): Promise<void> {
       debug('hit package web api %o');
@@ -108,7 +47,21 @@ function addPackageWebApi(storage: Storage, auth: Auth, config: Config): Router 
         const field = getField(config?.web?.sort_field);
         const order = getOrder(config?.web?.sort_packages);
         debug('order by %o %o', field, order);
-        const pkgs = await processPackages(localPackages, req);
+        const { canAccess, format } = packageList(req, auth, config);
+        const pkgs: Version[] = [];
+        for (const pkg of localPackages) {
+          try {
+            if (await canAccess(pkg.name)) {
+              pkgs.push(format(pkg, origin));
+            }
+          } catch (error) {
+            logger.error(
+              { name: pkg.name, error },
+              'permission process for @{name} has failed: @{error}'
+            );
+            throw error;
+          }
+        }
         if (field === 'name') next(sortByName(pkgs, order));
         else next(sortByTime(pkgs, order));
       } catch (error: any) {
