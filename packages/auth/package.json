@@ -44,7 +44,7 @@
     "@verdaccio/loaders": "workspace:9.0.0-next-9.52",
     "@verdaccio/signature": "workspace:9.0.0-next-9.52",
     "debug": "4.4.3",
-    "otpauth": "9.5.1",
+    "otpauth": "9.6.0",
     "verdaccio-htpasswd": "workspace:14.0.0-next-9.52"
   },
   "devDependencies": {
