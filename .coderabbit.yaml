@@ -1,5 +1,8 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 reviews:
+  auto_approvals:
+    enabled: true
+    allow_author_approval: false
   pre_merge_checks:
     docstrings:
       mode: 'off'
