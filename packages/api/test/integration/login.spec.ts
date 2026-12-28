@@ -24,6 +24,26 @@ describe('login', () => {
     vi.restoreAllMocks();
   });
 
+  test.each([
+    {},
+    { username: null, password: 'test' },
+    { username: 1, password: 'test' },
+    { username: ['test'], password: 'test' },
+    { username: { toString: 1 }, password: 'test' },
+    { username: 'test', password: null },
+    { username: 'test', password: 1 },
+    { username: 'test', password: ['test'] },
+    { username: 'test', password: {} },
+  ])('rejects malformed session login credentials: %j', async (body) => {
+    const app = await initializeServer('login.yaml');
+    const sessionId = await createSession(app);
+    const response = await supertest(app).post(`/-/v1/login_cli/${sessionId}`).send(body);
+
+    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(response.body.error).toBe(API_ERROR.USERNAME_PASSWORD_REQUIRED);
+    await supertest(app).get('/-/ping').expect(HTTP_STATUS.OK);
+  });
+
   test('should return login and done urls, set session id', async () => {
     const app = await initializeServer('login.yaml');
 
