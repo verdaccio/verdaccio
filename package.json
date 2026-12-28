@@ -1,6 +1,6 @@
 {
   "name": "verdaccio",
-  "version": "7.2.0",
+  "version": "7.2.1",
   "description": "A lightweight private npm proxy registry",
   "keywords": [
     "enterprise",
