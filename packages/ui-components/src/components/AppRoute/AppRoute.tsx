@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet, Route as RouterRoute, Routes } from 'react-router';
 import { SWRConfig } from 'swr';
 
+import { stageRoutes } from '../../features/stage';
 import { ManifestsProvider, VersionProvider } from '../../providers';
 import { useConfig } from '../../providers/AppConfigurationProvider/AppConfigurationProvider';
 import { Route } from '../../utils';
@@ -14,8 +15,6 @@ const Login = loadable(() => import('../../pages/Security/Login'));
 const Success = loadable(() => import('../../pages/Security/Success'));
 const AddUser = loadable(() => import('../../pages/Security/AddUser'));
 const ChangePassword = loadable(() => import('../../pages/Security/ChangePassword'));
-const StageList = loadable(() => import('../../pages/Stage/StageList'));
-const StageDetail = loadable(() => import('../../pages/Stage/StageDetail'));
 
 const versionElement = (
   <VersionProvider>
@@ -43,12 +42,7 @@ const AppRoute: React.FC = () => {
         <RouterRoute element={versionElement} path={Route.SCOPE_PACKAGE} />
         <RouterRoute element={versionElement} path={Route.PACKAGE_VERSION} />
         <RouterRoute element={versionElement} path={Route.PACKAGE} />
-        {stageEnabled && (
-          <RouterRoute element={<Outlet />}>
-            <RouterRoute element={<StageList />} path={Route.STAGE} />
-            <RouterRoute element={<StageDetail />} path={Route.STAGE_DETAIL} />
-          </RouterRoute>
-        )}
+        {stageEnabled && stageRoutes}
         <RouterRoute element={<Outlet />}>
           <RouterRoute element={<Login />} path={Route.LOGIN} />
           <RouterRoute element={<Success />} path={Route.SUCCESS} />

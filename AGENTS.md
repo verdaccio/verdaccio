@@ -72,6 +72,11 @@ unless noted. The request path is roughly `verdaccio` → `server` → `api`/`we
 - `packages/plugins/audit`, `packages/plugins/memory`,
   `packages/plugins/package-filter` — bundled plugins (`verdaccio-audit`,
   `verdaccio-memory`, `@verdaccio/package-filter`).
+- `packages/<name>/src/features/<feature>/` — code of a feature behind a flag
+  (`flags.*`), with its tests in `test/features/<feature>/` (next to the code in
+  `packages/ui-components`). Use the same feature name in every package. Code
+  outside the folder only checks the flag and calls the feature. Leave it there
+  when the feature becomes stable.
 - `packages/tools/helpers` — `@verdaccio/test-helper`: `initializeServer`,
   package metadata generators, publish helpers. The other `packages/tools/*`
   are private fixtures and release tooling.

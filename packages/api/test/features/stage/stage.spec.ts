@@ -24,7 +24,7 @@ import {
   initializeServer,
   keepAliveGet,
   publishVersionWithToken,
-} from './_helper';
+} from '../../integration/_helper';
 
 const A_UUID = '8f6d5b3c-1a2e-4f7b-9c0d-1e2f3a4b5c6d';
 /** 404 from the GET catch-all, 590 from the test server's unmatched-request handler. */

@@ -11,10 +11,10 @@ import {
   generateTarball,
 } from '@verdaccio/test-helper';
 
-import { initializeServer, publishVersion } from './_helper';
+import { initializeServer, publishVersion } from '../../integration/_helper';
 
-vi.mock('@verdaccio/store', () => import('../../../store/src'));
-vi.mock('@verdaccio/local-storage', () => import('../../../plugins/local-storage/src'));
+vi.mock('@verdaccio/store', () => import('../../../../store/src'));
+vi.mock('@verdaccio/local-storage', () => import('../../../../plugins/local-storage/src'));
 vi.mock('@verdaccio/tarball', async (importOriginal) => {
   const original = await importOriginal<typeof TarballModule>();
   return { ...original, extractTarballMetadata: vi.fn(original.extractTarballMetadata) };

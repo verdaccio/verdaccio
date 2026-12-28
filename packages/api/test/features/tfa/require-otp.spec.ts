@@ -5,7 +5,12 @@ import { describe, expect, test } from 'vitest';
 import { API_ERROR, HEADERS, HEADER_TYPE, HTTP_STATUS, TOKEN_BEARER } from '@verdaccio/core';
 import { generatePackageMetadata } from '@verdaccio/test-helper';
 
-import { buildToken, getNewToken, initializeServer, publishVersionWithToken } from './_helper';
+import {
+  buildToken,
+  getNewToken,
+  initializeServer,
+  publishVersionWithToken,
+} from '../../integration/_helper';
 
 const PROFILE = '/-/npm/v1/user';
 const password = 'secretPass';

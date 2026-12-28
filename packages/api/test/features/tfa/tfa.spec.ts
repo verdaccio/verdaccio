@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 
 import { HEADERS, HEADER_TYPE, HTTP_STATUS, SUPPORT_ERRORS, TOKEN_BEARER } from '@verdaccio/core';
 
-import { buildToken, getNewToken, initializeServer } from './_helper';
+import { buildToken, getNewToken, initializeServer } from '../../integration/_helper';
 
 const PROFILE = '/-/npm/v1/user';
 const password = 'secretPass';

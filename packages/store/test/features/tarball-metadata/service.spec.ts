@@ -4,7 +4,10 @@ import { describe, expect, test, vi } from 'vitest';
 import { generateTarball } from '@verdaccio/test-helper';
 import type { Logger } from '@verdaccio/types';
 
-import { MAX_PENDING_BACKGROUND_JOBS, TarballMetadataService } from '../src/tarball-metadata';
+import {
+  MAX_PENDING_BACKGROUND_JOBS,
+  TarballMetadataService,
+} from '../../../src/features/tarball-metadata/service';
 
 const createTarball = (readme: string): Promise<Buffer> =>
   generateTarball({ 'package/package.json': '{"name":"foo"}', 'package/README.md': readme });

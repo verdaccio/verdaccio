@@ -14,8 +14,8 @@ import {
   generateTarball,
 } from '@verdaccio/test-helper';
 
-import { NOT_README_FOUND } from '../src/api/readme';
-import { initializeServer } from './helper';
+import { NOT_README_FOUND } from '../../../src/api/readme';
+import { initializeServer } from '../../helper';
 
 const mockManifest = vi.hoisted(() => vi.fn());
 vi.mock('@verdaccio/ui-theme', () => ({ default: (...args: any[]) => mockManifest()(...args) }));
@@ -29,9 +29,9 @@ const UPLINK = 'https://registry.tarball.test';
 beforeAll(async () => {
   await setup({});
   mockManifest.mockReturnValue(() => ({
-    staticPath: path.join(import.meta.dirname, 'static'),
+    staticPath: path.join(import.meta.dirname, '../../static'),
     manifestFiles: { js: ['runtime.js', 'vendors.js', 'main.js'] },
-    manifest: require('./partials/manifest/manifest.json'),
+    manifest: require('../../partials/manifest/manifest.json'),
   }));
 });
 

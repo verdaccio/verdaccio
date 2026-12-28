@@ -26,9 +26,9 @@ import type { StageRecord, Storage } from '@verdaccio/store';
 import { toStagePackageVersion } from '@verdaccio/store';
 import type { Config, Logger, Manifest, RemoteUser } from '@verdaccio/types';
 
-import type { $NextFunctionVer, $RequestExtend, $ResponseExtend } from '../types/custom';
+import type { $NextFunctionVer, $RequestExtend, $ResponseExtend } from '../../../types/custom';
 
-import { abortOnResponseClose } from './abort-on-response-close';
+import { abortOnResponseClose } from '../../abort-on-response-close';
 
 const debug = buildDebug('verdaccio:api:stage');
 

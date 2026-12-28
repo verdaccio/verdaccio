@@ -5,7 +5,7 @@ import type { TfaStore } from '@verdaccio/auth';
 import { HEADERS, HTTP_STATUS, errorUtils } from '@verdaccio/core';
 import type { Logger } from '@verdaccio/types';
 
-import type { $RequestExtend } from '../types/custom';
+import type { $RequestExtend } from '../../../types/custom';
 
 const debug = buildDebug('verdaccio:api:otp');
 

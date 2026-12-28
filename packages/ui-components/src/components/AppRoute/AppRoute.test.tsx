@@ -14,10 +14,10 @@ vi.mock('../../store/api', () => ({
 // Stubbing them keeps the real pages' deep MUI imports out of the lazy chunk,
 // which otherwise resolve after vitest tears the environment down, and avoids
 // depending on the session the real pages require.
-vi.mock('../../pages/Stage/StageList', () => ({
+vi.mock('../../features/stage/StageList', () => ({
   default: () => <div>stage-list-route</div>,
 }));
-vi.mock('../../pages/Stage/StageDetail', () => ({
+vi.mock('../../features/stage/StageDetail', () => ({
   default: () => <div>stage-detail-route</div>,
 }));
 

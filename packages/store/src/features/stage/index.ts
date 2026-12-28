@@ -7,7 +7,7 @@ import type { pluginUtils } from '@verdaccio/core';
 import { errorUtils, validationUtils } from '@verdaccio/core';
 import type { Logger, Manifest } from '@verdaccio/types';
 
-import { STORAGE } from './lib/storage-utils';
+import { STORAGE } from '../../lib/storage-utils';
 
 const debug = buildDebug('verdaccio:storage:stage');
 

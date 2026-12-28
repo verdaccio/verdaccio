@@ -6,7 +6,7 @@ import { errorUtils } from '@verdaccio/core';
 import { aesDecrypt, aesEncrypt } from '@verdaccio/signature';
 import type { Logger, Token } from '@verdaccio/types';
 
-import { SHA256_ALGORITHM } from './utils';
+import { SHA256_ALGORITHM } from '../../utils';
 
 const debug = buildDebug('verdaccio:auth:tfa');
 

@@ -14,7 +14,7 @@ import {
 } from '@verdaccio/test-helper';
 import type { Logger, Manifest, Version } from '@verdaccio/types';
 
-import { Storage } from '../src';
+import { Storage } from '../../../src';
 
 vi.mock('@verdaccio/tarball', async (importOriginal) => {
   const original = await importOriginal<typeof TarballModule>();
@@ -22,7 +22,9 @@ vi.mock('@verdaccio/tarball', async (importOriginal) => {
 });
 
 type StorageInternals = {
-  saveTarballStats: (name: string, filename: string, metadata: TarballMetadata) => Promise<void>;
+  tarballMetadata: {
+    saveStats: (name: string, filename: string, metadata: TarballMetadata) => Promise<void>;
+  };
   updatePackage: (
     name: string,
     update: (manifest: Manifest) => Promise<Manifest>
@@ -161,7 +163,7 @@ describe('Storage.getTarballReadme', () => {
   });
 });
 
-describe('Storage.saveTarballStats', () => {
+describe('PackageTarballMetadata.saveStats', () => {
   const metadata: TarballMetadata = { fileCount: 2, unpackedSize: 999, readme: '# foo' };
 
   async function createStorageWithVersion(dist: Partial<Version['dist']>) {
@@ -175,7 +177,7 @@ describe('Storage.saveTarballStats', () => {
   test('fills only the stats the version lacks', async () => {
     const { storage, internals } = await createStorageWithVersion({ unpackedSize: 12345 });
 
-    await internals.saveTarballStats(pkgName, filename, metadata);
+    await internals.tarballMetadata.saveStats(pkgName, filename, metadata);
 
     expect((await storedVersion(storage)).dist).toMatchObject({
       fileCount: 2,
@@ -189,7 +191,7 @@ describe('Storage.saveTarballStats', () => {
       unpackedSize: 12345,
     });
 
-    await internals.saveTarballStats(pkgName, filename, metadata);
+    await internals.tarballMetadata.saveStats(pkgName, filename, metadata);
 
     expect(updatePackage).not.toHaveBeenCalled();
     expect((await storedVersion(storage)).dist).toMatchObject({
@@ -201,7 +203,7 @@ describe('Storage.saveTarballStats', () => {
   test('ignores a tarball that no version references', async () => {
     const { storage, internals, updatePackage } = await createStorageWithVersion({});
 
-    await internals.saveTarballStats(pkgName, 'foo-9.9.9.tgz', metadata);
+    await internals.tarballMetadata.saveStats(pkgName, 'foo-9.9.9.tgz', metadata);
 
     expect(updatePackage).not.toHaveBeenCalled();
     expect((await storedVersion(storage)).dist).not.toHaveProperty('fileCount');

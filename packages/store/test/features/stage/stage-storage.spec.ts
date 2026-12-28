@@ -9,7 +9,7 @@ import { UUID_PATTERN } from '@verdaccio/core';
 import { setup } from '@verdaccio/logger';
 import type { Logger } from '@verdaccio/types';
 
-import { STAGE_NAMESPACE, type StageStorage, Storage, toStagePackageVersion } from '../src';
+import { STAGE_NAMESPACE, type StageStorage, Storage, toStagePackageVersion } from '../../../src';
 
 let logger: Logger;
 beforeAll(async () => {

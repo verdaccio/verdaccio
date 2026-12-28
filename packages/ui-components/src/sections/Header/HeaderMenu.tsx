@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { MenuItem } from '../../';
+import { StageMenuItem } from '../../features/stage';
 import { useConfig } from '../../providers/AppConfigurationProvider/AppConfigurationProvider';
 import { Route } from '../../utils';
 import HeaderGreetings from './HeaderGreetings';
@@ -72,18 +73,7 @@ const HeaderMenu: React.FC<Props> = ({
             {t('security.changePassword.title')}
           </MenuItem>
         )}
-        {stageEnabled && (
-          <MenuItem
-            data-testid="stagedPackagesMenuItem"
-            id="stagedPackagesMenuItem"
-            onClick={() => {
-              onLoggedInMenuClose();
-              navigate(Route.STAGE);
-            }}
-          >
-            {t('stage.menu')}
-          </MenuItem>
-        )}
+        {stageEnabled && <StageMenuItem onClick={onLoggedInMenuClose} />}
         <MenuItem data-testid="logOutDialogIcon" id="logOutDialogIcon" onClick={onLogout}>
           {t('button.logout')}
         </MenuItem>

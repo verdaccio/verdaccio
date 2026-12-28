@@ -6,8 +6,8 @@ import { setup } from '@verdaccio/logger';
 import { aesDecrypt } from '@verdaccio/signature';
 import type { Logger, Token } from '@verdaccio/types';
 
-import { TFA_TOKEN_KEY, TfaStore, isReservedTokenKey } from '../src/tfa-store';
-import { SHA256_ALGORITHM } from '../src/utils';
+import { TFA_TOKEN_KEY, TfaStore, isReservedTokenKey } from '../../../src/features/tfa';
+import { SHA256_ALGORITHM } from '../../../src/utils';
 
 let logger: Logger;
 beforeAll(async () => {
