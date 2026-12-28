@@ -37,15 +37,21 @@ function addSearchWebApi(storage: Storage, auth: Auth): Router {
     WebUrls.search,
     async function (
       req: $RequestExtend,
-      _res: $ResponseExtend,
+      res: $ResponseExtend,
       next: $NextFunctionVer
     ): Promise<void> {
+      if (res.destroyed) {
+        debug('search web skipped, the client is already gone');
+        return;
+      }
       const abort = new AbortController();
+      const { promise: cancelled, reject: cancel } = Promise.withResolvers<never>();
       const onClientClose = (): void => {
         debug('search web aborted');
-        abort.abort();
+        abort.abort(new Error('search client disconnected'));
+        cancel(abort.signal.reason);
       };
-      req.socket.on('close', onClientClose);
+      res.on('close', onClientClose);
       try {
         const text = reqUtils.paramToString(req.params.anything);
         // These values are declared as optimal by npm cli
@@ -63,16 +69,23 @@ function addSearchWebApi(storage: Storage, auth: Auth): Router {
         // @ts-ignore
         const urlParams = new URLSearchParams(query);
         debug('search web init');
-        const data = await storage?.search({
-          query,
-          url: `/-/v1/search?${urlParams.toString()}`,
-          abort,
-        });
-        const checkAccessPromises = await Promise.all(
-          data.map((pkgItem) => {
-            return checkAccess(pkgItem, auth, req.remote_user);
-          })
-        );
+        // storage and auth plugins cannot be interrupted, so stop waiting for them instead
+        const data = await Promise.race([
+          storage.search({
+            query,
+            url: `/-/v1/search?${urlParams.toString()}`,
+            abort,
+          }),
+          cancelled,
+        ]);
+        const checkAccessPromises = await Promise.race([
+          Promise.all(
+            data.map((pkgItem) => {
+              return checkAccess(pkgItem, auth, req.remote_user);
+            })
+          ),
+          cancelled,
+        ]);
 
         const final = checkAccessPromises
           .filter((i): i is Manifest => i !== null)
@@ -80,9 +93,12 @@ function addSearchWebApi(storage: Storage, auth: Auth): Router {
 
         next(final);
       } catch (err: any) {
+        if (abort.signal.aborted) {
+          return;
+        }
         next(errorUtils.getInternalError(err.message));
       } finally {
-        req.socket.off('close', onClientClose);
+        res.off('close', onClientClose);
       }
     }
   );

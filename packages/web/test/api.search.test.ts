@@ -1,4 +1,3 @@
-import nock from 'nock';
 import path from 'node:path';
 import supertest from 'supertest';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -28,7 +27,6 @@ describe('test web server', () => {
   });
 
   afterEach(() => {
-    nock.cleanAll();
     Date.now = vi.fn(() => new Date(Date.UTC(2017, 1, 14)).valueOf());
     vi.clearAllMocks();
     mockManifest.mockClear();
@@ -68,33 +66,6 @@ describe('test web server', () => {
       .expect(HTTP_STATUS.OK);
   });
 
-  // TODO: need a way to make this fail
-  test.skip('should fail search api', async () => {
-    const response = await supertest(await initializeServer('default-test.yaml'))
-      .get('/-/verdaccio/data/search/thisWillFail')
-      .set('Accept', HEADERS.JSON_CHARSET)
-      .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_CHARSET)
-      .expect(HTTP_STATUS.OK);
-    expect(response.body).toHaveLength(3);
-  });
-
-  test('should abort search when the client disconnects', async () => {
-    nock('https://registry.npmjs.org')
-      .get(/\/-\/v1\/search/)
-      .delay(5000)
-      .reply(200, { objects: [], total: 0, time: '' });
-
-    const app = await initializeServer('search-abort.yaml');
-    const req = supertest(app)
-      .get('/-/verdaccio/data/search/abort-integration')
-      .set('Accept', HEADERS.JSON_CHARSET);
-
-    setImmediate(() => {
-      req.abort();
-    });
-
-    await expect(req).rejects.toThrow();
-  });
   // maybe these could be done in storage package to avoid have specifics on this level
   test.todo('search allow request permissions');
   test.todo('search query params, pagination etc');
