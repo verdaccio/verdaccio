@@ -44,6 +44,15 @@ describe('pkg-utils', () => {
     ).toBe('3.0.0');
   });
 
+  test('getLatest falls back to the highest valid version regardless of the order', () => {
+    expect(
+      pkgUtils.getLatest({
+        versions: { '9.0.0': {}, '10.0.0': {}, 'not-a-version': {}, '1.0.0': {} },
+        [DIST_TAGS]: {},
+      } as any)
+    ).toBe('10.0.0');
+  });
+
   test('getLatest fails if no version is valid semver and dist-tags.latest is absent', () => {
     expect(() =>
       pkgUtils.getLatest({
