@@ -309,6 +309,9 @@ log:
 #  createUser: true
 #  # Enables browser-based login for the CLI.
 #  webLogin: true
+#  # Experimental: list packages cached from uplinks in the web UI, loaded page by page.
+#  # Requires a storage plugin whose `search` also returns cached packages.
+#  cachedPackages: false
 #  # Staged publishing (`npm stage`). Versions are uploaded for review and only
 #  # become installable once a maintainer approves them.
 #  stage: false

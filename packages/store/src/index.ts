@@ -5,5 +5,6 @@ export { applyManifestFilters, loadFilterPlugins } from './filter-pipeline';
 export type { Filters } from './filter-pipeline';
 export * from './lib/storage-utils';
 export * from './lib/versions-utils';
+export { type PackageSummary, indexAfter } from './features/cached-packages';
 export * from './lib/publish-utils';
 export * from './type';

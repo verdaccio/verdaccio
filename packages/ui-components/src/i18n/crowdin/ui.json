@@ -84,6 +84,14 @@
     "count": "{{shown}} of {{total}} packages",
     "no-match": "No packages match the current filter."
   },
+  "cachedPackages": {
+    "load-more": "Load more packages",
+    "retry-cached": "Retry loading cached packages",
+    "origin-private": "Private",
+    "origin-private-description": "Published to this registry",
+    "origin-cached": "Cached",
+    "origin-cached-description": "Cached from an uplink"
+  },
   "package": {
     "published-on": "Published {{time}}",
     "version": "v{{version}}",
