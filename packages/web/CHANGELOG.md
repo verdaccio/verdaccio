@@ -1,5 +1,20 @@
 # @verdaccio/web
 
+## 9.0.0-next-9.53
+
+### Patch Changes
+
+- Updated dependencies [c6c3c51]
+  - @verdaccio/store@9.0.0-next-9.53
+  - @verdaccio/config@9.0.0-next-9.53
+  - @verdaccio/core@9.0.0-next-9.53
+  - @verdaccio/ui-theme@9.0.0-next-9.53
+  - @verdaccio/auth@9.0.0-next-9.53
+  - @verdaccio/loaders@9.0.0-next-9.53
+  - @verdaccio/middleware@9.0.0-next-9.53
+  - @verdaccio/tarball@14.0.0-next-9.53
+  - @verdaccio/logger@9.0.0-next-9.53
+
 ## 9.0.0-next-9.52
 
 ### Patch Changes
