@@ -182,76 +182,82 @@ export default class HTPasswd
    * @returns {void}
    */
   public authenticate(user: string, password: string, cb: Callback): void {
+    if (typeof user !== 'string' || typeof password !== 'string') {
+      return cb(null, false);
+    }
     debug('authenticate %s', user);
-    this.reload(async (err) => {
+    this.reload((err) => {
       debug('reloaded');
       if (err) {
         debug('error %o', err);
         return cb(err.code === 'ENOENT' ? null : err);
       }
-      if (!Object.hasOwn(this.users, user)) {
-        debug('user %s not found', user);
-        return cb(null, false);
-      }
+      void this.authenticateUser(user, password).then(
+        (groups) => cb(null, groups),
+        (error) => cb(error)
+      );
+    });
+  }
 
-      const hash: string = this.users[user];
-      const cacheKey = this.verifyCacheMs > 0 ? this.verifyCacheKey(user, password, hash) : null;
-      if (cacheKey !== null) {
-        this.pruneVerifyCache(Date.now());
-      }
-      if (cacheKey !== null && this.verifyCache.has(cacheKey)) {
-        debug('password for %s verified from cache', user);
-        return cb(null, [user]);
-      }
+  private async authenticateUser(user: string, password: string): Promise<string[] | false> {
+    if (!Object.hasOwn(this.users, user)) {
+      debug('user %s not found', user);
+      return false;
+    }
 
-      const pending = cacheKey !== null ? this.pendingVerify.get(cacheKey) : undefined;
-      if (pending) {
-        debug('password for %s joins an in-flight verification', user);
-        return cb(null, (await pending) ? [user] : false);
-      }
+    const hash: string = this.users[user];
+    const cacheKey = this.verifyCacheMs > 0 ? this.verifyCacheKey(user, password, hash) : null;
+    if (cacheKey !== null) {
+      this.pruneVerifyCache(Date.now());
+    }
+    if (cacheKey !== null && this.verifyCache.has(cacheKey)) {
+      debug('password for %s verified from cache', user);
+      return [user];
+    }
 
-      let passwordValid = false;
-      let settle: ((valid: boolean) => void) | undefined;
-      if (cacheKey !== null) {
-        this.pendingVerify.set(
-          cacheKey,
-          new Promise<boolean>((resolve) => {
-            settle = resolve;
-          })
+    const pending = cacheKey !== null ? this.pendingVerify.get(cacheKey) : undefined;
+    if (pending) {
+      debug('password for %s joins an in-flight verification', user);
+      return (await pending) ? [user] : false;
+    }
+
+    let passwordValid = false;
+    let settle: ((valid: boolean) => void) | undefined;
+    if (cacheKey !== null) {
+      this.pendingVerify.set(
+        cacheKey,
+        new Promise<boolean>((resolve) => {
+          settle = resolve;
+        })
+      );
+    }
+    try {
+      const start = new Date();
+      passwordValid = await verifyPassword(password, hash);
+      const durationMs = new Date().getTime() - start.getTime();
+      if (durationMs > this.slowVerifyMs) {
+        debug('password for user "%s" took %sms to verify', user, durationMs);
+        this.logger.warn(
+          { user, durationMs },
+          'Password for user "@{user}" took @{durationMs}ms to verify'
         );
       }
-      try {
-        const start = new Date();
-        passwordValid = await verifyPassword(password, hash);
-        const durationMs = new Date().getTime() - start.getTime();
-        if (durationMs > this.slowVerifyMs) {
-          debug('password for user "%s" took %sms to verify', user, durationMs);
-          this.logger.warn(
-            { user, durationMs },
-            'Password for user "@{user}" took @{durationMs}ms to verify'
-          );
-        }
-      } catch (error: any) {
-        this.logger.error({ message: error.message }, 'Unable to verify user password: @{message}');
+    } catch (error: any) {
+      this.logger.error({ message: error.message }, 'Unable to verify user password: @{message}');
+    }
+    if (cacheKey !== null) {
+      if (passwordValid) {
+        this.rememberVerified(cacheKey);
       }
-      if (cacheKey !== null) {
-        if (passwordValid) {
-          this.rememberVerified(cacheKey);
-        }
-        this.pendingVerify.delete(cacheKey);
-        settle?.(passwordValid);
-      }
-      if (!passwordValid) {
-        debug('password invalid for %s', user);
-        return cb(null, false);
-      }
+      this.pendingVerify.delete(cacheKey);
+      settle?.(passwordValid);
+    }
+    if (!passwordValid) {
+      debug('password invalid for %s', user);
+      return false;
+    }
 
-      // authentication succeeded!
-      // return all usergroups this user has access to;
-      // (this particular package has no concept of usergroups, so just return
-      // user herself)
-      return cb(null, [user]);
-    });
+    return [user];
   }
 
   /** Register a user and report the result through the callback. */

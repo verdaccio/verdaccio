@@ -30,7 +30,10 @@ function addUserAuthApi(auth: Auth, config: Config, storage: Storage): Router {
     WebUrls.user_login,
     rateLimit(config?.userRateLimit),
     function (req: Request, res: Response, next: $NextFunctionVer): void {
-      const { username, password } = req.body;
+      const { username, password } = req.body ?? {};
+      if (typeof username !== 'string' || typeof password !== 'string') {
+        return next(errorUtils.getBadRequest(API_ERROR.USERNAME_PASSWORD_REQUIRED));
+      }
       debug('authenticate %o', username);
       auth.authenticate(
         username,

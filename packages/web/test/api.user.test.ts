@@ -75,6 +75,25 @@ describe('test web server', () => {
       });
   });
 
+  test.each([
+    {},
+    { username: null, password: 'test' },
+    { username: 1, password: 'test' },
+    { username: ['test'], password: 'test' },
+    { username: { toString: 1 }, password: 'test' },
+    { username: 'test', password: null },
+    { username: 'test', password: 1 },
+    { username: 'test', password: ['test'] },
+    { username: 'test', password: {} },
+  ])('rejects malformed login credentials: %j', async (credentials) => {
+    const api = supertest(await initializeServer('default-test.yaml'));
+    const response = await api.post('/-/verdaccio/sec/login').send(credentials);
+
+    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(response.body.error).toBe(API_ERROR.USERNAME_PASSWORD_REQUIRED);
+    await api.get('/-/ping').expect(HTTP_STATUS.OK);
+  });
+
   test('log in should be disabled', async () => {
     return supertest(await initializeServer('login-disabled.yaml'))
       .post('/-/verdaccio/sec/login')

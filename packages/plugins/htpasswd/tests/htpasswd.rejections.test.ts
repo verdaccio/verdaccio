@@ -16,6 +16,66 @@ afterEach(() => {
   vi.resetModules();
 });
 
+test.each([undefined, null, 1, true, ['user'], {}, { toString: 1 }])(
+  'rejects a non-string username without coercion: %j',
+  async (username) => {
+    const HTPasswd = (await import('../src/htpasswd')).default;
+    const plugin = new HTPasswd({ file: './htpasswd' }, options);
+    const callback = vi.fn();
+
+    plugin.authenticate(username as string, 'password', callback);
+
+    await vi.waitFor(() => expect(callback).toHaveBeenCalledExactlyOnceWith(null, false));
+  }
+);
+
+test.each([undefined, null, 1, true, ['password'], {}, { toString: 1 }])(
+  'rejects a non-string password: %j',
+  async (password) => {
+    const HTPasswd = (await import('../src/htpasswd')).default;
+    const plugin = new HTPasswd({ file: './htpasswd' }, options);
+    const callback = vi.fn();
+
+    plugin.authenticate('user', password as string, callback);
+
+    await vi.waitFor(() => expect(callback).toHaveBeenCalledExactlyOnceWith(null, false));
+  }
+);
+
+test('returns an unexpected authentication failure through the callback', async () => {
+  const failure = new Error('unable to read password hash');
+  vi.doMock('../src/utils.ts', async (importOriginal) => ({
+    ...((await importOriginal()) as object),
+    parseHTPasswd: () => ({
+      get user() {
+        throw failure;
+      },
+    }),
+  }));
+  const HTPasswd = (await import('../src/htpasswd')).default;
+  const plugin = new HTPasswd({ file: './htpasswd' }, options);
+  const callback = vi.fn();
+
+  plugin.authenticate('user', 'password', callback);
+
+  await vi.waitFor(() => expect(callback).toHaveBeenCalledExactlyOnceWith(failure));
+});
+
+test('does not call back again when the authentication callback throws', async () => {
+  const HTPasswd = (await import('../src/htpasswd')).default;
+  const plugin = new HTPasswd({ file: './htpasswd' }, options);
+  const thrown = new Error('callback failed');
+  const unhandled = new Promise((resolve) => process.once('unhandledRejection', resolve));
+  const callback = vi.fn(() => {
+    throw thrown;
+  });
+
+  plugin.authenticate('unknown-user', 'password', callback);
+
+  await expect(unhandled).resolves.toBe(thrown);
+  expect(callback).toHaveBeenCalledTimes(1);
+});
+
 test('returns a preliminary sanity check rejection through the callback', async () => {
   const failure = new Error('verification failed');
   const sanityCheck = vi.fn().mockRejectedValue(failure);
