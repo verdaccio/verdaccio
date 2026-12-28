@@ -20,11 +20,63 @@ import {
   mergeVersions,
   normalizeDistTags,
   normalizePackage,
+  onlyRemovesVersions,
   scopeUpstreamMaintainers,
 } from '../src/lib/storage-utils';
 import { readFile } from './fixtures/test.utils';
 
 describe('Storage Utils', () => {
+  describe('onlyRemovesVersions', () => {
+    const stored = {
+      name: 'foo',
+      versions: { '1.0.0': {}, '1.1.0': { deprecated: 'old' }, '2.0.0': {} },
+      'dist-tags': { latest: '2.0.0', stable: '1.0.0' },
+      maintainers: [{ name: 'owner', email: '' }],
+      users: { owner: true },
+    } as unknown as Manifest;
+    const update = (changes: object) => ({ ...structuredClone(stored), ...changes }) as Manifest;
+    const removal = {
+      versions: { '1.0.0': {}, '1.1.0': { deprecated: 'old' } },
+      'dist-tags': { latest: '1.1.0', stable: '1.0.0' },
+    };
+
+    test.each([
+      ['no changes', {}],
+      ['a removed version', removal],
+      ['a removed version and its tag', { ...removal, 'dist-tags': { stable: '1.0.0' } }],
+      ['no maintainers in the body', { ...removal, maintainers: undefined }],
+      ['empty attachments', { ...removal, _attachments: {} }],
+    ])('accepts %s', (_name, changes) => {
+      expect(onlyRemovesVersions(stored, update(changes))).toBe(true);
+    });
+
+    test.each([
+      ['an attachment', { ...removal, _attachments: { 'foo-3.0.0.tgz': {} } }],
+      ['a new tag', { 'dist-tags': { ...stored['dist-tags'], beta: '1.0.0' } }],
+      ['a moved tag', { 'dist-tags': { latest: '1.0.0', stable: '1.0.0' } }],
+      ['a dropped tag', { 'dist-tags': { latest: '2.0.0' } }],
+      ['a deprecation', { versions: { ...stored.versions, '1.0.0': { deprecated: 'x' } } }],
+      ['a removed deprecation', { versions: { '1.1.0': { deprecated: '' } } }],
+      ['other maintainers', { ...removal, maintainers: [{ name: 'other', email: '' }] }],
+      ['other users', { ...removal, users: { other: true } }],
+      ['dropped users', { ...removal, users: undefined }],
+      ['no versions', { versions: undefined }],
+    ])('rejects %s', (_name, changes) => {
+      expect(onlyRemovesVersions(stored, update(changes))).toBe(false);
+    });
+
+    test('accepts empty users for a manifest stored without them', () => {
+      const withoutUsers = { ...stored, users: undefined } as Manifest;
+      expect(onlyRemovesVersions(withoutUsers, update({ ...removal, users: {} }))).toBe(true);
+    });
+
+    test('accepts the latest tag added to a manifest stored without it', () => {
+      const withoutLatest = { ...stored, 'dist-tags': { stable: '1.0.0' } } as Manifest;
+      expect(onlyRemovesVersions(withoutLatest, update({}))).toBe(true);
+      expect(withoutLatest['dist-tags']).toEqual({ stable: '1.0.0' });
+    });
+  });
+
   describe('normalizeDistTags', () => {
     const dist = (version) => ({
       tarball: `http://fake.verdaccio.org/npm_test/-/npm_test-${version}.tgz`,

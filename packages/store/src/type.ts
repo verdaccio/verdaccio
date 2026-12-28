@@ -41,6 +41,8 @@ export type PublishOptions = {
 
 export type UpdateManifestOptions = {
   allowUnpublish?: boolean;
+  /** Rejects when the user cannot publish; checked for any change other than removing versions. */
+  checkPublishAccess?: () => Promise<void>;
   name: string;
   version?: string;
   revision?: string;

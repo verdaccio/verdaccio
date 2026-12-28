@@ -1,0 +1,11 @@
+storage: ./storage
+auth:
+  htpasswd:
+    file: ./htpasswd-revision-permissions
+uplinks: {}
+log: { type: stdout, format: json, level: fatal }
+packages:
+  '**':
+    access: $all
+    publish: publisher maintainer
+    unpublish: remover maintainer

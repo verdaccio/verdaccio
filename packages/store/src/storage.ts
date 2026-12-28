@@ -88,6 +88,7 @@ import {
   normalizeContributors,
   normalizeDistTags,
   normalizePackage,
+  onlyRemovesVersions,
   scopeUpstreamMaintainers,
   updateUpLinkMetadata,
   findVersionDistFile,
@@ -1528,6 +1529,12 @@ class Storage {
         )
       ) {
         throw errorUtils.getBadRequest(API_ERROR.UNSUPORTED_REGISTRY_CALL);
+      }
+    }
+    if (options.checkPublishAccess) {
+      const stored = await this.getPackagelocalByName(options.name);
+      if (stored === null || !onlyRemovesVersions(stored, manifest as Manifest)) {
+        await options.checkPublishAccess();
       }
     }
     if (isDeprecation) {

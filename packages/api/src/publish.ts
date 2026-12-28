@@ -2,7 +2,15 @@ import buildDebug from 'debug';
 import type { RequestHandler, Router } from 'express';
 
 import type { Auth } from '@verdaccio/auth';
-import { API_MESSAGE, HEADERS, HTTP_STATUS, reqUtils, tarballUtils } from '@verdaccio/core';
+import {
+  API_ERROR,
+  API_MESSAGE,
+  HEADERS,
+  HTTP_STATUS,
+  errorUtils,
+  reqUtils,
+  tarballUtils,
+} from '@verdaccio/core';
 import { notify } from '@verdaccio/hooks';
 import {
   PUBLISH_API_ENDPOINTS,
@@ -12,7 +20,7 @@ import {
   media,
 } from '@verdaccio/middleware';
 import type { Storage } from '@verdaccio/store';
-import type { Config, Logger, Manifest } from '@verdaccio/types';
+import type { Config, Logger, Manifest, RemoteUser } from '@verdaccio/types';
 
 import type { $NextFunctionVer, $RequestExtend, $ResponseExtend } from '../types/custom';
 
@@ -123,7 +131,7 @@ export default function publish(
     requireOtp,
     media(HEADERS.JSON),
     expectJson,
-    publishPackage(storage, config, logger, 'publish with revision', true)
+    publishPackage(storage, config, logger, 'publish with revision', auth)
   );
 
   /**
@@ -226,12 +234,28 @@ export default function publish(
   );
 }
 
+function checkPublishAccess(auth: Auth, packageName: string, user: RemoteUser): Promise<void> {
+  return new Promise((resolve, reject) => {
+    auth.allow_publish({ packageName }, user, (error, allowed): void => {
+      if (error || !allowed) {
+        reject(error ?? errorUtils.getInternalError(API_ERROR.PLUGIN_ERROR));
+      } else {
+        resolve();
+      }
+    });
+  });
+}
+
+/**
+ * Handle a package update. The revision route passes `revisionAuth`: it accepts
+ * version removals, and any other update there also needs publish access.
+ */
 export function publishPackage(
   storage: Storage,
   config: Config,
   logger: Logger,
   origin: string,
-  allowUnpublish = false
+  revisionAuth?: Auth
 ): any {
   return async function (
     req: $RequestExtend,
@@ -255,7 +279,9 @@ export function publishPackage(
 
     try {
       const message = await storage.updateManifest(metadata, {
-        allowUnpublish,
+        allowUnpublish: revisionAuth !== undefined,
+        checkPublishAccess:
+          revisionAuth && (() => checkPublishAccess(revisionAuth, packageName, req.remote_user)),
         name: packageName,
         revision,
         signal: ac.signal,

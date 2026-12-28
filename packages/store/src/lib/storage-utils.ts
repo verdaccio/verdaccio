@@ -1,4 +1,5 @@
 import buildDebug from 'debug';
+import { isDeepStrictEqual } from 'node:util';
 import semver from 'semver';
 
 import type { searchUtils } from '@verdaccio/core';
@@ -11,6 +12,7 @@ import {
   USERS,
   cryptoUtils,
   errorUtils,
+  objectUtils,
   pkgUtils,
   validationUtils,
 } from '@verdaccio/core';
@@ -428,6 +430,44 @@ export function isDeprecatedManifest(manifest: Manifest): boolean {
     (typeof manifest._attachments === 'undefined' ||
       Object.keys(manifest._attachments).length === 0)
   );
+}
+
+/**
+ * Whether applying the update to the stored manifest only removes versions,
+ * allowing for the dist-tags that pointed to them.
+ */
+export function onlyRemovesVersions(stored: Manifest, update: Manifest): boolean {
+  const { versions, maintainers } = update;
+  if (
+    !validationUtils.isObject(versions) ||
+    !validationUtils.isObject(update[DIST_TAGS]) ||
+    !objectUtils.isEmptyObject(update._attachments ?? {})
+  ) {
+    return false;
+  }
+  // clients edit the manifest they were served, which has its dist-tags normalized
+  const storedTags = normalizeDistTags({ ...stored, [DIST_TAGS]: { ...stored[DIST_TAGS] } })[
+    DIST_TAGS
+  ];
+  const tags = new Set([...Object.keys(storedTags), ...Object.keys(update[DIST_TAGS])]);
+  const keepsTags = [...tags].every(
+    (tag) =>
+      update[DIST_TAGS][tag] === storedTags[tag] ||
+      (storedTags[tag] !== undefined && versions[storedTags[tag]] == null)
+  );
+  const keepsDeprecations = Object.keys(stored.versions).every(
+    (version) =>
+      versions[version] == null ||
+      !Object.prototype.hasOwnProperty.call(versions[version], 'deprecated') ||
+      versions[version].deprecated == stored.versions[version].deprecated
+  );
+  const keepsMaintainers =
+    !Array.isArray(maintainers) ||
+    maintainers.length === 0 ||
+    isDeepStrictEqual(maintainers, stored[MAINTAINERS]);
+  const keepsUsers = isDeepStrictEqual(update[USERS] ?? {}, stored[USERS] ?? {});
+
+  return keepsTags && keepsDeprecations && keepsMaintainers && keepsUsers;
 }
 
 export function mapManifestToSearchPackageBody(
