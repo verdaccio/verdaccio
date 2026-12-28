@@ -25,14 +25,16 @@ by passing that cursor. An offset of 200 would now skip it.
 
 ## What cachedCursor encodes
 
-[The cursor helper](./cursor.ts) supports two forms. Clients can treat both
-as opaque strings.
+[The cursor helper](./cursor.ts) encrypts the last name examined, whether or not
+it appears in the response. Clients must treat the result as an opaque string.
 
-- When the last name appears in the response, the route returns it directly.
-  For example, `next` equal to `@team/tool` becomes `after=%40team%2Ftool`.
-- When the last name was skipped, `hide` encrypts it. A leading `:` distinguishes
-  the token from a package name. The rest is base64url-encoded and contains a
-  random 12-byte IV, a 16-byte authentication tag and the AES-256-GCM ciphertext.
+The token is base64url-encoded and contains a random 12-byte IV, a 16-byte
+authentication tag and the AES-256-GCM ciphertext. Names are padded to 256 bytes
+first, so the length of a token says nothing about the name.
+
+Only tokens issued by the server are accepted. If clients could choose the
+position, the content of each page would let them work out names they cannot
+access.
 
 The helper derives a cursor-specific key from the registry secret using
 HMAC-SHA-256 and the label `verdaccio/cached-packages/cursor/v1`. Instances
@@ -41,4 +43,4 @@ If `decode` cannot authenticate a token, including after secret rotation,
 the API returns HTTP 400. Discard that cursor and restart without `after`.
 
 A cursor grants no access. Each request checks permissions again before
-reading summaries, even if the client supplies a package name directly.
+reading summaries.

@@ -79,7 +79,7 @@ export class CachedPackages {
     try {
       const version = await this.getListedVersion(await this.source.getPackageLocalMetadata(name));
       if (!version) {
-        return null;
+        return this.packageSummaries.get(name) ?? null;
       }
       const summary = toPackageSummary(version);
       if (!this.packageSummaries.set(name, summary, generation)) {
@@ -96,7 +96,8 @@ export class CachedPackages {
           'cached package @{name} could not be listed: @{err}'
         );
       }
-      return null;
+      // a write may have stored a newer summary while this read was failing
+      return this.packageSummaries.get(name) ?? null;
     }
   }
 

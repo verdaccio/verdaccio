@@ -144,11 +144,39 @@ describe('toPackageSummary', () => {
   });
 
   test('should drop fields of an unexpected shape', () => {
-    const result = toPackageSummary(version({ description: 42, keywords: 'a, b', author: 7 }));
+    const result = toPackageSummary(
+      version({
+        description: 42,
+        keywords: { a: 'b' },
+        author: 7,
+        dist: { tarball: 'http://x/foo.tgz', unpackedSize: { size: 'x'.repeat(10_000) } },
+      })
+    );
 
     expect(result.description).toBeUndefined();
     expect(result.keywords).toBeUndefined();
     expect(result.author).toBeUndefined();
+    expect(result.dist).toEqual({ tarball: 'http://x/foo.tgz', unpackedSize: undefined });
+  });
+
+  test('should keep keywords written as a string, within the text limit', () => {
+    expect(toPackageSummary(version({ keywords: 'a, b' })).keywords).toBe('a, b');
+    expect(toPackageSummary(version({ keywords: 'x'.repeat(2000) })).keywords).toHaveLength(
+      SUMMARY_TEXT_MAX
+    );
+  });
+
+  test.each([
+    [42, 42],
+    [0, 0],
+    [-1, undefined],
+    [Number.NaN, undefined],
+    ['42', undefined],
+  ])('should only keep a valid unpacked size: %s', (unpackedSize, expected) => {
+    const result = toPackageSummary(
+      version({ dist: { tarball: 'http://x/foo.tgz', unpackedSize } })
+    );
+    expect(result.dist?.unpackedSize).toBe(expected);
   });
 });
 

@@ -99,7 +99,8 @@ export type RateLimit = {
  */
 export type FlagsConfig = {
   /**
-   * Lists packages cached from uplinks in the web UI, next to the private ones.
+   * Experimental: lists packages cached from uplinks in the web UI, next to the private ones.
+   * Requires a storage plugin whose `search` also returns cached packages.
    *
    * @default false
    */

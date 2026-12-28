@@ -311,6 +311,25 @@ describe('cached packages', () => {
       ]);
     });
 
+    test.each(['is empty', 'fails'])(
+      'should return the summary written while an older read %s',
+      async (outcome) => {
+        const { cache, source } = setupCache();
+        const read = Promise.withResolvers<Manifest>();
+        source.getPackageLocalMetadata.mockReturnValueOnce(read.promise);
+        const pending = cache.getSummaries(['foo']);
+        await vi.waitFor(() => expect(source.getPackageLocalMetadata).toHaveBeenCalled());
+        await cache.remember('foo', manifestWith('foo', '2.0.0'));
+        if (outcome === 'fails') {
+          read.reject(new Error('corrupt'));
+        } else {
+          read.resolve({ ...manifestWith('foo', '1.0.0'), versions: {}, 'dist-tags': {} });
+        }
+
+        await expect(pending).resolves.toEqual([expect.objectContaining({ version: '2.0.0' })]);
+      }
+    );
+
     test('should skip packages that cannot be read', async () => {
       const { cache, source } = setupCache();
       source.getPackageLocalMetadata.mockImplementation(async (name) => {

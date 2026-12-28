@@ -48,7 +48,10 @@ export default function cachedPackagesApi(storage: Storage, auth: Auth, config: 
     ): Promise<void> {
       try {
         const limit = parseLimit(req.query.limit);
-        const after = typeof req.query.after === 'string' ? cursor.decode(req.query.after) : '';
+        const after =
+          typeof req.query.after === 'string' && req.query.after !== ''
+            ? cursor.decode(req.query.after)
+            : '';
         const names = await storage.getCachedPackageNames();
         const start = indexAfter(names, after);
         const end = Math.min(names.length, start + CACHED_PAGE_SCAN_BUDGET);
@@ -65,14 +68,7 @@ export default function cachedPackagesApi(storage: Storage, auth: Auth, config: 
           }
         }
         debug('cached packages page: %o of %o names', packages.length, names.length);
-        const boundary = names[scanned - 1];
-        const nextCursor =
-          scanned >= names.length
-            ? null
-            : packages.at(-1)?.name === boundary
-              ? boundary
-              : cursor.hide(boundary);
-        next({ packages, next: nextCursor });
+        next({ packages, next: scanned < names.length ? cursor.encode(names[scanned - 1]) : null });
       } catch (error: any) {
         next(error);
       }

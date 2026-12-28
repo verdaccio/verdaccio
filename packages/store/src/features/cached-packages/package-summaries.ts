@@ -43,14 +43,18 @@ function clipFields<T>(value: unknown, keys: string[]): T | undefined {
   return clipped as T;
 }
 
-/** Clips string keywords among the first 20 entries and drops non-string entries. */
-const clipKeywords = (value: unknown): string[] | undefined =>
+/** Clips a keyword string, or the first 20 entries of a list without its non-string entries. */
+const clipKeywords = (value: unknown): string | string[] | undefined =>
   Array.isArray(value)
     ? value
         .slice(0, SUMMARY_KEYWORDS_MAX)
         .map((keyword) => clipText(keyword))
         .filter((keyword): keyword is string => keyword !== undefined)
-    : undefined;
+    : clipText(value);
+
+/** Keeps a finite, nonnegative number. An uplink can send any other value. */
+const validSize = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 
 /** Keeps the fields needed by a list row. Oversized tarball URLs are omitted to avoid returning a broken link. */
 export function toPackageSummary(version: Version & { time?: string }): PackageSummary {
@@ -67,7 +71,7 @@ export function toPackageSummary(version: Version & { time?: string }): PackageS
     time: clipText(time),
     dist:
       typeof dist?.tarball === 'string' && dist.tarball.length <= SUMMARY_TARBALL_MAX
-        ? { tarball: dist.tarball, unpackedSize: dist.unpackedSize }
+        ? { tarball: dist.tarball, unpackedSize: validSize(dist.unpackedSize) }
         : undefined,
   };
 }

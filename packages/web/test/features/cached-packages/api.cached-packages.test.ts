@@ -119,19 +119,49 @@ describe('cached packages web api', () => {
       HTTP_STATUS.OK
     );
     expect(first.body.packages.map((pkg) => pkg.name)).toEqual(['pkg-a']);
-    expect(first.body.next).toEqual('pkg-a');
+    expect(first.body.next).toBeTruthy();
 
     const second = await getJson(
       app,
-      `/-/verdaccio/data/packages/cached?limit=2&after=pkg-a`
+      `/-/verdaccio/data/packages/cached?limit=2&after=${encodeURIComponent(first.body.next)}`
     ).expect(HTTP_STATUS.OK);
     expect(second.body.packages.map((pkg) => pkg.name)).toEqual(['pkg-b', 'pkg-c']);
     expect(second.body.next).toBeNull();
+  });
 
-    const pastTheEnd = await getJson(app, '/-/verdaccio/data/packages/cached?after=zzz').expect(
-      HTTP_STATUS.OK
-    );
-    expect(pastTheEnd.body).toEqual({ packages: [], next: null });
+  test('should only accept cursors issued by the server', async () => {
+    const app = await initializeServer('cached-packages.yaml');
+    await cacheFromUplink(app, 'pkg-a');
+    const url = '/-/verdaccio/data/packages/cached?after=';
+
+    for (const after of ['pkg-a', 'zzz', ':pkg-a', '@scope/pkg', 'A'.repeat(380)]) {
+      await getJson(app, url + encodeURIComponent(after)).expect(HTTP_STATUS.BAD_REQUEST);
+    }
+    const first = await getJson(app, url).expect(HTTP_STATUS.OK);
+    expect(first.body.packages.map((pkg) => pkg.name)).toEqual(['pkg-a']);
+  });
+
+  test('should issue cursors that tell nothing about the last scanned name', async () => {
+    const app = await initializeServer('cached-packages.yaml');
+    const names = vi.spyOn(Storage.prototype, 'getCachedPackageNames');
+    const read = vi
+      .spyOn(Storage.prototype, 'getPackageLocalMetadata')
+      .mockImplementation(async (name) => generateLocalPackageMetadata(name));
+    try {
+      const cursors: string[] = [];
+      for (const name of ['a', 'a-much-longer-package-name', `@scope/${'n'.repeat(200)}`]) {
+        names.mockResolvedValue([name, 'zzz']);
+        const page = await getJson(app, '/-/verdaccio/data/packages/cached?limit=1').expect(
+          HTTP_STATUS.OK
+        );
+        expect(page.body.packages.map((pkg) => pkg.name)).toEqual([name]);
+        cursors.push(page.body.next);
+      }
+      expect(new Set(cursors.map((cursor) => cursor.length)).size).toBe(1);
+    } finally {
+      names.mockRestore();
+      read.mockRestore();
+    }
   });
 
   test('should only read manifests for the requested pages of a large index', async () => {
@@ -144,9 +174,11 @@ describe('cached packages web api', () => {
     try {
       const url = '/-/verdaccio/data/packages/cached?limit=2';
       await getJson(app, url).expect(HTTP_STATUS.OK);
-      await getJson(app, url).expect(HTTP_STATUS.OK);
+      const page = await getJson(app, url).expect(HTTP_STATUS.OK);
       expect(read.mock.calls.map(([name]) => name)).toEqual(index.slice(0, 2));
-      await getJson(app, url + '&after=pkg-0001').expect(HTTP_STATUS.OK);
+      await getJson(app, url + '&after=' + encodeURIComponent(page.body.next)).expect(
+        HTTP_STATUS.OK
+      );
       expect(read.mock.calls.map(([name]) => name)).toEqual(index.slice(0, 4));
     } finally {
       names.mockRestore();
