@@ -465,8 +465,9 @@ export function onlyRemovesVersions(stored: Manifest, update: Manifest): boolean
     !Array.isArray(maintainers) ||
     maintainers.length === 0 ||
     isDeepStrictEqual(maintainers, stored[MAINTAINERS]);
+  const keepsUsers = isDeepStrictEqual(update[USERS] ?? {}, stored[USERS] ?? {});
 
-  return keepsTags && keepsDeprecations && keepsMaintainers;
+  return keepsTags && keepsDeprecations && keepsMaintainers && keepsUsers;
 }
 
 export function mapManifestToSearchPackageBody(

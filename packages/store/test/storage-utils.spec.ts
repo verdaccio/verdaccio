@@ -32,6 +32,7 @@ describe('Storage Utils', () => {
       versions: { '1.0.0': {}, '1.1.0': { deprecated: 'old' }, '2.0.0': {} },
       'dist-tags': { latest: '2.0.0', stable: '1.0.0' },
       maintainers: [{ name: 'owner', email: '' }],
+      users: { owner: true },
     } as unknown as Manifest;
     const update = (changes: object) => ({ ...structuredClone(stored), ...changes }) as Manifest;
     const removal = {
@@ -57,9 +58,16 @@ describe('Storage Utils', () => {
       ['a deprecation', { versions: { ...stored.versions, '1.0.0': { deprecated: 'x' } } }],
       ['a removed deprecation', { versions: { '1.1.0': { deprecated: '' } } }],
       ['other maintainers', { ...removal, maintainers: [{ name: 'other', email: '' }] }],
+      ['other users', { ...removal, users: { other: true } }],
+      ['dropped users', { ...removal, users: undefined }],
       ['no versions', { versions: undefined }],
     ])('rejects %s', (_name, changes) => {
       expect(onlyRemovesVersions(stored, update(changes))).toBe(false);
+    });
+
+    test('accepts empty users for a manifest stored without them', () => {
+      const withoutUsers = { ...stored, users: undefined } as Manifest;
+      expect(onlyRemovesVersions(withoutUsers, update({ ...removal, users: {} }))).toBe(true);
     });
 
     test('accepts the latest tag added to a manifest stored without it', () => {
