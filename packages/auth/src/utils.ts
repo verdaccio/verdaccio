@@ -143,23 +143,38 @@ export function isAuthHeaderValid(authorization: string): boolean {
 
 const LOGIN_PATH = /\/-\/user\/org\.couchdb\.user:[^/]+(\/-rev\/[^/]+)?\/?$/;
 
+/** Clients log in and add users with `GET`/`PUT /-/user/org.couchdb.user:<name>`. */
+export function isLoginRequest(req: Pick<Request, 'method' | 'url'>): boolean {
+  if (req.method !== 'PUT' && req.method !== 'GET') {
+    return false;
+  }
+  const path = (req.url ?? '').split('?')[0];
+  return LOGIN_PATH.test(path);
+}
+
+/** A login request still carrying the client's saved token, which may be stale. */
+export function isBearerLoginRequest(req: Pick<Request, 'method' | 'url' | 'headers'>): boolean {
+  const authorization = req.headers?.authorization;
+  return (
+    isLoginRequest(req) &&
+    typeof authorization === 'string' &&
+    parseAuthTokenHeader(authorization).scheme.toUpperCase() === TOKEN_BEARER.toUpperCase()
+  );
+}
+
 /** Clients retry the login of an existing user with Basic on `GET`/`PUT /-/user/...`, the only routes accepting it. */
 export function isBasicLoginRequest(
   req: Pick<Request, 'method' | 'url' | 'headers'>,
   security?: Security
 ): boolean {
-  if (security?.api?.basicLogin === false || (req.method !== 'PUT' && req.method !== 'GET')) {
+  if (security?.api?.basicLogin === false || !isLoginRequest(req)) {
     return false;
   }
   const authorization = req.headers?.authorization;
   if (typeof authorization !== 'string') {
     return false;
   }
-  const path = (req.url ?? '').split('?')[0];
-  return (
-    LOGIN_PATH.test(path) &&
-    parseAuthTokenHeader(authorization).scheme.toUpperCase() === TOKEN_BASIC.toUpperCase()
-  );
+  return parseAuthTokenHeader(authorization).scheme.toUpperCase() === TOKEN_BASIC.toUpperCase();
 }
 
 export function parseBasicLoginCredentials(

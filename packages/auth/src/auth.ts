@@ -43,6 +43,7 @@ import {
   isAESLegacy,
   isAuthHeaderValid,
   isBasicLoginRequest,
+  isBearerLoginRequest,
   parseAuthTokenHeader,
   verifyJWTPayload,
 } from './utils';
@@ -517,6 +518,17 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
       req.pause();
       const next = function (err?: VerdaccioError): NextFunction {
         req.resume();
+        // A stale saved token (e.g. after a password change) must not block logging in again,
+        // the login route checks the credentials itself.
+        const isRejectedToken =
+          err?.status === HTTP_STATUS.UNAUTHORIZED || err?.status === HTTP_STATUS.FORBIDDEN;
+        if (isRejectedToken && isBearerLoginRequest(req)) {
+          debug('invalid token on a login request, continuing as anonymous');
+          const anonymous = createAnonymousRemoteUser();
+          req.remote_user = anonymous;
+          res.locals.remote_user = anonymous;
+          return _next() as unknown as NextFunction;
+        }
         if (err) {
           return _next(err) as unknown as NextFunction;
         }

@@ -2,7 +2,12 @@ import buildDebug from 'debug';
 import type { RequestHandler, Response, Router } from 'express';
 
 import type { Auth } from '@verdaccio/auth';
-import { getApiToken, isBasicLoginRequest, parseBasicLoginCredentials } from '@verdaccio/auth';
+import {
+  getApiToken,
+  isBasicLoginRequest,
+  isBearerLoginRequest,
+  parseBasicLoginCredentials,
+} from '@verdaccio/auth';
 import { createRemoteUser } from '@verdaccio/config';
 import {
   API_ERROR,
@@ -101,10 +106,10 @@ export default function (
           }
           return next(errorUtils.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));
         }
-        // When Bearer token verification fails the auth middleware intentionally keeps an
-        // anonymous user (without recording an error) to stay compatible with npm clients.
-        // If credentials were provided but the user is still anonymous they were rejected.
-        if (req.headers.authorization) {
+        // Credentials sent but still anonymous means they were rejected, except a stale token
+        // on npm's `?write=true` GET, which npm sends before retrying the login with Basic.
+        const isNpmLoginRetry = req.query.write === 'true' && isBearerLoginRequest(req);
+        if (req.headers.authorization && !isNpmLoginRetry) {
           debug('credentials were provided but rejected');
           return next(errorUtils.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));
         }

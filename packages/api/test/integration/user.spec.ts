@@ -389,6 +389,50 @@ describe('basic login', () => {
       expect(vueResponse.body.name).toMatch('vue');
     });
 
+    test('should log in again with a stale token still saved, the way npm does after a password change', async () => {
+      const { app, auth } = await initializeServerWithContext(conf);
+      const credentials = { name: 'basic_stale', password: 'secretPass' };
+      await createUser(app, credentials.name, credentials.password);
+      // npm keeps sending the saved token: legacy tokens hold the old password, JWTs expire
+      const staleToken =
+        conf === 'user.jwt.yaml'
+          ? await auth.jwtEncrypt({ name: credentials.name, real_groups: [], groups: [] } as any, {
+              expiresIn: '-1s',
+            })
+          : auth.aesEncrypt(`${credentials.name}:oldPass`);
+      const stale = buildToken(TOKEN_BEARER, staleToken as string);
+      const userPath = `/-/user/org.couchdb.user:${credentials.name}`;
+
+      await supertest(app)
+        .put(userPath)
+        .set(HEADERS.AUTHORIZATION, stale)
+        .send({ name: credentials.name, password: credentials.password })
+        .expect(HTTP_STATUS.CONFLICT);
+
+      const current = await supertest(app)
+        .get(`${userPath}?write=true`)
+        .set(HEADERS.AUTHORIZATION, stale)
+        .expect(HTTP_STATUS.OK);
+      expect(current.body).toEqual({ ok: false });
+
+      const response = await supertest(app)
+        .put(`${userPath}/-rev/undefined`)
+        .set(HEADERS.AUTHORIZATION, basic(credentials.name, credentials.password))
+        .send({ name: credentials.name, password: credentials.password })
+        .expect(HTTP_STATUS.CREATED);
+      expect(response.body.token).toBeDefined();
+    });
+
+    test('should still reject a wrong Basic password on the npm GET', async () => {
+      const app = await initializeServer(conf);
+      await createUser(app, 'basic_get_write_wrong', 'secretPass');
+
+      await supertest(app)
+        .get('/-/user/org.couchdb.user:basic_get_write_wrong?write=true')
+        .set(HEADERS.AUTHORIZATION, basic('basic_get_write_wrong', 'otherPass'))
+        .expect(HTTP_STATUS.UNAUTHORIZED);
+    });
+
     test('should log in an existing user the way Yarn does, sending Basic on the GET and the PUT', async () => {
       const app = await initializeServer(conf);
       const credentials = { name: 'basic_yarn', password: 'secretPass' };

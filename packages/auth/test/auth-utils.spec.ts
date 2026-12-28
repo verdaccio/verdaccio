@@ -22,6 +22,8 @@ import {
   getApiToken,
   getDefaultPluginMethods,
   isBasicLoginRequest,
+  isBearerLoginRequest,
+  isLoginRequest,
   parseBasicLoginCredentials,
 } from '../src';
 
@@ -393,6 +395,48 @@ describe('Auth utilities', () => {
   describe('getAuthenticatedMessage test', () => {
     test('should sign token with jwt enabled', () => {
       expect(authUtils.getAuthenticatedMessage('test')).toBe("you are authenticated as 'test'");
+    });
+  });
+
+  describe('isLoginRequest', () => {
+    const login = '/-/user/org.couchdb.user:foo';
+
+    test.each([
+      ['PUT', login],
+      ['GET', `${login}?write=true`],
+      ['PUT', `${login}/-rev/1-abc`],
+    ])('should match %s %s', (method, url) => {
+      expect(isLoginRequest({ method, url })).toBe(true);
+    });
+
+    test.each([
+      ['POST', login],
+      ['DELETE', login],
+      ['PUT', '/-/user/token'],
+      ['GET', '/-/whoami'],
+      ['PUT', `${login}/extra`],
+    ])('should not match %s %s', (method, url) => {
+      expect(isLoginRequest({ method, url })).toBe(false);
+    });
+  });
+
+  describe('isBearerLoginRequest', () => {
+    const login = '/-/user/org.couchdb.user:foo';
+    const request = (method: string, url: string, authorization?: string) => ({
+      method,
+      url,
+      headers: authorization ? { authorization } : {},
+    });
+
+    test('should match a Bearer token on a login route', () => {
+      expect(isBearerLoginRequest(request('PUT', login, 'Bearer abc'))).toBe(true);
+      expect(isBearerLoginRequest(request('GET', `${login}?write=true`, 'bearer abc'))).toBe(true);
+    });
+
+    test('should not match Basic, a missing header or other routes', () => {
+      expect(isBearerLoginRequest(request('PUT', login, 'Basic abc'))).toBe(false);
+      expect(isBearerLoginRequest(request('PUT', login))).toBe(false);
+      expect(isBearerLoginRequest(request('GET', '/-/whoami', 'Bearer abc'))).toBe(false);
     });
   });
 
