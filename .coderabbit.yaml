@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+reviews:
+  auto_review:
+    base_branches:
+      - '^6\.x$'
+  pre_merge_checks:
+    docstrings:
+      mode: 'off'
