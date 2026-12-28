@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { type RegistryKey, isRegistryKey } from '../src/registry-keys';
+import { type RegistryKey, isRegistryKey } from '../../../src/features/signatures/registry-keys';
 
 const key: RegistryKey = {
   expires: null,

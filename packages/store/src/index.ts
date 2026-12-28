@@ -1,5 +1,5 @@
 export { Storage } from './storage';
-export type { SignPackageResult } from './storage';
+export type { SignPackageResult } from './features/signatures';
 export * from './features/stage';
 export { applyManifestFilters, loadFilterPlugins } from './filter-pipeline';
 export type { Filters } from './filter-pipeline';

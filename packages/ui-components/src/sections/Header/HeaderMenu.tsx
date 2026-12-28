@@ -4,12 +4,11 @@ import Menu from '@mui/material/Menu';
 import type { MouseEvent } from 'react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 
 import { MenuItem } from '../../';
+import { ChangePasswordMenuItem } from '../../features/change-password';
 import { StageMenuItem } from '../../features/stage';
 import { useConfig } from '../../providers/AppConfigurationProvider/AppConfigurationProvider';
-import { Route } from '../../utils';
 import HeaderGreetings from './HeaderGreetings';
 
 interface Props {
@@ -30,7 +29,6 @@ const HeaderMenu: React.FC<Props> = ({
   onLoggedInMenuClose,
 }) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { configOptions } = useConfig();
   const stageEnabled = configOptions?.flags?.stage;
   const changePasswordEnabled = configOptions?.flags?.changePassword;
@@ -61,18 +59,7 @@ const HeaderMenu: React.FC<Props> = ({
         <MenuItem>
           <HeaderGreetings username={username} />
         </MenuItem>
-        {changePasswordEnabled && (
-          <MenuItem
-            data-testid="changePasswordMenuItem"
-            id="changePasswordMenuItem"
-            onClick={() => {
-              onLoggedInMenuClose();
-              navigate(Route.CHANGE_PASSWORD);
-            }}
-          >
-            {t('security.changePassword.title')}
-          </MenuItem>
-        )}
+        {changePasswordEnabled && <ChangePasswordMenuItem onClick={onLoggedInMenuClose} />}
         {stageEnabled && <StageMenuItem onClick={onLoggedInMenuClose} />}
         <MenuItem data-testid="logOutDialogIcon" id="logOutDialogIcon" onClick={onLogout}>
           {t('button.logout')}

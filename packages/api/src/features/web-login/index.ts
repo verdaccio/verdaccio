@@ -10,7 +10,7 @@ import { LOGIN_API_ENDPOINTS, rateLimit } from '@verdaccio/middleware';
 import type { Storage } from '@verdaccio/store';
 import type { Config, Logger } from '@verdaccio/types';
 
-import type { $NextFunctionVer, $RequestExtend } from '../../types/custom';
+import type { $NextFunctionVer, $RequestExtend } from '../../../types/custom';
 
 const debug = buildDebug('verdaccio:api:login');
 

@@ -1,8 +1,7 @@
-import { Link, Typography } from '@mui/material';
 import React, { useCallback, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
 import { useDataMutation } from '../../api/use-data-mutation';
 import type { LoginFormValues } from '../../components/LoginForm/Login';
@@ -10,6 +9,7 @@ import LoginForm from '../../components/LoginForm/Login';
 import LoginFormHeader from '../../components/LoginForm/styles';
 import NotFound from '../../components/NotFound';
 import { getApiBasePath, getConfiguration } from '../../configuration';
+import { CreateUserLink } from '../../features/create-user';
 import SecurityLayout from '../../layouts/Security/Dialog';
 import { useAuth } from '../../providers/AuthProvider/AuthProvider';
 import type { LoginBody } from '../../providers/AuthProvider/types';
@@ -30,7 +30,6 @@ const Login: React.FC = () => {
   const { setUserState } = useAuth();
   const { next } = getSecurityUrlParams(location);
   const createUserEnabled = configuration?.flags?.createUser;
-  const addUserLink = Route.ADD_USER + (next ? '?next=' + next : '');
 
   const { trigger } = useDataMutation<LoginBody>(basePath, next, 'POST');
 
@@ -108,14 +107,7 @@ const Login: React.FC = () => {
             onSubmit={onSubmit}
             register={register}
           />
-          {createUserEnabled && (
-            <Typography align="center" sx={{ mt: 2, fontSize: 12 }} variant="body2">
-              {t('security.login.noUserQuestion')}
-              <Link component={RouterLink} sx={{ ml: 1 }} to={addUserLink}>
-                {t('security.login.createUser')}
-              </Link>
-            </Typography>
-          )}
+          {createUserEnabled && <CreateUserLink next={next} />}
         </SecurityForm>
       </SecurityContainer>
     </SecurityLayout>

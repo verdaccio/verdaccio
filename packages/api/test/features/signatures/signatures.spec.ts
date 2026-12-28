@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 
 import { HTTP_STATUS } from '@verdaccio/core';
 
-import { getNewToken, initializeServer } from './_helper';
+import { getNewToken, initializeServer } from '../../integration/_helper';
 
 const npmjs = 'https://registry.npmjs.org';
 const mirror = 'https://mirror.example.test';

@@ -16,7 +16,7 @@ import {
   waitFor,
 } from '../../test/test-react-testing-library';
 import { Route } from '../../utils';
-import Header from '../Header/Header';
+import Header from '../../sections/Header/Header';
 import ChangePassword from './ChangePassword';
 
 const originalLocation = window.location;

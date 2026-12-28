@@ -6,7 +6,7 @@ import { SIGNATURE_API_ENDPOINTS, allow } from '@verdaccio/middleware';
 import type { Storage } from '@verdaccio/store';
 import type { Logger } from '@verdaccio/types';
 
-import type { $NextFunctionVer, $RequestExtend, $ResponseExtend } from '../../types/custom';
+import type { $NextFunctionVer, $RequestExtend, $ResponseExtend } from '../../../types/custom';
 
 // `:spec` is `name@version`; the access rules read them as separate params
 function splitSpec(req: $RequestExtend, _res: $ResponseExtend, next: $NextFunctionVer): void {

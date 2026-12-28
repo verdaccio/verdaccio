@@ -9,11 +9,14 @@ import { setup } from '@verdaccio/logger';
 import { generatePackageMetadata } from '@verdaccio/test-helper';
 import type { Manifest, SigningKeyConf } from '@verdaccio/types';
 
-import { Storage } from '../src';
-import { loadRegistryPublicKey, loadRegistrySigner } from '../src/lib/signing';
+import { Storage } from '../../../src';
+import {
+  loadRegistryPublicKey,
+  loadRegistrySigner,
+} from '../../../src/features/signatures/signing';
 
-const key = path.join(import.meta.dirname, 'fixtures/signing/private.pem');
-const publicKey = path.join(import.meta.dirname, 'fixtures/signing/public.pem');
+const key = path.join(import.meta.dirname, '../../fixtures/signing/private.pem');
+const publicKey = path.join(import.meta.dirname, '../../fixtures/signing/public.pem');
 const keyid = 'SHA256:eIjGzExWOYnjIYJn2Z4Z5I8j+sBRycEqz650xu/B1uw';
 let directory: string;
 

@@ -2,6 +2,8 @@ import React from 'react';
 import { Outlet, Route as RouterRoute, Routes } from 'react-router';
 import { SWRConfig } from 'swr';
 
+import { changePasswordRoute } from '../../features/change-password';
+import { createUserRoute } from '../../features/create-user';
 import { stageRoutes } from '../../features/stage';
 import { ManifestsProvider, VersionProvider } from '../../providers';
 import { useConfig } from '../../providers/AppConfigurationProvider/AppConfigurationProvider';
@@ -13,8 +15,6 @@ const VersionPage = loadable(() => import('../../pages/Version'));
 const Front = loadable(() => import('../../pages/Front'));
 const Login = loadable(() => import('../../pages/Security/Login'));
 const Success = loadable(() => import('../../pages/Security/Success'));
-const AddUser = loadable(() => import('../../pages/Security/AddUser'));
-const ChangePassword = loadable(() => import('../../pages/Security/ChangePassword'));
 
 const versionElement = (
   <VersionProvider>
@@ -46,10 +46,8 @@ const AppRoute: React.FC = () => {
         <RouterRoute element={<Outlet />}>
           <RouterRoute element={<Login />} path={Route.LOGIN} />
           <RouterRoute element={<Success />} path={Route.SUCCESS} />
-          {createUserEnabled && <RouterRoute element={<AddUser />} path={Route.ADD_USER} />}
-          {changePasswordEnabled && (
-            <RouterRoute element={<ChangePassword />} path={Route.CHANGE_PASSWORD} />
-          )}
+          {createUserEnabled && createUserRoute}
+          {changePasswordEnabled && changePasswordRoute}
         </RouterRoute>
         <RouterRoute element={<NotFound />} path="*" />
       </Routes>

@@ -6,7 +6,7 @@ import { Config, parseConfigFile } from '@verdaccio/config';
 import { API_ERROR } from '@verdaccio/core';
 import type { Logger } from '@verdaccio/types';
 
-import { ProxyStorage } from '../src';
+import { ProxyStorage } from '../../../src';
 
 const logger = {
   debug: vi.fn(),
@@ -18,7 +18,9 @@ const logger = {
 } as unknown as Logger;
 
 const domain = 'https://registry.npmjs.org';
-const conf = new Config(parseConfigFile(path.join(import.meta.dirname, '/conf', 'proxy1.yaml')));
+const conf = new Config(
+  parseConfigFile(path.join(import.meta.dirname, '../../conf', 'proxy1.yaml'))
+);
 conf.server_id = 'foo-phseudo-bytes';
 
 const keys = [

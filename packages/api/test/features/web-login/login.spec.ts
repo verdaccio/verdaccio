@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { API_ERROR, HEADERS, HEADER_TYPE, HTTP_STATUS } from '@verdaccio/core';
 import { Storage } from '@verdaccio/store';
 
-import { createUser, initializeServer } from './_helper';
+import { createUser, initializeServer } from '../../integration/_helper';
 
 const credentials = { username: 'test', password: 'password' };
 

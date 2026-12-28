@@ -8,9 +8,12 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { generatePackageMetadata } from '@verdaccio/test-helper';
 import type { Dist } from '@verdaccio/types';
 
-import { getNewToken, initializeServerWithContext } from './_helper';
+import { getNewToken, initializeServerWithContext } from '../../integration/_helper';
 
-const key = path.resolve(import.meta.dirname, '../../../store/test/fixtures/signing/private.pem');
+const key = path.resolve(
+  import.meta.dirname,
+  '../../../../store/test/fixtures/signing/private.pem'
+);
 const directories: string[] = [];
 
 afterEach(async () => {

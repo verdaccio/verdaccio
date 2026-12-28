@@ -20,10 +20,10 @@ import {
 import type { AgentOptionsConf, Config, Logger, Manifest, UpLinkConf } from '@verdaccio/types';
 
 import CustomAgents from './agent';
-import type { AttestationsResponse } from './attestations';
-import { attestationsPath, fetchAttestations } from './attestations';
-import type { RegistryKey } from './registry-keys';
-import { REGISTRY_KEYS_PATH, fetchRegistryKeys } from './registry-keys';
+import type { AttestationsResponse } from './features/signatures/attestations';
+import { attestationsPath, fetchAttestations } from './features/signatures/attestations';
+import type { RegistryKey } from './features/signatures/registry-keys';
+import { REGISTRY_KEYS_PATH, fetchRegistryKeys } from './features/signatures/registry-keys';
 import { parseInterval } from './proxy-utils';
 
 const debug = buildDebug('verdaccio:proxy');

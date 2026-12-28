@@ -13,7 +13,7 @@ const debug = buildDebug('verdaccio:auth:tfa');
 /**
  * Reserved token-store key holding a user's two-factor configuration.
  *
- * The token store doubles as a per-user key-value store — `packages/api/src/v1/login.ts`
+ * The token store doubles as a per-user key-value store — `packages/api/src/features/web-login`
  * already uses it for web login sessions. Rows under this key are NOT tokens and
  * must never be served by `GET /-/npm/v1/tokens`; see {@link isReservedTokenKey}.
  */

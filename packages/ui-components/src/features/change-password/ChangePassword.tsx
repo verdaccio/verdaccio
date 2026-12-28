@@ -17,8 +17,8 @@ import { Route } from '../../utils';
 import { APIRoute } from '../../utils/routes';
 import type { ChangePasswordFormValues } from '../../utils/schemas';
 import { PASSWORD_MIN_LENGTH, passwordRules, required } from '../../utils/schemas';
-import { MessageType } from './Success';
-import { SecurityContainer, SecurityForm, SecurityTextField } from './styles';
+import { MessageType } from '../../sections/Security/Success';
+import { SecurityContainer, SecurityForm, SecurityTextField } from '../../sections/Security/styles';
 
 const ChangePassword: React.FC = () => {
   const { t } = useTranslation();

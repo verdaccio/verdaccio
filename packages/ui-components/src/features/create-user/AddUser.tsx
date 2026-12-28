@@ -18,9 +18,9 @@ import { APIRoute } from '../../utils/routes';
 import { generateSessionId } from '../../utils/session-id';
 import type { AddUserFormValues } from '../../utils/schemas';
 import { emailRules } from '../../utils/schemas';
-import { MessageType } from './Success';
-import { SecurityContainer, SecurityForm, SecurityTextField } from './styles';
-import { getSecurityUrlParams } from './utils';
+import { MessageType } from '../../sections/Security/Success';
+import { SecurityContainer, SecurityForm, SecurityTextField } from '../../sections/Security/styles';
+import { getSecurityUrlParams } from '../../sections/Security/utils';
 
 type AddUserBody = {
   name: string;

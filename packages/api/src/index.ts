@@ -19,18 +19,18 @@ import type { Storage } from '@verdaccio/store';
 import type { Config, Logger } from '@verdaccio/types';
 
 import distTags from './dist-tags';
+import signatures from './features/signatures';
 import stage from './features/stage';
 import { setupTwoFactor } from './features/tfa';
+import webLogin from './features/web-login';
 import pkg from './package';
 import packageVersionStatus from './package-version-status';
 import ping from './ping';
 import publish from './publish';
 import search from './search';
 import user from './user';
-import login from './v1/login';
 import profile from './v1/profile';
 import v1Search from './v1/search';
-import signatures from './v1/signatures';
 import token from './v1/token';
 import whoami from './whoami';
 
@@ -97,7 +97,7 @@ export default function (config: Config, auth: Auth, storage: Storage, logger: L
   packageVersionStatus(app, auth, storage);
   pkg(app, auth, storage, logger);
   if (config.flags?.webLogin) {
-    login(app, auth, storage, config, logger);
+    webLogin(app, auth, storage, config, logger);
   }
   return app;
 }
