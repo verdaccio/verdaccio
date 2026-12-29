@@ -1,6 +1,6 @@
 import { HttpResponse, http } from 'msw';
 import React from 'react';
-import { afterEach, describe, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 
 import { server } from '../../../vitest/server';
 import {
@@ -84,6 +84,25 @@ describe('<VersionProvider />', () => {
       )
     );
     await waitFor(() => screen.getByText('no-error:meta'));
+  });
+
+  test('a readme that is still loading must not keep the whole page loading', async () => {
+    const readme = Promise.withResolvers<void>();
+    server.use(
+      http.get('http://localhost:9000/-/verdaccio/data/package/readme/*', async () => {
+        await readme.promise;
+        return HttpResponse.text('# late');
+      })
+    );
+    renderWithRouter(
+      <VersionProvider>
+        <ErrorProbe />
+      </VersionProvider>,
+      RouterPath.PACKAGE,
+      ['/-/web/detail/jquery']
+    );
+    expect(await screen.findByText('no-error:meta')).toBeInTheDocument();
+    readme.resolve();
   });
 
   test('a sidebar failure flags the page as error', async () => {
