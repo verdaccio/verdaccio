@@ -21,6 +21,7 @@ export interface DetailContextProps {
   isUnAuthorized: boolean;
   isError: boolean;
   isLoading: boolean;
+  isReadmeLoading: boolean;
   packageMeta?: PackageMetaInterface;
   packageName: string;
   packageVersion?: string;
@@ -47,9 +48,9 @@ const VersionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) 
     packageName,
     packageVersion
   );
-  const isLoading = readmeData.isLoading || sidebarData.isLoading;
-  // only the sidebar data drives the whole page; a readme-only failure must
-  // not blank a page that can render from sidebar data
+  // A README retry must keep the layout mounted so dialogs and filters retain their state.
+  const isLoading = sidebarData.isLoading;
+  const isReadmeLoading = readmeData.isLoading;
   const error: ApiError | undefined = sidebarData.error;
   const errorCode = (sidebarData.error as ApiError)?.code;
 
@@ -60,6 +61,7 @@ const VersionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) 
       packageName,
       packageVersion,
       isLoading,
+      isReadmeLoading,
       isForbidden: errorCode === 403,
       isUnAuthorized: errorCode === 401,
       hasNotBeenFound: errorCode === 404,
@@ -67,7 +69,16 @@ const VersionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) 
       isError: error !== undefined,
       error,
     }),
-    [sidebarData.data, readmeData.data, packageName, packageVersion, isLoading, errorCode, error]
+    [
+      sidebarData.data,
+      readmeData.data,
+      packageName,
+      packageVersion,
+      isLoading,
+      isReadmeLoading,
+      errorCode,
+      error,
+    ]
   );
 
   return <DetailContext.Provider value={value}>{children}</DetailContext.Provider>;

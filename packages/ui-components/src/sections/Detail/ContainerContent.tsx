@@ -22,10 +22,10 @@ interface Props {
 }
 
 const ContainerContent: React.FC<Props> = ({ tabPosition, readDescription }) => {
-  const { packageMeta, packageName } = useVersion();
+  const { isReadmeLoading, packageMeta, packageName } = useVersion();
   switch (tabPosition) {
     case TabPosition.README:
-      return <ReadmeSection description={readDescription} />;
+      return <ReadmeSection description={readDescription} isLoading={isReadmeLoading} />;
     case TabPosition.UPLINKS:
       return <UpLinks packageMeta={packageMeta} />;
     case TabPosition.VERSIONS:
