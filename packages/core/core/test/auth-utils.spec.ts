@@ -169,6 +169,7 @@ describe('Auth Utilities', () => {
       ['PUT', '/-/user/token'],
       ['GET', '/-/whoami'],
       ['PUT', `${login}/extra`],
+      ['GET', '/-/user/org.couchdb.user:foo\\..\\..\\..\\vue?write=true'],
     ])('should not match %s %s', (method, url) => {
       expect(authUtils.isLoginRequest({ method, url })).toBe(false);
     });

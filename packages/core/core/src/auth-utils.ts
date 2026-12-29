@@ -4,6 +4,7 @@ import type { PackageAccess, PackageList, Security } from '@verdaccio/types';
 
 import { TOKEN_BASIC, TOKEN_BEARER } from './constants';
 
+const URL_PARSE_BASE = 'http://localhost';
 const LOGIN_PATH = /\/-\/user\/org\.couchdb\.user:[^/]+(\/-rev\/[^/]+)?\/?$/;
 
 interface LoginRequest {
@@ -55,8 +56,12 @@ export function isLoginRequest(req: Pick<LoginRequest, 'method' | 'url'>): boole
   if (req.method !== 'PUT' && req.method !== 'GET') {
     return false;
   }
-  const path = (req.url ?? '').split('?')[0];
-  return LOGIN_PATH.test(path);
+  // match the path the router serves, normalized the same way as makeURLrelative
+  try {
+    return LOGIN_PATH.test(new URL(req.url ?? '', URL_PARSE_BASE).pathname);
+  } catch {
+    return false;
+  }
 }
 
 /** A login request still carrying the client's saved token, which may be stale. */
