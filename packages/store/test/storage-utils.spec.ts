@@ -553,6 +553,26 @@ describe('Storage Utils', () => {
       expect(body.license).toBe('MIT');
     });
 
+    test('should use the highest version when the latest dist-tag is not usable', () => {
+      const manifest = generatePackageMetadata('npm_test', '1.0.0') as Manifest;
+      for (const version of ['10.0.0', '9.0.0']) {
+        manifest.versions[version] = {
+          ...manifest.versions['1.0.0'],
+          _id: `npm_test@${version}`,
+          version,
+        };
+      }
+      manifest[DIST_TAGS] = { latest: 'invalid' };
+      manifest.time = {
+        '1.0.0': '2018-01-14T11:17:40.712Z',
+        '9.0.0': '2019-01-14T11:17:40.712Z',
+        '10.0.0': '2020-01-14T11:17:40.712Z',
+      };
+
+      const body = mapManifestToSearchPackageBody(normalizeDistTags(manifest), searchItem);
+      expect(body.version).toBe('10.0.0');
+    });
+
     test('should omit links when the latest version has no real links', () => {
       const manifest = generatePackageMetadata('npm_test', '1.0.0') as Manifest;
       manifest.time = { '1.0.0': '2018-01-14T11:17:40.712Z' };
