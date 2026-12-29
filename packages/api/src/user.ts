@@ -2,12 +2,7 @@ import buildDebug from 'debug';
 import type { RequestHandler, Response, Router } from 'express';
 
 import type { Auth } from '@verdaccio/auth';
-import {
-  getApiToken,
-  isBasicLoginRequest,
-  isBearerLoginRequest,
-  parseBasicLoginCredentials,
-} from '@verdaccio/auth';
+import { getApiToken, parseBasicLoginCredentials } from '@verdaccio/auth';
 import { createRemoteUser } from '@verdaccio/config';
 import {
   API_ERROR,
@@ -63,7 +58,7 @@ export default function (
   }
 
   function basicLoginAuth(req: $RequestExtend, _res: Response, next: $NextFunctionVer): void {
-    if (!isBasicLoginRequest(req, config.security)) {
+    if (!authUtils.isBasicLoginRequest(req, config.security)) {
       return next();
     }
 
@@ -108,7 +103,7 @@ export default function (
         }
         // Credentials sent but still anonymous means they were rejected, except a stale token
         // on npm's `?write=true` GET, which npm sends before retrying the login with Basic.
-        const isNpmLoginRetry = req.query.write === 'true' && isBearerLoginRequest(req);
+        const isNpmLoginRetry = req.query.write === 'true' && authUtils.isBearerLoginRequest(req);
         if (req.headers.authorization && !isNpmLoginRetry) {
           debug('credentials were provided but rejected');
           return next(errorUtils.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));

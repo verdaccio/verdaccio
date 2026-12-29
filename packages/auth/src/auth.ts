@@ -42,8 +42,6 @@ import {
   getMiddlewareCredentials,
   isAESLegacy,
   isAuthHeaderValid,
-  isBasicLoginRequest,
-  isBearerLoginRequest,
   parseAuthTokenHeader,
   verifyJWTPayload,
 } from './utils';
@@ -522,7 +520,7 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
         // the login route checks the credentials itself.
         const isRejectedToken =
           err?.status === HTTP_STATUS.UNAUTHORIZED || err?.status === HTTP_STATUS.FORBIDDEN;
-        if (isRejectedToken && isBearerLoginRequest(req)) {
+        if (isRejectedToken && authUtils.isBearerLoginRequest(req)) {
           debug('invalid token on a login request, continuing as anonymous');
           const anonymous = createAnonymousRemoteUser();
           req.remote_user = anonymous;
@@ -553,7 +551,7 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
         return next();
       }
 
-      if (isBasicLoginRequest(req, this.config.security)) {
+      if (authUtils.isBasicLoginRequest(req, this.config.security)) {
         debug('basic login request, credentials are checked by the login route');
         return next();
       }

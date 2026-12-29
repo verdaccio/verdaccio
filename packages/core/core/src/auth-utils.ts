@@ -1,6 +1,16 @@
 import { minimatch } from 'minimatch';
 
-import type { PackageAccess, PackageList } from '@verdaccio/types';
+import type { PackageAccess, PackageList, Security } from '@verdaccio/types';
+
+import { TOKEN_BASIC, TOKEN_BEARER } from './constants';
+
+const LOGIN_PATH = /\/-\/user\/org\.couchdb\.user:[^/]+(\/-rev\/[^/]+)?\/?$/;
+
+interface LoginRequest {
+  method?: string;
+  url?: string;
+  headers?: { authorization?: string };
+}
 
 export interface CookieSessionToken {
   expires: Date;
@@ -38,6 +48,36 @@ export function getMatchedPackagesSpec(
     }
   }
   return;
+}
+
+/** Clients log in and add users with `GET`/`PUT /-/user/org.couchdb.user:<name>`. */
+export function isLoginRequest(req: Pick<LoginRequest, 'method' | 'url'>): boolean {
+  if (req.method !== 'PUT' && req.method !== 'GET') {
+    return false;
+  }
+  const path = (req.url ?? '').split('?')[0];
+  return LOGIN_PATH.test(path);
+}
+
+/** A login request still carrying the client's saved token, which may be stale. */
+export function isBearerLoginRequest(req: LoginRequest): boolean {
+  return isLoginRequest(req) && hasAuthorizationScheme(req, TOKEN_BEARER);
+}
+
+/** Clients retry the login of an existing user with Basic on `GET`/`PUT /-/user/...`, the only routes accepting it. */
+export function isBasicLoginRequest(req: LoginRequest, security?: Security): boolean {
+  if (security?.api?.basicLogin === false) {
+    return false;
+  }
+  return isLoginRequest(req) && hasAuthorizationScheme(req, TOKEN_BASIC);
+}
+
+function hasAuthorizationScheme(req: LoginRequest, scheme: string): boolean {
+  const authorization = req.headers?.authorization;
+  return (
+    typeof authorization === 'string' &&
+    authorization.split(' ')[0].toUpperCase() === scheme.toUpperCase()
+  );
 }
 
 function capitalize(str: string): string {

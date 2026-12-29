@@ -2,7 +2,7 @@ import express, { type Application, type NextFunction, type Request, type Respon
 import request from 'supertest';
 import { type Mock, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { HTTP_STATUS } from '@verdaccio/core';
+import { HEADERS, HTTP_STATUS } from '@verdaccio/core';
 import type { Logger, Token } from '@verdaccio/types';
 
 import { type TokenReadableStorage, enforceGeneratedTokenMetadata } from '../src';
@@ -52,8 +52,8 @@ function buildApp(
     next();
   });
   app.use(enforceGeneratedTokenMetadata(storage, logger));
-  app.use((_req: Request, res: Response) => {
-    res.status(HTTP_STATUS.OK).json({ ok: true });
+  app.use((req: Request, res: Response) => {
+    res.status(HTTP_STATUS.OK).json({ ok: true, user: (req as any).remote_user?.name });
   });
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -206,6 +206,48 @@ describe('enforceGeneratedTokenMetadata', () => {
     const app = buildApp(storage, logger, buildRemoteUser({ tokenKey: 'abc123' }));
 
     await request(app).put('/').expect(HTTP_STATUS.OK);
+  });
+
+  describe('login routes', () => {
+    const loginUrl = '/-/user/org.couchdb.user:jota';
+
+    test.each([
+      ['revoked', buildToken({ key: 'another-key' }), undefined],
+      ['outside its CIDR whitelist', buildToken({ cidr: ['203.0.113.0/24'] }), '198.51.100.5'],
+      ['readonly', buildToken({ readonly: true }), undefined],
+    ])('continues as anonymous with a %s token', async (_reason, token, clientIp) => {
+      readTokens.mockResolvedValue([token]);
+      const app = buildApp(storage, logger, buildRemoteUser({ tokenKey: 'abc123' }), clientIp);
+
+      const response = await request(app)
+        .put(loginUrl)
+        .set(HEADERS.AUTHORIZATION, 'Bearer abc')
+        .expect(HTTP_STATUS.OK);
+
+      expect(response.body.user).toBeUndefined();
+    });
+
+    test('still rejects a revoked token on other routes', async () => {
+      readTokens.mockResolvedValue([buildToken({ key: 'another-key' })]);
+      const app = buildApp(storage, logger, buildRemoteUser({ tokenKey: 'abc123' }));
+
+      await request(app)
+        .put('/-/user/token')
+        .set(HEADERS.AUTHORIZATION, 'Bearer abc')
+        .expect(HTTP_STATUS.FORBIDDEN);
+    });
+
+    test('keeps the user of a valid token', async () => {
+      readTokens.mockResolvedValue([buildToken()]);
+      const app = buildApp(storage, logger, buildRemoteUser({ tokenKey: 'abc123' }));
+
+      const response = await request(app)
+        .put(loginUrl)
+        .set(HEADERS.AUTHORIZATION, 'Bearer abc')
+        .expect(HTTP_STATUS.OK);
+
+      expect(response.body.user).toBe('jota');
+    });
   });
 
   test('fails closed with an internal error when the token lookup throws', async () => {
