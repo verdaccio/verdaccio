@@ -84,6 +84,14 @@
     "count": "{{shown}} of {{total}} packages",
     "no-match": "No packages match the current filter."
   },
+  "cachedPackages": {
+    "load-more": "Load more packages",
+    "retry-cached": "Retry loading cached packages",
+    "origin-private": "Private",
+    "origin-private-description": "Published to this registry",
+    "origin-cached": "Cached",
+    "origin-cached-description": "Cached from an uplink"
+  },
   "package": {
     "published-on": "Published {{time}}",
     "version": "v{{version}}",
@@ -140,8 +148,6 @@
         "description": "This page checks for new packages every few seconds, so there is no need to reload it."
       }
     },
-    "first-step-command-line": "npm adduser --registry {{registryUrl}}",
-    "second-step-command-line": "npm publish --registry {{registryUrl}}",
     "uplinks-note": "Packages installed through this registry from its uplinks, such as npmjs, are cached but not listed here: this page only shows packages published to this registry.",
     "uplinks-link": "How uplinks work"
   },

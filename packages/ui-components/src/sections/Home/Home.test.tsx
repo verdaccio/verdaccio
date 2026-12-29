@@ -36,7 +36,11 @@ describe('Home', () => {
     await act(async () => {
       renderWithRouter(<ComponentHome />, RouterPath.ROOT, ['/']);
     });
-    await waitFor(() => expect(screen.getAllByTestId('package-item-list')).toHaveLength(5));
+    await waitFor(() => {
+      const titles = screen.getAllByTestId('package-title').map((title) => title.textContent);
+      expect(titles).toHaveLength(5);
+      expect(new Set(titles).size).toBe(titles.length);
+    });
   });
 
   test('should render loading', async () => {

@@ -208,25 +208,30 @@ export default function (
             return next(err);
           }
 
-          const token =
-            name && password
-              ? await getApiToken(auth, config, user as RemoteUser, password)
-              : undefined;
-          if (token) {
-            debug('adduser: new token %o', cryptoUtils.mask(token as string, 4));
-          }
-          if (!token) {
-            return next(errorUtils.getUnauthorized());
-          }
+          try {
+            const token =
+              name && password
+                ? await getApiToken(auth, config, user as RemoteUser, password)
+                : undefined;
+            if (token) {
+              debug('adduser: new token %o', cryptoUtils.mask(token as string, 4));
+            }
+            if (!token) {
+              return next(errorUtils.getUnauthorized());
+            }
 
-          req.remote_user = user;
-          res.status(HTTP_STATUS.CREATED);
-          res.set(HEADERS.CACHE_CONTROL, HEADERS.NO_CACHE);
-          debug('adduser: user has been created');
-          return next({
-            ok: `user '${req.body.name}' created`,
-            token,
-          });
+            req.remote_user = user;
+            res.status(HTTP_STATUS.CREATED);
+            res.set(HEADERS.CACHE_CONTROL, HEADERS.NO_CACHE);
+            debug('adduser: user has been created');
+            return next({
+              ok: `user '${req.body.name}' created`,
+              token,
+            });
+          } catch (error: any) {
+            logger.error({ error: error.message }, 'adduser has failed: @{error}');
+            return next(errorUtils.getInternalError(API_ERROR.INTERNAL_SERVER_ERROR));
+          }
         });
       }
     }

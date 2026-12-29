@@ -9,6 +9,7 @@ import {
   cleanUpReadme,
   distFileFromVersion,
   getClientOrigin,
+  findVersionDistFile,
   lookupDistFile,
   tarballMatchesFilename,
   uplinkServesUrl,
@@ -19,11 +20,63 @@ import {
   mergeVersions,
   normalizeDistTags,
   normalizePackage,
+  onlyRemovesVersions,
   scopeUpstreamMaintainers,
 } from '../src/lib/storage-utils';
 import { readFile } from './fixtures/test.utils';
 
 describe('Storage Utils', () => {
+  describe('onlyRemovesVersions', () => {
+    const stored = {
+      name: 'foo',
+      versions: { '1.0.0': {}, '1.1.0': { deprecated: 'old' }, '2.0.0': {} },
+      'dist-tags': { latest: '2.0.0', stable: '1.0.0' },
+      maintainers: [{ name: 'owner', email: '' }],
+      users: { owner: true },
+    } as unknown as Manifest;
+    const update = (changes: object) => ({ ...structuredClone(stored), ...changes }) as Manifest;
+    const removal = {
+      versions: { '1.0.0': {}, '1.1.0': { deprecated: 'old' } },
+      'dist-tags': { latest: '1.1.0', stable: '1.0.0' },
+    };
+
+    test.each([
+      ['no changes', {}],
+      ['a removed version', removal],
+      ['a removed version and its tag', { ...removal, 'dist-tags': { stable: '1.0.0' } }],
+      ['no maintainers in the body', { ...removal, maintainers: undefined }],
+      ['empty attachments', { ...removal, _attachments: {} }],
+    ])('accepts %s', (_name, changes) => {
+      expect(onlyRemovesVersions(stored, update(changes))).toBe(true);
+    });
+
+    test.each([
+      ['an attachment', { ...removal, _attachments: { 'foo-3.0.0.tgz': {} } }],
+      ['a new tag', { 'dist-tags': { ...stored['dist-tags'], beta: '1.0.0' } }],
+      ['a moved tag', { 'dist-tags': { latest: '1.0.0', stable: '1.0.0' } }],
+      ['a dropped tag', { 'dist-tags': { latest: '2.0.0' } }],
+      ['a deprecation', { versions: { ...stored.versions, '1.0.0': { deprecated: 'x' } } }],
+      ['a removed deprecation', { versions: { '1.1.0': { deprecated: '' } } }],
+      ['other maintainers', { ...removal, maintainers: [{ name: 'other', email: '' }] }],
+      ['other users', { ...removal, users: { other: true } }],
+      ['dropped users', { ...removal, users: undefined }],
+      ['no versions', { versions: undefined }],
+    ])('rejects %s', (_name, changes) => {
+      expect(onlyRemovesVersions(stored, update(changes))).toBe(false);
+    });
+
+    test('accepts empty users for a manifest stored without them', () => {
+      const withoutUsers = { ...stored, users: undefined } as Manifest;
+      expect(onlyRemovesVersions(withoutUsers, update({ ...removal, users: {} }))).toBe(true);
+    });
+
+    test('accepts the latest tag added to a manifest stored without it', () => {
+      const withoutLatest = { ...stored, 'dist-tags': { stable: '1.0.0' } } as Manifest;
+      expect(onlyRemovesVersions(withoutLatest, update({}))).toBe(true);
+      expect(withoutLatest['dist-tags']).toEqual({ stable: '1.0.0' });
+    });
+  });
+
   describe('normalizeDistTags', () => {
     const dist = (version) => ({
       tarball: `http://fake.verdaccio.org/npm_test/-/npm_test-${version}.tgz`,
@@ -686,7 +739,7 @@ describe('Storage Utils', () => {
       },
     } as any as Manifest;
 
-    test('should prefer the _distfiles record when present', () => {
+    test('should return the _distfiles record', () => {
       expect(lookupDistFile(manifest, 'pkg-2.0.0.tgz')).toEqual({
         url: 'https://registry.domain.test/pkg/-/pkg-2.0.0.tgz',
         sha: 'sha-from-distfiles',
@@ -694,15 +747,33 @@ describe('Storage Utils', () => {
       });
     });
 
-    test('should fall back to the version dist when the record is missing', () => {
-      expect(lookupDistFile(manifest, 'pkg-1.0.0.tgz')).toEqual({
+    test('should return null when there is no record', () => {
+      expect(lookupDistFile(manifest, 'pkg-1.0.0.tgz')).toBeNull();
+    });
+  });
+
+  describe('findVersionDistFile', () => {
+    const manifest = {
+      name: 'pkg',
+      versions: {
+        '1.0.0': {
+          dist: {
+            tarball: 'https://registry.domain.test/pkg/-/pkg-1.0.0.tgz',
+            shasum: 'sha-from-version',
+          },
+        },
+      },
+    } as any as Manifest;
+
+    test('should resolve the version dist by file name', () => {
+      expect(findVersionDistFile(manifest, 'pkg-1.0.0.tgz')).toEqual({
         url: 'https://registry.domain.test/pkg/-/pkg-1.0.0.tgz',
         sha: 'sha-from-version',
       });
     });
 
     test('should return null when the tarball is unknown', () => {
-      expect(lookupDistFile(manifest, 'pkg-9.9.9.tgz')).toBeNull();
+      expect(findVersionDistFile(manifest, 'pkg-9.9.9.tgz')).toBeNull();
     });
 
     test('should resolve scoped and dashed package names via the filename fast path', () => {
@@ -719,7 +790,7 @@ describe('Storage Utils', () => {
         _distfiles: {},
       } as any as Manifest;
 
-      expect(lookupDistFile(scoped, 'my-pkg-2.0.0-next.1.tgz')).toEqual({
+      expect(findVersionDistFile(scoped, 'my-pkg-2.0.0-next.1.tgz')).toEqual({
         url: 'https://registry.domain.test/@scope/my-pkg/-/my-pkg-2.0.0-next.1.tgz',
         sha: 'sha-scoped',
       });
@@ -739,7 +810,7 @@ describe('Storage Utils', () => {
         _distfiles: {},
       } as any as Manifest;
 
-      expect(lookupDistFile(odd, 'custom-build.tgz')).toEqual({
+      expect(findVersionDistFile(odd, 'custom-build.tgz')).toEqual({
         url: 'https://registry.domain.test/pkg/-/custom-build.tgz?token=abc',
         sha: 'sha-odd',
       });
@@ -760,11 +831,11 @@ describe('Storage Utils', () => {
         _distfiles: {},
       } as any as Manifest;
 
-      expect(lookupDistFile(github, digest)).toEqual({
+      expect(findVersionDistFile(github, digest)).toEqual({
         url: `https://npm.pkg.github.com/download/@owner/gh-pkg/1.0.0/${digest}`,
         sha: 'sha-gh',
       });
-      expect(lookupDistFile(github, 'a'.repeat(64))).toBeNull();
+      expect(findVersionDistFile(github, 'a'.repeat(64))).toBeNull();
     });
   });
 

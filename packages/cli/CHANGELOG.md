@@ -1,5 +1,36 @@
 # @verdaccio/cli
 
+## 9.0.0-next-9.53
+
+### Patch Changes
+
+- @verdaccio/server@9.0.0-next-9.53
+  - @verdaccio/config@9.0.0-next-9.53
+  - @verdaccio/core@9.0.0-next-9.53
+  - @verdaccio/node-api@9.0.0-next-9.53
+  - @verdaccio/logger@9.0.0-next-9.53
+
+## 9.0.0-next-9.52
+
+### Patch Changes
+
+- @verdaccio/server@9.0.0-next-9.52
+  - @verdaccio/config@9.0.0-next-9.52
+  - @verdaccio/core@9.0.0-next-9.52
+  - @verdaccio/node-api@9.0.0-next-9.52
+  - @verdaccio/logger@9.0.0-next-9.52
+
+## 9.0.0-next-9.51
+
+### Patch Changes
+
+- Updated dependencies [3ea6605]
+  - @verdaccio/config@9.0.0-next-9.51
+  - @verdaccio/node-api@9.0.0-next-9.51
+  - @verdaccio/server@9.0.0-next-9.51
+  - @verdaccio/core@9.0.0-next-9.51
+  - @verdaccio/logger@9.0.0-next-9.51
+
 ## 9.0.0-next-9.50
 
 ### Patch Changes

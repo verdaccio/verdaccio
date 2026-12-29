@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { Auth } from '@verdaccio/auth';
 import { API_ERROR, APP_ERROR, HEADERS, HEADER_TYPE, HTTP_STATUS } from '@verdaccio/core';
 import { setup } from '@verdaccio/logger';
+import { Storage } from '@verdaccio/store';
 
 import { initializeServer } from './helper';
 
@@ -72,6 +73,25 @@ describe('test web server', () => {
         expect(res.body.token).toBeTruthy();
         expect(res.body.username).toMatch('test');
       });
+  });
+
+  test.each([
+    {},
+    { username: null, password: 'test' },
+    { username: 1, password: 'test' },
+    { username: ['test'], password: 'test' },
+    { username: { toString: 1 }, password: 'test' },
+    { username: 'test', password: null },
+    { username: 'test', password: 1 },
+    { username: 'test', password: ['test'] },
+    { username: 'test', password: {} },
+  ])('rejects malformed login credentials: %j', async (credentials) => {
+    const api = supertest(await initializeServer('default-test.yaml'));
+    const response = await api.post('/-/verdaccio/sec/login').send(credentials);
+
+    expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(response.body.error).toBe(API_ERROR.USERNAME_PASSWORD_REQUIRED);
+    await api.get('/-/ping').expect(HTTP_STATUS.OK);
   });
 
   test('log in should be disabled', async () => {
@@ -342,6 +362,39 @@ describe('test web server', () => {
       const changePassword = vi.spyOn(Auth.prototype, 'changePassword');
       await api.put('/-/verdaccio/sec/reset_password').send({}).expect(HTTP_STATUS.UNAUTHORIZED);
       expect(changePassword).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('internal failures', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test('should report a token failure on login', async () => {
+      const app = await initializeServer('default-test.yaml');
+      vi.spyOn(Auth.prototype, 'jwtEncrypt').mockRejectedValueOnce(new Error('token failure'));
+
+      await supertest(app)
+        .post('/-/verdaccio/sec/login')
+        .send({ username: 'test', password: 'test' })
+        .expect(HTTP_STATUS.INTERNAL_ERROR)
+        .expect({ error: API_ERROR.INTERNAL_SERVER_ERROR });
+    });
+
+    test('should report a storage failure on signup', async () => {
+      const app = await initializeServer('create-user-test.yaml');
+      vi.spyOn(Storage.prototype, 'readTokens').mockRejectedValueOnce(new Error('storage failure'));
+
+      await supertest(app)
+        .put('/-/verdaccio/sec/signup')
+        .send({
+          name: 'storage_down',
+          password: 'newuser123',
+          email: 'new@test.com',
+          sessionId: validSessionId,
+        })
+        .expect(HTTP_STATUS.INTERNAL_ERROR)
+        .expect({ error: API_ERROR.INTERNAL_SERVER_ERROR });
     });
   });
 

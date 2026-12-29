@@ -4,6 +4,7 @@ import { HttpResponse, delay, http } from 'msw';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import homePackage from './api/home-packages.json';
 import jqueryReadme from './api/jquery-readme';
 import storybookReadme from './api/storybook-readme';
 
@@ -19,7 +20,12 @@ export const mockHomePackages = (data?: any) =>
   http.get(`${BASE_URL}/-/verdaccio/data/packages`, (async () => {
     debug('Received request for home packages. Returning mock data.');
     await delay(500);
-    const responseData = data || Array(400).fill(require('./api/home-packages.json'));
+    const responseData =
+      data ||
+      Array.from({ length: 400 }, (_, index) => ({
+        ...homePackage,
+        name: `${homePackage.name}-${index + 1}`,
+      }));
     debug(`Responding with ${responseData.length} packages.`);
     return HttpResponse.json(responseData);
   }) as unknown as MswResolver);

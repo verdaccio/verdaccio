@@ -1,5 +1,23 @@
 # Change Log
 
+## 14.0.0-next-9.53
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.53
+
+## 14.0.0-next-9.52
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.52
+
+## 14.0.0-next-9.51
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.51
+
 ## 14.0.0-next-9.50
 
 ### Patch Changes

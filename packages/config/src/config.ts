@@ -75,6 +75,7 @@ class Config implements AppConfig {
     this.security = objectUtils.mergeConfig(defaultSecurity, config.security);
     this.server = objectUtils.mergeConfig(defaultServerSettings, config.server);
     this.flags = {
+      cachedPackages: config.flags?.cachedPackages ?? false,
       changePassword: config.flags?.changePassword ?? false,
       webLogin: config.flags?.webLogin ?? false,
       createUser: config.flags?.createUser ?? false,

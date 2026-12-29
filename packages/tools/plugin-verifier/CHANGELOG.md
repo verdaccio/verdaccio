@@ -1,5 +1,29 @@
 # @verdaccio/plugin-verifier
 
+## 1.0.0-next-9.49
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.53
+  - @verdaccio/loaders@9.0.0-next-9.53
+  - @verdaccio/logger@9.0.0-next-9.53
+
+## 1.0.0-next-9.48
+
+### Patch Changes
+
+- @verdaccio/core@9.0.0-next-9.52
+  - @verdaccio/loaders@9.0.0-next-9.52
+  - @verdaccio/logger@9.0.0-next-9.52
+
+## 1.0.0-next-9.47
+
+### Patch Changes
+
+- @verdaccio/loaders@9.0.0-next-9.51
+  - @verdaccio/core@9.0.0-next-9.51
+  - @verdaccio/logger@9.0.0-next-9.51
+
 ## 1.0.0-next-9.46
 
 ### Patch Changes

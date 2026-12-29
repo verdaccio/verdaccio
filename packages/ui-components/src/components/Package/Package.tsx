@@ -57,6 +57,7 @@ export interface PackageInterface {
   bugs?: Bugs | string;
   dist?: Dist;
   showDownload?: boolean;
+  badge?: React.ReactNode;
 }
 
 const Package: React.FC<PackageInterface> = ({
@@ -68,6 +69,7 @@ const Package: React.FC<PackageInterface> = ({
   keywords,
   license,
   name: packageName,
+  badge,
   time,
   showDownload = true,
   version,
@@ -199,6 +201,7 @@ const Package: React.FC<PackageInterface> = ({
               {packageName}
             </PackageTitle>
           </WrapperLink>
+          {badge}
         </Grid>
         <GridRightAligned size="auto">
           {renderHomePageLink()}

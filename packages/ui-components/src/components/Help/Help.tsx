@@ -150,7 +150,7 @@ export const HelpGuide: React.FC<{ withWaitStep?: boolean; labelledBy?: string }
         <>
           <Command
             dataTestId="help-login-command"
-            text={t('help.first-step-command-line', { registryUrl })}
+            text={getCLISetRegistry('npm adduser', registryUrl)}
           />
           {isBun && (
             <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
@@ -188,7 +188,7 @@ export const HelpGuide: React.FC<{ withWaitStep?: boolean; labelledBy?: string }
     ) : (
       <Command
         dataTestId="help-publish-command"
-        text={t('help.second-step-command-line', { registryUrl })}
+        text={getCLISetRegistry('npm publish', registryUrl)}
       />
     ),
   });

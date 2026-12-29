@@ -3,9 +3,8 @@ import React, { createContext, use } from 'react';
 import { useSWRConfig } from 'swr';
 
 import { useDataMutation } from '../../api/use-data-mutation';
-import { getConfiguration } from '../../configuration';
+import { getApiBasePath } from '../../configuration';
 import { clearAuth, saveAuth } from '../../store/storage';
-import { stripTrailingSlash } from '../../store/utils';
 import type { LoginBody } from './types';
 import { clearExpiredAuth, getDefaultUserState } from './utils';
 import { APIRoute } from '../../utils/routes';
@@ -24,8 +23,7 @@ export const AuthContext = createContext<Partial<AuthContextProps>>({
   logOutUser: () => {},
 });
 
-const configuration = getConfiguration();
-const basePath = stripTrailingSlash(configuration.base);
+const basePath = getApiBasePath();
 
 const AuthProvider: React.FC<{ children: ReactElement }> = ({ children }) => {
   // lazy initializer: reading storage and decoding the JWT on every render is wasted work

@@ -1,4 +1,4 @@
-export { aesDecrypt, aesEncrypt } from './signature';
+export { aesDecrypt, aesEncrypt, isSealedToken } from './signature';
 export {
   signPayload,
   verifyPayload,

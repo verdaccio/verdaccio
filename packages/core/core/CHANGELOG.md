@@ -1,5 +1,17 @@
 # @verdaccio/core
 
+## 9.0.0-next-9.53
+
+No changes in this release.
+
+## 9.0.0-next-9.52
+
+No changes in this release.
+
+## 9.0.0-next-9.51
+
+No changes in this release.
+
 ## 9.0.0-next-9.50
 
 ### Patch Changes

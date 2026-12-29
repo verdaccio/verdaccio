@@ -560,6 +560,22 @@ describe('basic login', () => {
     }
   );
 
+  test('should report a token failure when registering a user', async () => {
+    const app = await initializeServer('user.yaml');
+    const aesEncrypt = vi.spyOn(Auth.prototype, 'aesEncrypt').mockImplementation(() => {
+      throw new Error('token failure');
+    });
+    try {
+      const response = await supertest(app)
+        .put('/-/user/org.couchdb.user:token_down')
+        .send({ name: 'token_down', password: 'secretPass' })
+        .expect(HTTP_STATUS.INTERNAL_ERROR);
+      expect(response.body.error).toBe(API_ERROR.INTERNAL_SERVER_ERROR);
+    } finally {
+      aesEncrypt.mockRestore();
+    }
+  });
+
   // keep last: security settings leak into later configs of the same process
   test('should reject Basic on the login route when basicLogin is disabled', async () => {
     const app = await initializeServer('user.basic-login-off.yaml');

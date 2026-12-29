@@ -1,5 +1,58 @@
 # @verdaccio/api
 
+## 9.0.0-next-9.53
+
+### Patch Changes
+
+- c6c3c51: Check the `publish` and `unpublish` permissions of a package consistently when it is updated.
+  
+  Removing a version still needs only `unpublish` access. The other updates that npm sends with a package revision, such as `npm owner`, now need `publish` access as well.
+  
+  Nothing changes when the same users have both permissions, as in the default configuration, or when `unpublish` is not configured. If your configuration gives them to different users, check that whoever manages the owners of a package has both. No configuration change is required otherwise.
+- Updated dependencies [c6c3c51]
+  - @verdaccio/store@9.0.0-next-9.53
+  - @verdaccio/config@9.0.0-next-9.53
+  - @verdaccio/core@9.0.0-next-9.53
+  - @verdaccio/auth@9.0.0-next-9.53
+  - @verdaccio/hooks@9.0.0-next-9.53
+  - @verdaccio/middleware@9.0.0-next-9.53
+  - @verdaccio/logger@9.0.0-next-9.53
+
+## 9.0.0-next-9.52
+
+### Patch Changes
+
+- 8830eed: Improve the error handling of the login and signup endpoints.
+  
+  With the experimental `webLogin` flag enabled, a browser login is now accepted only for a login session that is still pending, otherwise the response is `400`. Unexpected failures while logging in or creating a user are now logged and answered with `500`. No configuration change is required.
+- Updated dependencies [d772453]
+- Updated dependencies [92b6878]
+- Updated dependencies [8bd2ecf]
+- Updated dependencies [bb275d7]
+- Updated dependencies [96deea6]
+- Updated dependencies [2024fcb]
+  - @verdaccio/auth@9.0.0-next-9.52
+  - @verdaccio/hooks@9.0.0-next-9.52
+  - @verdaccio/store@9.0.0-next-9.52
+  - @verdaccio/config@9.0.0-next-9.52
+  - @verdaccio/core@9.0.0-next-9.52
+  - @verdaccio/middleware@9.0.0-next-9.52
+  - @verdaccio/logger@9.0.0-next-9.52
+
+## 9.0.0-next-9.51
+
+### Patch Changes
+
+- Updated dependencies [3ea6605]
+- Updated dependencies [8a1eab8]
+  - @verdaccio/config@9.0.0-next-9.51
+  - @verdaccio/middleware@9.0.0-next-9.51
+  - @verdaccio/auth@9.0.0-next-9.51
+  - @verdaccio/hooks@9.0.0-next-9.51
+  - @verdaccio/store@9.0.0-next-9.51
+  - @verdaccio/core@9.0.0-next-9.51
+  - @verdaccio/logger@9.0.0-next-9.51
+
 ## 9.0.0-next-9.50
 
 ### Patch Changes

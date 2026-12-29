@@ -3,8 +3,9 @@
 The web UI is translated by the community on [Crowdin](https://crowdin.com/project/verdaccio).
 
 1. Open the [Verdaccio Crowdin project](https://crowdin.com/project/verdaccio) and sign in (a GitHub account works).
-2. Pick your language and translate the missing strings of `ui.json`. No approval is needed.
-3. Translations ship with the next Verdaccio release; the settings dialog shows each language's progress.
+2. Pick your language and translate the missing strings of `ui.json`. Keep tags (`<0>`), variables (`{{name}}`) and link addresses as they are in English.
+3. A proofreader approves the translation. Strings that are not approved are shown in English.
+4. Approved translations ship with the next Verdaccio release; the settings dialog shows each language's progress.
 
 ### Adding a new language
 

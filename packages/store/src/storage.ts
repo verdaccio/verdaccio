@@ -41,6 +41,7 @@ import Search, { SEARCH_MAX_CANDIDATES } from '@verdaccio/search';
 import type { TarballDetails, TarballMetadata } from '@verdaccio/tarball';
 import type { RequestOptions } from '@verdaccio/url';
 import {
+  TarballLimitError,
   convertDistRemoteToLocalTarballUrls,
   convertDistVersionToLocalTarballsUrl,
   getTarballDetails,
@@ -51,7 +52,6 @@ import type {
   Author,
   Config,
   DistFile,
-  GenericBody,
   Logger,
   Manifest,
   MergeTags,
@@ -65,6 +65,8 @@ import type {
 import type { PublishOptions, UpdateManifestOptions } from '.';
 import { cleanUpReadme, isDeprecatedManifest, tagVersion, tagVersionNext } from '.';
 import { type Filters, applyManifestFilters, loadFilterPlugins } from './filter-pipeline';
+import { CachedPackages, type PackageSummary } from './features/cached-packages';
+import { listedVersion } from './lib/listed-version';
 import { isPublishablePackage } from './lib/publish-utils';
 import {
   type RegistrySigner,
@@ -87,8 +89,10 @@ import {
   normalizeContributors,
   normalizeDistTags,
   normalizePackage,
+  onlyRemovesVersions,
   scopeUpstreamMaintainers,
   updateUpLinkMetadata,
+  findVersionDistFile,
   lookupDistFile,
   uplinkServesUrl,
 } from './lib/storage-utils';
@@ -101,6 +105,8 @@ import type { IGetPackageOptionsNext, OwnerManifestBody } from './type';
 const debug = buildDebug('verdaccio:storage');
 // registry signing keys rotate every few years; refresh hourly
 const REGISTRY_KEYS_TTL = 60 * 60 * 1000;
+// larger tarballs are published without file count and unpacked size
+const MAX_TARBALL_STATS_SIZE_MB = 200;
 
 export interface SignPackageResult {
   signed: string[];
@@ -142,6 +148,8 @@ class Storage {
   private searchService: Search;
   private stageStorage: StageStorage | null = null;
   private tarballMetadata: TarballMetadataService | null = null;
+  private cachedPackages?: CachedPackages;
+
   public constructor(config: Config, logger: Logger) {
     this.config = config;
     this.logger = logger.child({ module: 'storage' });
@@ -386,8 +394,7 @@ class Storage {
     } catch (err) {
       debug('error on get package local metadata %o', err);
     }
-    // dist url should be on local cache metadata; when the bookkeeping
-    // record is missing, the version dist metadata still knows the url
+    // dist url should be on local cache metadata
     const cachedDistFile =
       cachedManifest !== null ? lookupDistFile(cachedManifest, filename) : null;
     if (cachedDistFile !== null && typeof cachedDistFile.url === 'string') {
@@ -396,6 +403,17 @@ class Storage {
       return this.fetchTarballFromDistFile(name, filename, cachedDistFile, cachedManifest, {
         signal,
       });
+    } else if (cachedManifest !== null && findVersionDistFile(cachedManifest, filename) !== null) {
+      debug('dist file record missing for %o, asking the uplinks', filename);
+      const recovered = await this.recoverDistFile(name, filename);
+      if (recovered === null) {
+        throw errorUtils.getNotFound(API_ERROR.NO_SUCH_FILE);
+      }
+      const origin = {
+        ...cachedManifest,
+        _distfiles: { ...cachedManifest._distfiles, [filename]: recovered },
+      };
+      return this.fetchTarballFromDistFile(name, filename, recovered, origin, { signal });
     } else {
       debug('dist file not found, proceed update upstream');
       // the cached manifest does not know the file, ask the uplinks for a newer one
@@ -421,6 +439,36 @@ class Storage {
         signal,
       });
     }
+  }
+
+  /**
+   * Resolve a missing distfile record from the uplinks' own metadata for the package.
+   * Null when no uplink knows the file; throws when one of them could not answer.
+   */
+  private async recoverDistFile(name: string, filename: string): Promise<DistFile | null> {
+    let unavailable = false;
+    for (const uplinkName of getProxiesForPackage(name, this.config.packages)) {
+      try {
+        const [manifest] = await this.uplinks[uplinkName].getRemoteMetadata(name, {});
+        const distFile = findVersionDistFile(manifest, filename);
+        if (distFile !== null && URL.canParse(distFile.url)) {
+          this.updateUplinkToRemoteProtocol(distFile, uplinkName);
+          return distFile;
+        }
+      } catch (err: any) {
+        if (isUplinkUnavailable(err)) {
+          unavailable = true;
+          this.logger.warn(
+            { name, uplink: uplinkName, reason: describeUplinkFailure(err) },
+            'metadata of @{name} unavailable on uplink @{uplink}: @{reason}'
+          );
+        }
+      }
+    }
+    if (unavailable) {
+      throw errorUtils.getServiceUnavailable(API_ERROR.UPLINK_OFFLINE);
+    }
+    return null;
   }
 
   private fetchTarballFromDistFile(
@@ -826,26 +874,24 @@ class Storage {
       debug('get local database %o', pkg);
       const manifest = await this.getPackageLocalMetadata(pkg);
       const [filteredManifest] = await this.applyFilters(manifest);
-      const latest = filteredManifest[DIST_TAGS].latest;
-      if (latest && filteredManifest.versions[latest]) {
-        const version: Version = filteredManifest.versions[latest];
-        const timeList = filteredManifest.time as GenericBody;
-        const time = timeList[latest];
-        // @ts-ignore
-        version.time = time;
-
-        // Add for stars api
-        // @ts-ignore
-        version.users = filteredManifest.users;
-        // Remove readmes for packages list (which might exist with keep_readmes config)
-        version.readme = '';
-
+      const version = listedVersion(filteredManifest);
+      if (version) {
         packages.push(version);
       } else {
         this.logger.warn({ package: pkg }, 'package @{package} does not have a "latest" tag?');
       }
     }
     return packages;
+  }
+
+  /** Returns cached package names before access checks, or an empty list when the feature is disabled. */
+  public async getCachedPackageNames(): Promise<readonly string[]> {
+    return this.cachedPackages?.getNames() ?? [];
+  }
+
+  /** Returns filtered summaries for names the caller has authorized. Disabled registries return an empty list. */
+  public async getCachedPackagesSummaries(names: readonly string[]): Promise<PackageSummary[]> {
+    return this.cachedPackages?.getSummaries(names) ?? [];
   }
 
   public saveToken(token: Token): Promise<any> {
@@ -911,6 +957,9 @@ class Storage {
       debug('local init storage initialized');
       await this.localStorage.getSecret(config);
       debug('local storage secret initialized');
+      if (config.flags?.cachedPackages === true) {
+        this.cachedPackages = new CachedPackages(this.localStorage.getStoragePlugin(), this);
+      }
     } else {
       debug('storage has been already initialized');
     }
@@ -1113,6 +1162,8 @@ class Storage {
       // remove package.json
       debug('remove package.json');
       await storage.deletePackage(STORAGE.PACKAGE_FILE_NAME);
+      // the manifest is gone even when the folder cleanup below fails
+      this.cachedPackages?.forget(pkgName);
       // remove folder
       debug('remove package folder');
       await storage.removePackage(pkgName);
@@ -1486,6 +1537,12 @@ class Storage {
         throw errorUtils.getBadRequest(API_ERROR.UNSUPORTED_REGISTRY_CALL);
       }
     }
+    if (options.checkPublishAccess) {
+      const stored = await this.getPackagelocalByName(options.name);
+      if (stored === null || !onlyRemovesVersions(stored, manifest as Manifest)) {
+        await options.checkPublishAccess();
+      }
+    }
     if (isDeprecation) {
       debug('update manifest deprecate');
       // if the manifest is deprecated, we need to update the package.json
@@ -1745,7 +1802,7 @@ class Storage {
     // 1. after tarball has been successfully uploaded, we update the version
     try {
       const version = versions[versionToPublish];
-      const tarballStats = await this.getTarballStats(version, buffer);
+      const tarballStats = await this.getTarballStats(name, versionToPublish, version, buffer);
       // Older clients such as npm 6 may supply the README only on the root manifest.
       if (typeof version.readme !== 'string' || version.readme.length === 0) {
         version.readme = typeof manifest.readme === 'string' ? manifest.readme : '';
@@ -1979,7 +2036,7 @@ class Storage {
     version: string,
     metadata: Version,
     tag: StringValue,
-    tarballStats: TarballDetails
+    tarballStats: Partial<TarballDetails>
   ): Promise<void> {
     debug(`add version %s package for %s`, version, name);
     await this.updatePackage(name, async (data: Manifest): Promise<Manifest> => {
@@ -2060,6 +2117,7 @@ class Storage {
       try {
         debug('%s add on database', name);
         await this.localStorage.getStoragePlugin().add(name);
+        this.cachedPackages?.forget(name);
         this.logger.debug({ name, version }, 'version @{version} added to database for @{name}');
       } catch (err: any) {
         throw errorUtils.getBadData(err.message);
@@ -2105,6 +2163,7 @@ class Storage {
 
     try {
       await storage.createPackage(name, packageData);
+      this.cachedPackages?.forget(name);
       this.logger.info({ name }, 'created new package @{name}');
       return;
     } catch (err: any) {
@@ -2172,6 +2231,8 @@ class Storage {
       throw errorUtils.getBadData();
     }
     await storage.savePackage(name, this.setDefaultRevision(json));
+    // not awaited: the manifest is saved, and the package stays locked until this returns
+    void this.cachedPackages?.remember(name, json);
   }
 
   /**
@@ -2672,14 +2733,32 @@ class Storage {
     }
   }
 
-  private async getTarballStats(version: Version, buffer: Buffer): Promise<TarballDetails> {
+  private async getTarballStats(
+    name: string,
+    versionToPublish: string,
+    version: Version,
+    buffer: Buffer
+  ): Promise<Partial<TarballDetails>> {
     if (
       version.dist == undefined ||
       version.dist?.fileCount == undefined ||
       version.dist?.unpackedSize == undefined
     ) {
       debug('tarball stats not found, calculating');
-      return await getTarballDetails(buffer);
+      try {
+        return await getTarballDetails(buffer, {
+          maxUnpackedSize: MAX_TARBALL_STATS_SIZE_MB * 1024 * 1024,
+        });
+      } catch (err: any) {
+        if (!(err instanceof TarballLimitError)) {
+          throw err;
+        }
+        this.logger.warn(
+          { name, version: versionToPublish, maxSizeMB: MAX_TARBALL_STATS_SIZE_MB },
+          '@{name}@@{version} unpacks to more than @{maxSizeMB} MB, its file count and unpacked size are omitted'
+        );
+        return {};
+      }
     } else {
       debug('tarball stats found');
       return { fileCount: version.dist.fileCount, unpackedSize: version.dist.unpackedSize };

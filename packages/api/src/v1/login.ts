@@ -119,7 +119,7 @@ export default function (
     LOGIN_API_ENDPOINTS.login_cli_session,
     rateLimit(config?.userRateLimit),
     async function (req: $RequestExtend, res: Response, next: $NextFunctionVer): Promise<void> {
-      const { username, password } = req.body;
+      const { username, password } = req.body ?? {};
       const sessionId = reqUtils.paramToString(req.params.sessionId);
       debug('authenticating login session %o for user %o', sessionId, username);
 
@@ -130,6 +130,25 @@ export default function (
       if (sessionId.length !== 36) {
         debug('sessionId is invalid length: %o', sessionId.length);
         return next(errorUtils.getCode(HTTP_STATUS.BAD_REQUEST, API_ERROR.SESSION_ID_INVALID));
+      }
+
+      try {
+        const sessions = await storage.readTokens({ user: sessionId });
+        const isPending =
+          sessions.length === 1 &&
+          sessions[0].key === WEB_LOGIN_SESSION_ID &&
+          sessions[0].token.length === 0;
+        if (!isPending) {
+          debug('no pending login session %o', sessionId);
+          return next(errorUtils.getCode(HTTP_STATUS.BAD_REQUEST, API_ERROR.SESSION_ID_INVALID));
+        }
+      } catch (error: any) {
+        logger.error({ error: error.message }, 'reading the login session has failed: @{error}');
+        return next(errorUtils.getInternalError(API_ERROR.INTERNAL_SERVER_ERROR));
+      }
+
+      if (typeof username !== 'string' || typeof password !== 'string') {
+        return next(errorUtils.getBadRequest(API_ERROR.USERNAME_PASSWORD_REQUIRED));
       }
 
       auth.authenticate(
@@ -144,29 +163,34 @@ export default function (
             return next(errorUtils.getCode(HTTP_STATUS.UNAUTHORIZED, err.message));
           }
 
-          const remoteUser = createRemoteUser(username, user?.groups || []);
-          const token = await getApiToken(auth, config, remoteUser, password);
+          try {
+            const remoteUser = createRemoteUser(username, user?.groups || []);
+            const token = await getApiToken(auth, config, remoteUser, password);
 
-          if (!token) {
-            return next(errorUtils.getUnauthorized());
+            if (!token) {
+              return next(errorUtils.getUnauthorized());
+            }
+
+            // Replace login session with token (to be picked up by the "done" endpoint)
+            debug('saving token for sessionId %o', sessionId);
+            await storage.deleteToken(sessionId, WEB_LOGIN_SESSION_ID);
+            await storage.saveToken({
+              user: sessionId,
+              token,
+              key: WEB_LOGIN_SESSION_ID,
+              readonly: false,
+              created: new Date().getTime(),
+            });
+
+            const message = authUtils.getAuthenticatedMessage(remoteUser.name ?? '');
+
+            res.status(HTTP_STATUS.CREATED);
+            res.set(HEADERS.CACHE_CONTROL, HEADERS.NO_CACHE);
+            res.json({ ok: message, token });
+          } catch (error: any) {
+            logger.error({ error: error.message }, 'web login has failed: @{error}');
+            return next(errorUtils.getInternalError(API_ERROR.INTERNAL_SERVER_ERROR));
           }
-
-          // Replace login session with token (to be picked up by the "done" endpoint)
-          debug('saving token for sessionId %o', sessionId);
-          await storage.deleteToken(sessionId, WEB_LOGIN_SESSION_ID);
-          await storage.saveToken({
-            user: sessionId,
-            token,
-            key: WEB_LOGIN_SESSION_ID,
-            readonly: false,
-            created: new Date().getTime(),
-          });
-
-          const message = authUtils.getAuthenticatedMessage(remoteUser.name ?? '');
-
-          res.status(HTTP_STATUS.CREATED);
-          res.set(HEADERS.CACHE_CONTROL, HEADERS.NO_CACHE);
-          res.json({ ok: message, token });
         }
       );
     }

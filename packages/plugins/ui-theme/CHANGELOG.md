@@ -1,5 +1,27 @@
 # @verdaccio/ui-theme
 
+## 9.0.0-next-9.53
+
+No changes in this release.
+
+## 9.0.0-next-9.52
+
+### Patch Changes
+
+- 001f24d: Harden how the web UI handles community translations.
+  
+  Translations come from Crowdin, where anyone can contribute. Only translations approved by a proofreader are now bundled with the UI, and each one is checked against its English source before a release: a string whose tags, variables or links differ from the source is left out. Strings that are not approved, or that are left out, are shown in English, so some languages can show more English text than before until their translations are reviewed. The settings dialog keeps showing the progress of each language.
+  
+  The UI also renders translated text more strictly, and the `npm adduser` and `npm publish` commands of the help guide are no longer translatable. No configuration change is required.
+
+## 9.0.0-next-9.51
+
+### Patch Changes
+
+- 8a1eab8: Fix the web UI loading assets, registry data, and tarball downloads from an internal host when a reverse proxy rewrites the Host header.
+  
+  Browser requests now use the origin serving the UI and retain the configured registry path. The registry URL shown to users remains unchanged. Tarball URLs in the package metadata are also built correctly when the public URL includes a path. This fixes the affected 9.x prereleases; no configuration change is required.
+
 ## 9.0.0-next-9.50
 
 ### Patch Changes

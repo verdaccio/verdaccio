@@ -99,6 +99,14 @@ export type RateLimit = {
  */
 export type FlagsConfig = {
   /**
+   * Experimental: lists packages cached from uplinks in the web UI, next to the private ones.
+   * Requires a storage plugin whose `search` also returns cached packages.
+   *
+   * @default false
+   */
+  cachedPackages?: boolean;
+
+  /**
    * Enables user password change functionality.
    *
    * @default false
@@ -202,8 +210,9 @@ export type TemplateUIOptions = {
   uri?: string;
   protocol?: string;
   host?: string;
-  // @deprecated use base instead
+  /** Public path with a trailing slash, for anything the browser requests. */
   basename?: string;
+  /** Absolute registry URL, for display and client configuration. */
   base: string;
   version?: string;
   flags?: FlagsConfig;

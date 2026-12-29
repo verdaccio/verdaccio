@@ -2253,6 +2253,7 @@ describe('storage', () => {
       metadata.versions['1.0.0'].dist.tarball = `http://internal-ssrf.test/SECRET/${filename}`;
       fs.writeFileSync(metadataPath, JSON.stringify(metadata));
 
+      nock('https://registry.npmjs.org').get(`/${pkgName}`).reply(404, {});
       const leak = nock('http://internal-ssrf.test')
         .get(`/SECRET/${filename}`)
         .reply(200, 'should-not-be-fetched');
