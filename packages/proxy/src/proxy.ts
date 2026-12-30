@@ -722,7 +722,10 @@ class ProxyStorage implements IProxy {
     }
 
     if (typeof noProxyList === 'string' && noProxyList.length) {
-      noProxyList = noProxyList.split(',');
+      noProxyList = noProxyList
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
     }
 
     if (Array.isArray(noProxyList)) {

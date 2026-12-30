@@ -197,6 +197,42 @@ describe('Use proxy', () => {
     });
   });
 
+  describe('no_proxy list with spaces around the entries', () => {
+    test.each(['foo, blah', ' foo , blah ', 'foo,\n  .blah\n'])(
+      'should disable proxy if %j matches the domain',
+      (no_proxy) => {
+        const x = getProxyInstance(
+          'http://blah.blah',
+          { http_proxy: 'http://fake.verdaccio.org' },
+          { no_proxy }
+        );
+
+        expect(x.proxy).toEqual(undefined);
+      }
+    );
+
+    test('should keep proxy if no entry matches the domain', () => {
+      const x = getProxyInstance(
+        'http://blah.blah',
+        { http_proxy: 'http://fake.verdaccio.org' },
+        { no_proxy: 'foo, bar, ' }
+      );
+
+      expect(x.proxy).toEqual('http://fake.verdaccio.org');
+    });
+
+    test.each(['foo,', 'foo, '])('should ignore the empty entry in %j', (no_proxy) => {
+      // a host name with a trailing dot must not match an empty entry
+      const x = getProxyInstance(
+        'http://blah.blah.',
+        { http_proxy: 'http://fake.verdaccio.org' },
+        { no_proxy }
+      );
+
+      expect(x.proxy).toEqual('http://fake.verdaccio.org');
+    });
+  });
+
   describe('no_proxy with ports', () => {
     test('no_proxy - hostport', () => {
       let x = getProxyInstance(
