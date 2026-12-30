@@ -1,4 +1,4 @@
 export { Auth } from './auth';
-export * from './tfa-store';
+export * from './features/tfa';
 export * from './utils';
 export * from './types';

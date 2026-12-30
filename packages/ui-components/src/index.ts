@@ -45,8 +45,8 @@ export { default as Home } from './sections/Home';
 export { default as Footer } from './sections/Footer';
 export { default as Login } from './sections/Security/Login';
 export { default as Success } from './sections/Security/Success';
-export { default as AddUser } from './sections/Security/AddUser';
-export { default as ChangePassword } from './sections/Security/ChangePassword';
+export { default as AddUser } from './features/create-user/AddUser';
+export { default as ChangePassword } from './features/change-password/ChangePassword';
 
 // layout
 export { VersionLayout } from './layouts/Version';

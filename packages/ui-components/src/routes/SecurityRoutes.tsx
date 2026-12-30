@@ -2,7 +2,9 @@ import React from 'react';
 import { Outlet, Route as RouterRoute, Routes } from 'react-router';
 
 import NotFound from '../components/NotFound';
-import { AddUser, ChangePassword, Login, Success } from '../sections/Security';
+import ChangePassword from '../features/change-password/ChangePassword';
+import AddUser from '../features/create-user/AddUser';
+import { Login, Success } from '../sections/Security';
 import { Route } from '../utils';
 
 const Layout: React.FC = () => <Outlet />;

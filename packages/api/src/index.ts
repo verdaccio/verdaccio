@@ -18,21 +18,19 @@ import {
 import type { Storage } from '@verdaccio/store';
 import type { Config, Logger } from '@verdaccio/types';
 
-import { TfaStore } from '@verdaccio/auth';
-
 import distTags from './dist-tags';
+import signatures from './features/signatures';
+import stage from './features/stage';
+import { setupTwoFactor } from './features/tfa';
+import webLogin from './features/web-login';
 import pkg from './package';
 import packageVersionStatus from './package-version-status';
 import ping from './ping';
 import publish from './publish';
-import { assertTokenStoreSupport, requireOtp } from './require-otp';
 import search from './search';
-import stage from './stage';
 import user from './user';
-import login from './v1/login';
 import profile from './v1/profile';
 import v1Search from './v1/search';
-import signatures from './v1/signatures';
 import token from './v1/token';
 import whoami from './whoami';
 
@@ -71,22 +69,7 @@ export default function (config: Config, auth: Auth, storage: Storage, logger: L
     return apiJwtMiddleware(req, res, next);
   });
 
-  // built once: without the flag nothing must reach the token store
-  let tfaStore: TfaStore | undefined;
-  if (config.flags?.tfa) {
-    // refuse to start rather than answer 503 on every write later
-    assertTokenStoreSupport(storage, logger);
-    tfaStore = new TfaStore(storage, config.secret, logger);
-  }
-  const otpForAuth = requireOtp({ tfaStore, scope: 'auth', logger });
-  // at login there is no authenticated user yet: the name is in the body
-  const otpForLogin = requireOtp({
-    tfaStore,
-    scope: 'auth',
-    logger,
-    getUsername: (req) => (typeof req.body?.name === 'string' ? req.body.name : undefined),
-  });
-  const otpForWrites = requireOtp({ tfaStore, scope: 'write', logger });
+  const twoFactor = setupTwoFactor(auth, config, storage, logger);
 
   app.use(enforceGeneratedTokenMetadata(storage, logger));
   app.use(antiLoop(config));
@@ -95,26 +78,26 @@ export default function (config: Config, auth: Auth, storage: Storage, logger: L
   app.use(encodeScopePackage);
   // for "npm whoami"
   whoami(app);
-  profile(app, auth, config, storage, logger, otpForAuth);
+  profile(app, auth, config, twoFactor);
   search(app, logger);
-  user(app, auth, config, logger, otpForLogin);
-  distTags(app, auth, storage, logger, otpForWrites);
-  publish(app, auth, storage, config, logger, otpForWrites);
+  user(app, auth, config, logger, twoFactor.otpForLogin);
+  distTags(app, auth, storage, logger, twoFactor.otpForWrites);
+  publish(app, auth, storage, config, logger, twoFactor.otpForWrites);
   ping(app);
   v1Search(app, auth, storage, config, logger);
-  token(app, auth, storage, config, logger, otpForAuth);
+  token(app, auth, storage, config, logger, twoFactor.otpForAuth);
   if (config.flags?.signatures) {
     signatures(app, auth, storage, logger);
   }
   // must stay before pkg(): its '/:package{/:version}' route would otherwise
   // swallow GET /-/stage
   if (config.flags?.stage) {
-    stage(app, auth, storage, config, logger, otpForWrites);
+    stage(app, auth, storage, config, logger, twoFactor.otpForWrites);
   }
   packageVersionStatus(app, auth, storage);
   pkg(app, auth, storage, logger);
   if (config.flags?.webLogin) {
-    login(app, auth, storage, config, logger);
+    webLogin(app, auth, storage, config, logger);
   }
   return app;
 }

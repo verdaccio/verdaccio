@@ -13,6 +13,7 @@ import {
 import type { Storage } from '@verdaccio/store';
 import type { Config, Manifest } from '@verdaccio/types';
 
+import { getTarballReadme } from '../features/tarball-metadata';
 import { isVersionValid, resolveVersion } from '../web-utils';
 import { scopedPackageAccess } from './scoped-access';
 
@@ -50,26 +51,6 @@ const getReadmeFromManifest = (manifest: Manifest, v?: any): string | undefined 
   }
   debug('readme: %o %o', v, id);
   return readme;
-};
-
-// Experimental (`flags.tarballMetadata`): when the manifest has no README for the version,
-// read it from that version's tarball before falling back to the latest or root README.
-const getTarballReadme = async (
-  storage: Storage,
-  config: Config,
-  manifest: Manifest,
-  requestedVersion?: string
-): Promise<string | undefined> => {
-  const version = requestedVersion ?? manifest[DIST_TAGS]?.latest;
-  if (!config.flags?.tarballMetadata || !version || !isVersionValid(manifest, version)) {
-    return undefined;
-  }
-  const isLatest = version === manifest[DIST_TAGS]?.latest;
-  const ownReadme = manifest.versions[version].readme || (isLatest ? manifest.readme : undefined);
-  if (ownReadme) {
-    return ownReadme;
-  }
-  return storage.getTarballReadme(manifest.name, manifest.versions[version]);
 };
 
 function addReadmeWebApi(storage: Storage, auth: Auth, config: Config): Router {
