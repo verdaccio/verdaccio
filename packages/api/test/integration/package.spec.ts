@@ -453,6 +453,24 @@ describe('package', () => {
       expect(Buffer.from(tarballResponse.body).toString('utf8')).toBeDefined();
     });
 
+    test('should return the full manifest when it has the higher accept quality', async () => {
+      await publishVersion(app, 'foo-full-quality', '1.0.0');
+      await supertest(app)
+        .get('/foo-full-quality')
+        .set(HEADERS.ACCEPT, `${Storage.ABBREVIATED_HEADER}; q=0.5, application/json`)
+        .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_CHARSET)
+        .expect(HTTP_STATUS.OK);
+    });
+
+    test('should return the abbreviated manifest for the npm weighted accept header', async () => {
+      await publishVersion(app, 'foo-abbreviated-quality', '1.0.0');
+      await supertest(app)
+        .get('/foo-abbreviated-quality')
+        .set(HEADERS.ACCEPT, `${Storage.ABBREVIATED_HEADER}; q=1.0, application/json; q=0.8, */*`)
+        .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_INSTALL_CHARSET)
+        .expect(HTTP_STATUS.OK);
+    });
+
     test.each([
       ['foo-abbreviated', 'foo-abbreviated'],
       ['@scope/foo-abbreviated', '@scope/foo-abbreviated'],
