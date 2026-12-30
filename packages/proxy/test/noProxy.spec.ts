@@ -220,6 +220,17 @@ describe('Use proxy', () => {
 
       expect(x.proxy).toEqual('http://fake.verdaccio.org');
     });
+
+    test.each(['foo,', 'foo, '])('should ignore the empty entry in %j', (no_proxy) => {
+      // a host name with a trailing dot must not match an empty entry
+      const x = getProxyInstance(
+        'http://blah.blah.',
+        { http_proxy: 'http://fake.verdaccio.org' },
+        { no_proxy }
+      );
+
+      expect(x.proxy).toEqual('http://fake.verdaccio.org');
+    });
   });
 
   describe('no_proxy with ports', () => {
