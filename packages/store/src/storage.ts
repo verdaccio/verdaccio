@@ -2040,6 +2040,11 @@ class Storage {
   ): Promise<void> {
     debug(`add version %s package for %s`, version, name);
     await this.updatePackage(name, async (data: Manifest): Promise<Manifest> => {
+      // another publish may have added it since the check made before the package was locked
+      if (data.versions[version] != null) {
+        debug('%s version %s was added by another publish', name, version);
+        throw errorUtils.getConflict();
+      }
       // keep latest readme in manifest (on root level)
       data.readme = metadata.readme;
       debug('%s readme mutated', name);
