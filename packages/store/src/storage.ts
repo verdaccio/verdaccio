@@ -2398,6 +2398,7 @@ class Storage {
   ): Promise<{ manifest: Manifest | null; failures: UplinkFailure[]; hasUplinks: boolean }> {
     let found = localManifest !== null;
     let syncManifest: Manifest | null = null;
+    let cacheChanged = false;
     let upLinks: string[] = [];
     const hasToLookIntoUplinks = options.uplinksLook ?? true;
     debug('is sync uplink enabled %o', hasToLookIntoUplinks);
@@ -2420,17 +2421,17 @@ class Storage {
       try {
         const tempManifest =
           localManifest == null ? generatePackageTemplate(name) : { ...localManifest };
-        syncManifest = await this.mergeCacheRemoteMetadata(
+        const { manifest, refreshed } = await this.mergeCacheRemoteMetadata(
           this.uplinks[uplink],
           tempManifest,
           options
         );
+        syncManifest = manifest;
+        cacheChanged ||= refreshed;
         debug('syncing on uplink %o', syncManifest.name);
-        if (syncManifest != null) {
-          found = true;
-          syncedUplinkName = uplink;
-          break;
-        }
+        found = true;
+        syncedUplinkName = uplink;
+        break;
       } catch (err: any) {
         const uplinkName = uplink;
         const upLinkMeta = localManifest?._uplinks?.[uplinkName];
@@ -2444,6 +2445,7 @@ class Storage {
         ) {
           syncManifest = updateUpLinkMetadata(uplinkName, localManifest, etag);
           localManifest = syncManifest;
+          cacheChanged = true;
           found = true;
           syncedUplinkName = uplinkName;
           continue;
@@ -2456,8 +2458,9 @@ class Storage {
     }
 
     if (found && syncManifest !== null) {
-      // updates the local cache manifest with fresh data
-      const manifest = await this.updateVersionsNext(name, syncManifest, syncedUplinkName);
+      const manifest = cacheChanged
+        ? await this.updateVersionsNext(name, syncManifest, syncedUplinkName)
+        : syncManifest;
       return { manifest, failures, hasUplinks: true };
     }
     return { manifest: found ? localManifest : null, failures, hasUplinks: true };
@@ -2473,13 +2476,13 @@ class Storage {
    * @param uplink uplink instance
    * @param cachedManifest the local cached manifest
    * @param options options
-   * @returns Returns a promise that resolves with the merged manifest.
+   * @returns The manifest and whether it was refreshed from the uplink.
    */
   private async mergeCacheRemoteMetadata(
     uplink: IProxy,
     cachedManifest: Manifest,
     options: Partial<ISyncUplinksOptions>
-  ): Promise<Manifest> {
+  ): Promise<{ manifest: Manifest; refreshed: boolean }> {
     // we store which uplink is updating the manifest
     const upLinkMeta = cachedManifest._uplinks[uplink.uplinkName];
     let _cacheManifest = { ...cachedManifest };
@@ -2490,7 +2493,7 @@ class Storage {
       // we check the uplink cache is fresh
       if (fetched && Date.now() - fetched < uplink.maxage) {
         debug('returning cached manifest for %o', uplink.uplinkName);
-        return cachedManifest;
+        return { manifest: cachedManifest, refreshed: false };
       }
     }
 
@@ -2531,7 +2534,7 @@ class Storage {
           uplink.uplinkName
         );
       }
-      return _cacheManifest;
+      return { manifest: _cacheManifest, refreshed: true };
     } catch (err: any) {
       this.logger.error({ err }, 'package.json merge has failed @{!err?.message}\n@{err.stack}');
       throw err;

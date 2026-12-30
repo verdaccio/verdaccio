@@ -4,7 +4,7 @@ import { pseudoRandomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeAll, describe, expect, test } from 'vitest';
+import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 
 import { Config, getDefaultConfig } from '@verdaccio/config';
 import { DIST_TAGS, HTTP_STATUS } from '@verdaccio/core';
@@ -100,6 +100,31 @@ function countingUplink(host: string, name: string, status: number, body?: any) 
 
 describe('uplink metadata revalidation (304)', () => {
   describe('single uplink', () => {
+    test('reuses fresh metadata without rereading or contacting the uplink', async () => {
+      const name = 'foo';
+      const { storage, storagePath } = await createStorage('syncSingleUplinksMetadata.yaml');
+      const cached = await seedExpiredCache(
+        storage,
+        storagePath,
+        name,
+        generateRemotePackageMetadata(name, '1.0.0') as Manifest
+      );
+      cached._uplinks.ver.fetched = Date.now();
+      writeManifest(storagePath, name, cached);
+      const merge = vi.spyOn(storage, 'updateVersionsNext');
+      const uplink = countingUplink(UPLINK, name, 500);
+
+      const [manifest, errors] = await storage.syncUplinksMetadata(name, cached, {
+        retry: { limit: 0 },
+      });
+
+      expect(manifest).toEqual(cached);
+      expect(errors).toEqual([]);
+      expect(uplink.hits).toBe(0);
+      expect(merge).not.toHaveBeenCalled();
+      expect(readManifest(storagePath, name)).toEqual(cached);
+    });
+
     test('refreshes the cached timestamp without touching the manifest', async () => {
       const name = 'foo';
       const { storage, storagePath } = await createStorage('syncSingleUplinksMetadata.yaml');
@@ -297,6 +322,33 @@ describe('uplink metadata revalidation (304)', () => {
       expect(after.versions['1.0.0']).toBeDefined();
       expect(after._uplinks.ver.fetched).toBeGreaterThan(before._uplinks.ver.fetched);
       expect(after._uplinks.npmjs).toBeDefined();
+    });
+
+    test('persists a 304 when the next uplink has fresh metadata', async () => {
+      const { storage, storagePath } = await createStorage('syncMultipleUplinksMetadata.yaml');
+      const before = await seedExpiredCache(
+        storage,
+        storagePath,
+        name,
+        generateRemotePackageMetadata(name, '1.0.0') as Manifest,
+        { ver: 'etag-ver', npmjs: 'etag-npm' }
+      );
+      before._uplinks.npmjs.fetched = Date.now();
+      writeManifest(storagePath, name, before);
+      const revalidation = nock(UPLINK)
+        .get(`/${name}`)
+        .matchHeader('if-none-match', 'etag-ver')
+        .reply(304);
+      const fresh = countingUplink(NPMJS, name, 500);
+
+      const [manifest] = await storage.syncUplinksMetadata(name, before, { retry: { limit: 0 } });
+
+      const after = readManifest(storagePath, name);
+      expect(revalidation.isDone()).toBe(true);
+      expect(fresh.hits).toBe(0);
+      expect(after._uplinks.ver.fetched).toBeGreaterThan(before._uplinks.ver.fetched);
+      expect(manifest?._uplinks.ver).toEqual(after._uplinks.ver);
+      expect(after._uplinks.npmjs).toEqual(before._uplinks.npmjs);
     });
 
     test('refreshes every uplink that replies 304', async () => {
