@@ -808,6 +808,7 @@ class Storage {
       }
     }
     debug('uplinks found for %o: %o', name, upLinks.length);
+    const getUnchangedManifest = this.localStorage.trackStoredManifest(name, packageInfo);
 
     async.map(
       upLinks,
@@ -920,7 +921,11 @@ class Storage {
 
         try {
           const packageJsonLocal = needsUpdate
-            ? await self.localStorage.updateVersionsAsync(name, packageInfo)
+            ? await self.localStorage.updateVersionsAsync(
+                name,
+                packageInfo,
+                await getUnchangedManifest()
+              )
             : packageInfo;
           const { filteredPackage, filterErrors } = await self._applyFilters(packageJsonLocal);
           callback(null, filteredPackage, _.concat(upLinksErrors, filterErrors));
