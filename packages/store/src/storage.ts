@@ -2670,6 +2670,14 @@ class Storage {
             }
           }
         }
+      } else if (
+        remoteManifest.versions[versionId].deprecated &&
+        remoteManifest.versions[versionId].deprecated !==
+          cacheManifest.versions[versionId].deprecated
+      ) {
+        cacheManifest.versions[versionId].deprecated =
+          remoteManifest.versions[versionId].deprecated;
+        change = true;
       }
     }
     if (newVersions > 0) {
