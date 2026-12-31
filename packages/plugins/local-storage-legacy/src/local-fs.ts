@@ -185,6 +185,22 @@ export default class LocalFS {
     );
   }
 
+  /**
+   * Identify the stored manifest without reading it. Every write renames a new
+   * file into place, so the inode, size or modification time changes.
+   */
+  public async getPackageFingerprint(name: string): Promise<string | undefined> {
+    try {
+      const { ino, size, mtimeNs } = await fs.promises.stat(this._getStorage(pkgFileName), {
+        bigint: true,
+      });
+      return `${ino}-${size}-${mtimeNs}`;
+    } catch (err: any) {
+      debug('no fingerprint for %o: %o', name, err?.code);
+      return undefined;
+    }
+  }
+
   public writeTarball(name: string): IUploadTarball {
     const uploadStream = new UploadTarball({});
     debug('write a tarball for a package %o', name);

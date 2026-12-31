@@ -48,6 +48,32 @@ describe('Local FS test', () => {
     });
   });
 
+  describe('getPackageFingerprint() group', () => {
+    const save = (localFs: LocalDriver) =>
+      new Promise<void>((resolve, reject) => {
+        localFs.savePackage('fingerprint', pkg as unknown as Package, (err) =>
+          err ? reject(err) : resolve()
+        );
+      });
+
+    test('is stable until the manifest is written again', async () => {
+      const localFs = new LocalDriver(path.join(localTempStorage, 'fingerprint'), logger);
+      await save(localFs);
+      const first = await localFs.getPackageFingerprint('fingerprint');
+
+      expect(first).toEqual(expect.any(String));
+      expect(await localFs.getPackageFingerprint('fingerprint')).toEqual(first);
+
+      await save(localFs);
+      expect(await localFs.getPackageFingerprint('fingerprint')).not.toEqual(first);
+    });
+
+    test('is undefined when there is no manifest', async () => {
+      const localFs = new LocalDriver(path.join(localTempStorage, 'missing'), logger);
+      expect(await localFs.getPackageFingerprint('missing')).toBeUndefined();
+    });
+  });
+
   describe('readPackage() group', () => {
     test('readPackage() success', () => {
       return new Promise<void>((resolve) => {
