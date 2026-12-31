@@ -631,7 +631,9 @@ class Auth implements IAuthMiddleware, TokenEncryption, pluginUtils.IBasicAuth {
           debug('generating anonymous user');
           if (isPreviousFormat) {
             this.logAuthBackendError(err);
-            return next(errorUtils.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));
+            if (!authUtils.isBearerLoginRequest(req)) {
+              return next(errorUtils.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));
+            }
           }
           next(err || errorUtils.getUnauthorized(API_ERROR.BAD_USERNAME_PASSWORD));
         }

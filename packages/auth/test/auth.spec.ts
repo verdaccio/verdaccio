@@ -33,6 +33,9 @@ beforeAll(async () => {
 const buildToken = authUtils.buildToken;
 // valid 32-character secret for AES-256 encryption tests
 const TEST_SECRET = 'b2df428b9929d3ace7c598bbf4e496b2';
+// 'juan:password' encrypted with TEST_SECRET in the previous AES token format.
+const PREVIOUS_FORMAT_TOKEN =
+  'NjEwOTYyMTA5MTBmMjY2ZWQyZWU3OWIxYzRlZjRkZjQ6OWNiMjViYWZiZThlY2NiMDdiOTIwYTIwZDA=';
 
 // to avoid flaky test generate same random key
 vi.mock('@verdaccio/core', async (importOriginal) => {
@@ -902,15 +905,21 @@ describe('AuthTest', () => {
           expect(res.body.user.groups).toEqual(anonymousGroups);
         });
 
-        test('should still report auth backend errors', async () => {
-          const auth = await createAuth(authPluginFailureConf);
-          const token = auth.aesEncrypt('juan:password') as string;
-          const app = await getServer(auth);
-          return supertest(app)
-            .put(loginUrl)
-            .set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token))
-            .expect(HTTP_STATUS.INTERNAL_ERROR);
-        });
+        test.each(['current', 'previous'])(
+          'should report auth backend errors for %s-format AES tokens',
+          async (format) => {
+            const auth = await createAuth(authPluginFailureConf);
+            const token =
+              format === 'previous'
+                ? PREVIOUS_FORMAT_TOKEN
+                : (auth.aesEncrypt('juan:password') as string);
+            const app = await getServer(auth);
+            return supertest(app)
+              .get(`${loginUrl}?write=true`)
+              .set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token))
+              .expect(HTTP_STATUS.INTERNAL_ERROR);
+          }
+        );
 
         test('should still reject an invalid token on other routes', async () => {
           const app = await getServer(await createAuth());
