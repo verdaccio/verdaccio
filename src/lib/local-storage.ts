@@ -47,6 +47,8 @@ class LocalStorage {
   public config: Config;
   public storagePlugin: StoragePlugin;
   public logger: Logger;
+  /** Fingerprint of the stored file each manifest was read from. */
+  private readonly fingerprints = new WeakMap<Manifest, string>();
 
   public constructor(config: Config, logger: Logger, localStorage: StoragePlugin) {
     this.logger = logger;
@@ -129,9 +131,18 @@ class LocalStorage {
    * @param {*} name
    * @param {*} packageInfo
    * @param {*} callback
+   * @param {*} storedManifest the stored manifest, when known to be current; read otherwise
    */
-  public updateVersions(name: string, packageInfo: Manifest, callback: Callback): void {
-    this._readCreatePackage(name, (err, packageLocalJson): void => {
+  public updateVersions(
+    name: string,
+    packageInfo: Manifest,
+    callback: Callback,
+    storedManifest?: Manifest
+  ): void {
+    const readManifest = (cb: Callback): void =>
+      storedManifest ? cb(null, storedManifest) : this._readCreatePackage(name, cb);
+
+    readManifest((err, packageLocalJson): void => {
       if (err) {
         return callback(err);
       }
@@ -678,15 +689,52 @@ class LocalStorage {
     });
   }
 
-  public updateVersionsAsync(name: string, packageInfo: Manifest): Promise<Manifest> {
+  public updateVersionsAsync(
+    name: string,
+    packageInfo: Manifest,
+    storedManifest?: Manifest
+  ): Promise<Manifest> {
     return new Promise<Manifest>((resolve, reject) => {
-      this.updateVersions(name, packageInfo, (err: any, result: Manifest) => {
-        if (err) {
-          return reject(err);
-        }
-        resolve(result);
-      });
+      this.updateVersions(
+        name,
+        packageInfo,
+        (err: any, result: Manifest) => {
+          if (err) {
+            return reject(err);
+          }
+          resolve(result);
+        },
+        storedManifest
+      );
     });
+  }
+
+  /**
+   * Remembers a manifest before the uplinks are merged into it. The returned function gives it
+   * back, or undefined when the stored one may have changed and must be read again.
+   */
+  public trackStoredManifest(
+    name: string,
+    manifest: Manifest | null
+  ): () => Promise<Manifest | undefined> {
+    const fingerprint = _.isNil(manifest) ? undefined : this.fingerprints.get(manifest);
+    if (_.isNil(manifest) || fingerprint === undefined) {
+      return async () => undefined;
+    }
+    // the merge writes to these objects, copies keep the stored values apart
+    const stored: Manifest = {
+      ...manifest,
+      versions: { ...manifest.versions },
+      time: { ...manifest.time },
+      [DIST_TAGS]: { ...manifest[DIST_TAGS] },
+      _uplinks: _.mapValues(manifest._uplinks, (uplink) => ({ ...uplink })),
+    };
+    return async () => {
+      const unchanged =
+        (await this._getLocalStorage(name)?.getPackageFingerprint?.(name)) === fingerprint;
+      debug('stored manifest of %o unchanged: %o', name, unchanged);
+      return unchanged ? stored : undefined;
+    };
   }
 
   /**
@@ -750,16 +798,28 @@ class LocalStorage {
    * @param {Function} callback
    */
   private _readPackage(name: string, storage: any, callback: Callback): void {
-    storage.readPackage(name, (err, result): void => {
-      if (err) {
-        if (err.code === STORAGE.NO_SUCH_FILE_ERROR || err.code === HTTP_STATUS.NOT_FOUND) {
-          return callback(ErrorCode.getNotFound());
+    const read = (fingerprint?: string): void => {
+      storage.readPackage(name, (err, result): void => {
+        if (err) {
+          if (err.code === STORAGE.NO_SUCH_FILE_ERROR || err.code === HTTP_STATUS.NOT_FOUND) {
+            return callback(ErrorCode.getNotFound());
+          }
+          return callback(this._internalError(err, STORAGE.PACKAGE_FILE_NAME, 'error reading'));
         }
-        return callback(this._internalError(err, STORAGE.PACKAGE_FILE_NAME, 'error reading'));
-      }
 
-      callback(err, normalizePackage(result));
-    });
+        const manifest = normalizePackage(result);
+        if (fingerprint !== undefined) {
+          this.fingerprints.set(manifest, fingerprint);
+        }
+        callback(err, manifest);
+      });
+    };
+
+    if (typeof storage.getPackageFingerprint !== 'function') {
+      return read();
+    }
+    // taken before reading, a write in between must look like a change
+    storage.getPackageFingerprint(name).then(read, () => read());
   }
 
   /**
