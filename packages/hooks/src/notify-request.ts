@@ -61,7 +61,13 @@ export async function notifyRequest(url: string, options: FetchOptions): Promise
       const urlObj = new URL(url);
       const params = new URLSearchParams(options.body);
       params.set('body', options.body);
-      urlObj.search = params.toString();
+      // keep the query of the endpoint (e.g. an auth token), the content wins on a clash
+      for (const name of new Set(params.keys())) {
+        urlObj.searchParams.delete(name);
+      }
+      for (const [name, value] of params) {
+        urlObj.searchParams.append(name, value);
+      }
       finalUrl = urlObj.toString();
       debug('final url with search params %o', finalUrl);
     } else if (options.body !== undefined) {

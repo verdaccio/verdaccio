@@ -198,6 +198,41 @@ describe('Notifications', () => {
     expect(notificationResponse).toEqual([true]);
   });
 
+  test('when sending a GET notification keeps the query of the endpoint', async () => {
+    let query: Record<string, unknown> = {};
+    nock(domain)
+      .get('/foo')
+      .query((actualQueryObject) => {
+        query = actualQueryObject;
+        return true;
+      })
+      .reply(200);
+
+    const notificationResponse = await notify(
+      generatePackageMetadata('bar', '1.0.0'),
+      {
+        // @ts-expect-error notify expects Config but we are testing partial config
+        notify: {
+          method: 'GET',
+          endpoint: `${domain}/foo?auth_token=a%2Bb%3D&room=1&room=2&text=default`,
+          content: 'text={{ name }}&tag=x&tag=y',
+        },
+      },
+      createRemoteUser('foo', []),
+      'bar'
+    );
+
+    expect(notificationResponse).toEqual([true]);
+    // the content replaces a parameter that is also in the endpoint
+    expect(query).toEqual({
+      auth_token: 'a+b=',
+      room: ['1', '2'],
+      text: 'bar',
+      tag: ['x', 'y'],
+      body: 'text=bar&tag=x&tag=y',
+    });
+  });
+
   test('when single notification is invalid, returns false', async () => {
     const invalidNotificationConfig = {
       notify: {
