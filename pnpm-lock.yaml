@@ -891,8 +891,8 @@ importers:
         specifier: 8.7.1
         version: 8.7.1(express@5.3.0(supports-color@5.5.0))(supports-color@5.5.0)
       lru-cache:
-        specifier: 11.6.4
-        version: 11.6.4
+        specifier: 11.6.8
+        version: 11.6.8
     devDependencies:
       '@verdaccio/logger':
         specifier: workspace:9.0.0-next-9.53
@@ -1432,8 +1432,8 @@ importers:
         specifier: 4.4.3
         version: 4.4.3(supports-color@5.5.0)
       lru-cache:
-        specifier: 11.6.4
-        version: 11.6.4
+        specifier: 11.6.8
+        version: 11.6.8
       semver:
         specifier: 7.8.6
         version: 7.8.6
@@ -4933,8 +4933,8 @@ packages:
     resolution: {integrity: sha512-wI9Nui/L8VfADa/cr/7NQruaASk1k23/Uh1khQ02BCVYiiy8F4AhOGnQzJy3Fl/c44GnYSbZHv8g7EcG3kJ1Qg==}
     engines: {node: '>=20'}
 
-  lru-cache@11.6.4:
-    resolution: {integrity: sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==}
+  lru-cache@11.6.8:
+    resolution: {integrity: sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==}
     engines: {node: 20 || >=22}
 
   lunr@2.3.9:
@@ -9016,7 +9016,7 @@ snapshots:
       decimal.js: 10.6.0
       html-encoding-sniffer: 7.0.0(@noble/hashes@2.4.0)
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.6.4
+      lru-cache: 11.6.8
       parse5: 8.1.1
       parse5-parser-stream: 8.1.1
       saxes: 6.0.0
@@ -9203,7 +9203,7 @@ snapshots:
 
   lowercase-keys@4.0.1: {}
 
-  lru-cache@11.6.4: {}
+  lru-cache@11.6.8: {}
 
   lunr@2.3.9: {}
 
@@ -9597,7 +9597,7 @@ snapshots:
 
   path-scurry@2.0.2:
     dependencies:
-      lru-cache: 11.6.4
+      lru-cache: 11.6.8
       minipass: 7.1.3
 
   path-to-regexp@8.3.0: {}
