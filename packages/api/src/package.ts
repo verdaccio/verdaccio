@@ -2,7 +2,7 @@ import buildDebug from 'debug';
 import type { Router } from 'express';
 
 import type { Auth } from '@verdaccio/auth';
-import { HEADERS, HEADER_TYPE, reqUtils, stringUtils } from '@verdaccio/core';
+import { HEADERS, HEADER_TYPE, reqUtils } from '@verdaccio/core';
 import { PACKAGE_API_ENDPOINTS, allow, getRequestOptions } from '@verdaccio/middleware';
 import { Storage } from '@verdaccio/store';
 import type { Logger } from '@verdaccio/types';
@@ -29,8 +29,11 @@ export default function (route: Router, auth: Auth, storage: Storage, logger: Lo
       const name = reqUtils.paramToString(req.params.package);
       const version = reqUtils.paramToString(req.params.version) || undefined;
       debug('get package by version: %o %o', name, version);
-      const abbreviated =
-        stringUtils.getByQualityPriorityValue(req.get('Accept')) === Storage.ABBREVIATED_HEADER;
+      // negotiate on media type and q only: other parameters (e.g. charset) must not prevent a match
+      const accept = req.get('Accept')?.replace(/;(?!\s*q=)(?:"(?:[^"\\]|\\.)*"|[^;,"])*/gi, '');
+      const negotiation: typeof req = Object.create(req, { headers: { value: { accept } } });
+      const preferredType = negotiation.accepts([HEADERS.JSON, Storage.ABBREVIATED_HEADER]);
+      const abbreviated = preferredType === Storage.ABBREVIATED_HEADER;
       debug('abbreviated: %o', abbreviated);
 
       const requestOptions = getRequestOptions(req);

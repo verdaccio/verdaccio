@@ -453,6 +453,48 @@ describe('package', () => {
       expect(Buffer.from(tarballResponse.body).toString('utf8')).toBeDefined();
     });
 
+    test('should return the full manifest when it has the higher accept quality', async () => {
+      await publishVersion(app, 'foo-full-quality', '1.0.0');
+      await supertest(app)
+        .get('/foo-full-quality')
+        .set(HEADERS.ACCEPT, `${Storage.ABBREVIATED_HEADER}; q=0.5, application/json`)
+        .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_CHARSET)
+        .expect(HTTP_STATUS.OK);
+    });
+
+    test('should return the abbreviated manifest for the npm weighted accept header', async () => {
+      await publishVersion(app, 'foo-abbreviated-quality', '1.0.0');
+      await supertest(app)
+        .get('/foo-abbreviated-quality')
+        .set(HEADERS.ACCEPT, `${Storage.ABBREVIATED_HEADER}; q=1.0, application/json; q=0.8, */*`)
+        .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_INSTALL_CHARSET)
+        .expect(HTTP_STATUS.OK);
+    });
+
+    test('should ignore delimiters inside quoted accept parameters', async () => {
+      await publishVersion(app, 'foo-quoted-parameter', '1.0.0');
+      await supertest(app)
+        .get('/foo-quoted-parameter')
+        .set(
+          HEADERS.ACCEPT,
+          `${Storage.ABBREVIATED_HEADER}; foo="a,b"; q=0.1, application/json; q=0.9`
+        )
+        .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_CHARSET)
+        .expect(HTTP_STATUS.OK);
+    });
+
+    test.each(['charset=utf-8', 'charset=UTF-8', 'charset=utf8', 'foo=bar', 'foo="x;q=0.0"'])(
+      'should return the abbreviated manifest when the accept header includes %s',
+      async (parameter) => {
+        await publishVersion(app, 'foo-abbreviated-parameter', '1.0.0');
+        await supertest(app)
+          .get('/foo-abbreviated-parameter')
+          .set(HEADERS.ACCEPT, `${Storage.ABBREVIATED_HEADER}; ${parameter}`)
+          .expect(HEADER_TYPE.CONTENT_TYPE, HEADERS.JSON_INSTALL_CHARSET)
+          .expect(HTTP_STATUS.OK);
+      }
+    );
+
     test.each([
       ['foo-abbreviated', 'foo-abbreviated'],
       ['@scope/foo-abbreviated', '@scope/foo-abbreviated'],
