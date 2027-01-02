@@ -8,7 +8,7 @@ overrides:
   typescript: 7.0.2
   '@verdaccio/e2e-cli>js-yaml': 4.3.2
   js-yaml@^3.0.0: 3.15.2
-  js-yaml@^4.0.0: 4.3.2
+  js-yaml@^4.0.0: 4.3.3
   body-parser>qs: 6.17.1
   fast-uri: 3.1.9
   shell-quote: 1.11.0
@@ -2654,6 +2654,10 @@ packages:
 
   js-yaml@4.3.2:
     resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+    hasBin: true
+
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
   js-yaml@5.5.0:
@@ -5474,6 +5478,10 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
+  js-yaml@4.3.3:
+    dependencies:
+      argparse: 2.0.1
+
   js-yaml@5.5.0:
     dependencies:
       argparse: 3.0.3
@@ -6444,7 +6452,7 @@ snapshots:
     dependencies:
       comment-json: 4.6.2
       fast-glob: 3.3.3
-      js-yaml: 4.3.2
+      js-yaml: 4.3.3
       jsonc-parser: 3.3.1
       minimatch: 9.0.9
       minimist: 1.2.8
