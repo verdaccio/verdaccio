@@ -1203,8 +1203,8 @@ importers:
         specifier: 10.1.0
         version: 10.1.0
       i18next:
-        specifier: 27.2.16
-        version: 27.2.16(typescript@7.0.2)
+        specifier: 27.2.17
+        version: 27.2.17(typescript@7.0.2)
       mutationobserver-shim:
         specifier: 0.3.7
         version: 0.3.7
@@ -1215,8 +1215,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       react-i18next:
-        specifier: 18.0.4
-        version: 18.0.4(@types/react@19.2.18)(i18next@27.2.16(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
+        specifier: 18.0.5
+        version: 18.0.5(@types/react@19.2.18)(i18next@27.2.17(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
       react-router:
         specifier: 8.5.5
         version: 8.5.5(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1585,11 +1585,11 @@ importers:
         specifier: 11.13.0
         version: 11.13.0
       i18next:
-        specifier: 27.2.16
-        version: 27.2.16(typescript@7.0.2)
+        specifier: 27.2.17
+        version: 27.2.17(typescript@7.0.2)
       marked:
-        specifier: 18.4.2
-        version: 18.4.2
+        specifier: 18.4.4
+        version: 18.4.4
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1600,8 +1600,8 @@ importers:
         specifier: 7.94.0
         version: 7.94.0(@types/react@19.2.18)(react@19.3.1)
       react-i18next:
-        specifier: 18.0.4
-        version: 18.0.4(@types/react@19.2.18)(i18next@27.2.16(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
+        specifier: 18.0.5
+        version: 18.0.5(@types/react@19.2.18)(i18next@27.2.17(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2)
       react-router:
         specifier: 8.5.5
         version: 8.5.5(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4565,8 +4565,8 @@ packages:
     resolution: {integrity: sha512-Y93lCzHYgGWdrJ66yIktxiaGULYc6oGiABxhcO5AufBeOyoIdZF7bIfLaOrbM0iGIOXQQgxxRrFEnb+Y6w1n4A==}
     engines: {node: '>=10.18'}
 
-  i18next@27.2.16:
-    resolution: {integrity: sha512-eSnnyDZknNWxoqasLCZxf6VsDFwIjLKgLExelNWn74t6rR/EgSE1IJB+KulmXCp2x9AGjGhCBEGUXVfg2HkJYw==}
+  i18next@27.2.17:
+    resolution: {integrity: sha512-VZAEDI25uGsPVmOAeYk8a29XSGmTrJEP83ajqUNXWO301xSAV7/tWMcobE3nkPnI74dZtyo+f7qBLxHCQJYF1w==}
     engines: {node: '>=22'}
     peerDependencies:
       typescript: ^5 || ^6 || ^7
@@ -4961,8 +4961,8 @@ packages:
     resolution: {integrity: sha512-L//tDAkjTjJCU6pBUSBTgs3Kg4InVaZuUZog/b6V12UKhcDQ7S78877ibbCanRExwPuYP1CZD7Gd2dxSy1GXRg==}
     hasBin: true
 
-  marked@18.4.2:
-    resolution: {integrity: sha512-EHujIgGWudiac7qfNcbxZNaxyQej0dGsZhcxGzbnO4HeqaAntrvOnVE5RGrDRMMLjnmooblSINei/xD05Ma0wQ==}
+  marked@18.4.4:
+    resolution: {integrity: sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -5456,8 +5456,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-i18next@18.0.4:
-    resolution: {integrity: sha512-RxdUjIJJXFtPy1V431Nq3C8kyZ00X19QUDMrKio8BvsvzNS+D6AyIe2RdY3QVABf9r56yacqz5rTZq9uxW+dXw==}
+  react-i18next@18.0.5:
+    resolution: {integrity: sha512-XS4NF9IjE5BbQuRrK5kmcr+p3INDvUhOJZTYnrDx6R36onK61f142x9e3b/OmnAaD8c99n61fKe7guovi8Tjmg==}
     engines: {node: '>=22'}
     peerDependencies:
       '@types/react': '*'
@@ -8892,7 +8892,7 @@ snapshots:
 
   hyperdyperid@1.2.0: {}
 
-  i18next@27.2.16(typescript@7.0.2):
+  i18next@27.2.17(typescript@7.0.2):
     optionalDependencies:
       typescript: 7.0.2
 
@@ -9238,7 +9238,7 @@ snapshots:
       punycode.js: 2.3.1
       uc.micro: 2.1.0
 
-  marked@18.4.2: {}
+  marked@18.4.4: {}
 
   math-intrinsics@1.1.0: {}
 
@@ -9759,10 +9759,10 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.2.18
 
-  react-i18next@18.0.4(@types/react@19.2.18)(i18next@27.2.16(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2):
+  react-i18next@18.0.5(@types/react@19.2.18)(i18next@27.2.17(typescript@7.0.2))(react@19.3.1)(typescript@7.0.2):
     dependencies:
       html-parse-stringify: 4.0.1
-      i18next: 27.2.16(typescript@7.0.2)
+      i18next: 27.2.17(typescript@7.0.2)
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.2.18
