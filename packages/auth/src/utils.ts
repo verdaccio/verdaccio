@@ -1,9 +1,8 @@
 import buildDebug from 'debug';
-import type { Request } from 'express';
 
 import { createAnonymousRemoteUser } from '@verdaccio/config';
 import type { pluginUtils } from '@verdaccio/core';
-import { API_ERROR, HTTP_STATUS, TOKEN_BASIC, TOKEN_BEARER, errorUtils } from '@verdaccio/core';
+import { API_ERROR, HTTP_STATUS, TOKEN_BEARER, authUtils, errorUtils } from '@verdaccio/core';
 import { aesDecrypt, parseBasicPayload, verifyPayload } from '@verdaccio/signature';
 import type { AuthPackageAllow, Config, Logger, RemoteUser, Security } from '@verdaccio/types';
 
@@ -141,26 +140,7 @@ export function isAuthHeaderValid(authorization: string): boolean {
   return authorization.split(' ').length === 2;
 }
 
-const LOGIN_PATH = /\/-\/user\/org\.couchdb\.user:[^/]+(\/-rev\/[^/]+)?\/?$/;
-
-/** Clients retry the login of an existing user with Basic on `GET`/`PUT /-/user/...`, the only routes accepting it. */
-export function isBasicLoginRequest(
-  req: Pick<Request, 'method' | 'url' | 'headers'>,
-  security?: Security
-): boolean {
-  if (security?.api?.basicLogin === false || (req.method !== 'PUT' && req.method !== 'GET')) {
-    return false;
-  }
-  const authorization = req.headers?.authorization;
-  if (typeof authorization !== 'string') {
-    return false;
-  }
-  const path = (req.url ?? '').split('?')[0];
-  return (
-    LOGIN_PATH.test(path) &&
-    parseAuthTokenHeader(authorization).scheme.toUpperCase() === TOKEN_BASIC.toUpperCase()
-  );
-}
+export const isBasicLoginRequest = authUtils.isBasicLoginRequest;
 
 export function parseBasicLoginCredentials(
   authorization: string

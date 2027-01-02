@@ -151,4 +151,95 @@ describe('Auth Utilities', () => {
       );
     });
   });
+
+  describe('isLoginRequest', () => {
+    const login = '/-/user/org.couchdb.user:foo';
+
+    test.each([
+      ['PUT', login],
+      ['GET', `${login}?write=true`],
+      ['PUT', `${login}/-rev/1-abc`],
+    ])('should match %s %s', (method, url) => {
+      expect(authUtils.isLoginRequest({ method, url })).toBe(true);
+    });
+
+    test.each([
+      ['POST', login],
+      ['DELETE', login],
+      ['PUT', '/-/user/token'],
+      ['GET', '/-/whoami'],
+      ['PUT', `${login}/extra`],
+      ['GET', '/-/user/org.couchdb.user:foo\\..\\..\\..\\vue?write=true'],
+    ])('should not match %s %s', (method, url) => {
+      expect(authUtils.isLoginRequest({ method, url })).toBe(false);
+    });
+  });
+
+  describe('isBearerLoginRequest', () => {
+    const login = '/-/user/org.couchdb.user:foo';
+    const request = (method: string, url: string, authorization?: string) => ({
+      method,
+      url,
+      headers: authorization ? { authorization } : {},
+    });
+
+    test('should match a Bearer token on a login route', () => {
+      expect(authUtils.isBearerLoginRequest(request('PUT', login, 'Bearer abc'))).toBe(true);
+      expect(
+        authUtils.isBearerLoginRequest(request('GET', `${login}?write=true`, 'bearer abc'))
+      ).toBe(true);
+    });
+
+    test('should not match Basic, a missing header or other routes', () => {
+      expect(authUtils.isBearerLoginRequest(request('PUT', login, 'Basic abc'))).toBe(false);
+      expect(authUtils.isBearerLoginRequest(request('PUT', login))).toBe(false);
+      expect(authUtils.isBearerLoginRequest(request('GET', '/-/whoami', 'Bearer abc'))).toBe(false);
+    });
+  });
+
+  describe('isBasicLoginRequest', () => {
+    const basic = `Basic ${Buffer.from('foo:bar').toString('base64')}`;
+    const request = (method: string, url: string, authorization?: string) => ({
+      method,
+      url,
+      headers: authorization ? { authorization } : {},
+    });
+    const login = '/-/user/org.couchdb.user:foo';
+
+    test.each([
+      ['PUT', login],
+      ['GET', `${login}?write=true`],
+      ['PUT', `${login}/-rev/1-abc`],
+    ])('should accept Basic on %s %s', (method, url) => {
+      expect(authUtils.isBasicLoginRequest(request(method, url, basic) as any)).toBe(true);
+    });
+
+    test('should accept the scheme in any case', () => {
+      expect(
+        authUtils.isBasicLoginRequest(request('PUT', login, basic.replace('Basic', 'basic')) as any)
+      ).toBe(true);
+    });
+
+    test.each([
+      ['POST', login],
+      ['DELETE', login],
+      ['PUT', '/-/whoami'],
+      ['GET', '/vue'],
+      ['PUT', `${login}/extra`],
+    ])('should reject Basic on %s %s', (method, url) => {
+      expect(authUtils.isBasicLoginRequest(request(method, url, basic) as any)).toBe(false);
+    });
+
+    test('should reject a missing or non Basic authorization header', () => {
+      expect(authUtils.isBasicLoginRequest(request('PUT', login) as any)).toBe(false);
+      expect(authUtils.isBasicLoginRequest(request('PUT', login, 'Bearer abc') as any)).toBe(false);
+    });
+
+    test('should reject everything when basicLogin is false', () => {
+      const security = { api: { basicLogin: false } } as any;
+      expect(authUtils.isBasicLoginRequest(request('PUT', login, basic) as any, security)).toBe(
+        false
+      );
+    });
+  });
 });

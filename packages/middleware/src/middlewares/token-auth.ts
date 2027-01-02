@@ -1,6 +1,7 @@
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 
-import { API_ERROR, errorUtils, ipUtils } from '@verdaccio/core';
+import { createAnonymousRemoteUser } from '@verdaccio/config';
+import { API_ERROR, authUtils, errorUtils, ipUtils } from '@verdaccio/core';
 import type { Logger, Token } from '@verdaccio/types';
 
 import type { $RequestExtend } from '../types';
@@ -65,6 +66,8 @@ function findToken(tokens: Token[], tokenKey: string): Token | undefined {
  * - is used from a client address outside its `cidr` whitelist;
  * - is `readonly` and the request uses a write method (`DELETE`/`PATCH`/`POST`/`PUT`).
  *
+ * On the login routes the request continues as anonymous instead, so the login checks the credentials.
+ *
  * Requests that do not carry a generated token key (e.g. interactive logins)
  * pass through untouched. It must run after the JWT/auth middleware has
  * populated `remote_user`. Failures fail closed: a storage lookup error yields
@@ -78,8 +81,18 @@ export function enforceGeneratedTokenMetadata(
   storage: TokenReadableStorage,
   logger: Logger
 ): RequestHandler {
-  return async function (req: Request, _res: Response, next: NextFunction): Promise<void> {
+  return async function (req: Request, res: Response, next: NextFunction): Promise<void> {
     const remoteUser = (req as $RequestExtend).remote_user;
+    const rejectOrIgnoreToken = (): void => {
+      // a revoked or restricted saved token must not block logging in again with credentials
+      if (authUtils.isBearerLoginRequest(req)) {
+        const anonymous = createAnonymousRemoteUser();
+        (req as $RequestExtend).remote_user = anonymous;
+        res.locals.remote_user = anonymous;
+        return next();
+      }
+      return next(errorUtils.getForbidden(API_ERROR.UNAUTHORIZED_ACCESS));
+    };
     const tokenKey = remoteUser?.token?.key;
 
     if (!tokenKey) {
@@ -97,7 +110,7 @@ export function enforceGeneratedTokenMetadata(
 
       if (!token) {
         logger.warn({ tokenKey, user }, 'generated token @{tokenKey} for user @{user} is missing');
-        return next(errorUtils.getForbidden(API_ERROR.UNAUTHORIZED_ACCESS));
+        return rejectOrIgnoreToken();
       }
 
       if (!ipUtils.isAddressAllowed(getClientAddress(req), token.cidr)) {
@@ -105,7 +118,7 @@ export function enforceGeneratedTokenMetadata(
           { tokenKey, user },
           'generated token @{tokenKey} for user @{user} was used outside its CIDR whitelist'
         );
-        return next(errorUtils.getForbidden(API_ERROR.UNAUTHORIZED_ACCESS));
+        return rejectOrIgnoreToken();
       }
 
       if (token.readonly && WRITE_METHODS.has(req.method)) {
@@ -113,7 +126,7 @@ export function enforceGeneratedTokenMetadata(
           { tokenKey, user },
           'readonly generated token @{tokenKey} for user @{user} was used for a write request'
         );
-        return next(errorUtils.getForbidden(API_ERROR.UNAUTHORIZED_ACCESS));
+        return rejectOrIgnoreToken();
       }
 
       return next();

@@ -33,6 +33,9 @@ beforeAll(async () => {
 const buildToken = authUtils.buildToken;
 // valid 32-character secret for AES-256 encryption tests
 const TEST_SECRET = 'b2df428b9929d3ace7c598bbf4e496b2';
+// 'juan:password' encrypted with TEST_SECRET in the previous AES token format.
+const PREVIOUS_FORMAT_TOKEN =
+  'NjEwOTYyMTA5MTBmMjY2ZWQyZWU3OWIxYzRlZjRkZjQ6OWNiMjViYWZiZThlY2NiMDdiOTIwYTIwZDA=';
 
 // to avoid flaky test generate same random key
 vi.mock('@verdaccio/core', async (importOriginal) => {
@@ -609,13 +612,15 @@ describe('AuthTest', () => {
 
         app.use(errorReportingMiddleware(logger) as any);
         app.use(auth.apiJWTmiddleware());
-        app.get('/{*any}', (req, res, next) => {
+        const respondWithUser = (req, res, next) => {
           if ((req as $RequestExtend).remote_user.error) {
             next(new Error((req as $RequestExtend).remote_user.error));
           } else {
             next({ user: (req as $RequestExtend).remote_user });
           }
-        });
+        };
+        app.get('/{*any}', respondWithUser);
+        app.put('/{*any}', respondWithUser);
         app.use(handleError(logger) as any);
         app.use(final as any);
         return app;
@@ -854,6 +859,74 @@ describe('AuthTest', () => {
               .set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token))
               .expect(HTTP_STATUS.INTERNAL_ERROR);
           });
+        });
+      });
+      describe('login routes', () => {
+        const loginUrl = '/-/user/org.couchdb.user:juan';
+        const anonymousGroups = [
+          ROLES.$ALL,
+          ROLES.$ANONYMOUS,
+          ROLES.DEPRECATED_ALL,
+          ROLES.DEPRECATED_ANONYMOUS,
+        ];
+        const createAuth = async (conf = authProfileConf) => {
+          const config: Config = new AppConfig({ ...conf });
+          config.checkSecretKey(TEST_SECRET);
+          const auth = new Auth(config, logger);
+          await auth.init();
+          return auth;
+        };
+
+        test.each([
+          ['PUT', loginUrl],
+          ['GET', `${loginUrl}?write=true`],
+          ['PUT', `${loginUrl}/-rev/1-abc`],
+        ])('should treat an invalid token on %s %s as anonymous', async (method, url) => {
+          const app = await getServer(await createAuth());
+          const res = await supertest(app)
+            [method.toLowerCase()](url)
+            .set(HEADERS.AUTHORIZATION, 'Bearer foo')
+            .expect(HTTP_STATUS.OK);
+          expect(res.body.user.groups).toEqual(anonymousGroups);
+        });
+
+        test('should treat a token whose password no longer works as anonymous', async () => {
+          const auth = await createAuth();
+          // what the default plugin answers when no auth plugin accepts the password
+          vi.spyOn(auth, 'authenticate').mockImplementation((_user, _password, callback) =>
+            callback(errorUtils.getForbidden(API_ERROR.BAD_USERNAME_PASSWORD))
+          );
+          const token = auth.aesEncrypt('juan:old-password') as string;
+          const app = await getServer(auth);
+          const res = await supertest(app)
+            .put(loginUrl)
+            .set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token))
+            .expect(HTTP_STATUS.OK);
+          expect(res.body.user.groups).toEqual(anonymousGroups);
+        });
+
+        test.each(['current', 'previous'])(
+          'should report auth backend errors for %s-format AES tokens',
+          async (format) => {
+            const auth = await createAuth(authPluginFailureConf);
+            const token =
+              format === 'previous'
+                ? PREVIOUS_FORMAT_TOKEN
+                : (auth.aesEncrypt('juan:password') as string);
+            const app = await getServer(auth);
+            return supertest(app)
+              .get(`${loginUrl}?write=true`)
+              .set(HEADERS.AUTHORIZATION, buildToken(TOKEN_BEARER, token))
+              .expect(HTTP_STATUS.INTERNAL_ERROR);
+          }
+        );
+
+        test('should still reject an invalid token on other routes', async () => {
+          const app = await getServer(await createAuth());
+          return supertest(app)
+            .put('/-/user/token')
+            .set(HEADERS.AUTHORIZATION, 'Bearer foo')
+            .expect(HTTP_STATUS.UNAUTHORIZED);
         });
       });
       describe('jwt signature', () => {

@@ -21,7 +21,6 @@ import {
   allow_action,
   getApiToken,
   getDefaultPluginMethods,
-  isBasicLoginRequest,
   parseBasicLoginCredentials,
 } from '../src';
 
@@ -393,50 +392,6 @@ describe('Auth utilities', () => {
   describe('getAuthenticatedMessage test', () => {
     test('should sign token with jwt enabled', () => {
       expect(authUtils.getAuthenticatedMessage('test')).toBe("you are authenticated as 'test'");
-    });
-  });
-
-  describe('isBasicLoginRequest', () => {
-    const basic = `Basic ${Buffer.from('foo:bar').toString('base64')}`;
-    const request = (method: string, url: string, authorization?: string) => ({
-      method,
-      url,
-      headers: authorization ? { authorization } : {},
-    });
-    const login = '/-/user/org.couchdb.user:foo';
-
-    test.each([
-      ['PUT', login],
-      ['GET', `${login}?write=true`],
-      ['PUT', `${login}/-rev/1-abc`],
-    ])('should accept Basic on %s %s', (method, url) => {
-      expect(isBasicLoginRequest(request(method, url, basic) as any)).toBe(true);
-    });
-
-    test('should accept the scheme in any case', () => {
-      expect(
-        isBasicLoginRequest(request('PUT', login, basic.replace('Basic', 'basic')) as any)
-      ).toBe(true);
-    });
-
-    test.each([
-      ['POST', login],
-      ['DELETE', login],
-      ['PUT', '/-/whoami'],
-      ['GET', '/vue'],
-      ['PUT', `${login}/extra`],
-    ])('should reject Basic on %s %s', (method, url) => {
-      expect(isBasicLoginRequest(request(method, url, basic) as any)).toBe(false);
-    });
-
-    test('should reject a missing or non Basic authorization header', () => {
-      expect(isBasicLoginRequest(request('PUT', login) as any)).toBe(false);
-      expect(isBasicLoginRequest(request('PUT', login, 'Bearer abc') as any)).toBe(false);
-    });
-
-    test('should reject everything when basicLogin is false', () => {
-      const security = { api: { basicLogin: false } } as any;
-      expect(isBasicLoginRequest(request('PUT', login, basic) as any, security)).toBe(false);
     });
   });
 
