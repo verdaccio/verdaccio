@@ -1,6 +1,6 @@
 {
   "name": "@verdaccio/test-helper",
-  "version": "5.0.0-next-9.54",
+  "version": "5.0.0-next-9.55",
   "description": "Verdaccio Test Helpers",
   "author": "Juan Picado <juanpicado19@gmail.com>",
   "license": "MIT",
@@ -20,18 +20,18 @@
     "url": "https://opencollective.com/verdaccio"
   },
   "dependencies": {
-    "@verdaccio/auth": "workspace:9.0.0-next-9.53",
-    "@verdaccio/config": "workspace:9.0.0-next-9.53",
-    "@verdaccio/core": "workspace:9.0.0-next-9.53",
-    "@verdaccio/logger": "workspace:9.0.0-next-9.53",
-    "@verdaccio/middleware": "workspace:9.0.0-next-9.53",
+    "@verdaccio/auth": "workspace:9.0.0-next-9.54",
+    "@verdaccio/config": "workspace:9.0.0-next-9.54",
+    "@verdaccio/core": "workspace:9.0.0-next-9.54",
+    "@verdaccio/logger": "workspace:9.0.0-next-9.54",
+    "@verdaccio/middleware": "workspace:9.0.0-next-9.54",
     "debug": "4.4.3",
     "express": "5.3.0",
     "supertest": "7.1.4",
     "tar-stream": "3.3.0"
   },
   "devDependencies": {
-    "@verdaccio/types": "workspace:14.0.0-next-9.22",
+    "@verdaccio/types": "workspace:14.0.0-next-9.23",
     "rimraf": "6.1.3",
     "vite": "8.3.7",
     "vitest": "5.0.5"

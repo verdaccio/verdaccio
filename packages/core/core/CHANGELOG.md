@@ -1,5 +1,16 @@
 # @verdaccio/core
 
+## 9.0.0-next-9.54
+
+### Patch Changes
+
+- 77c62a4: Fix `getLatest` to return the newest published version when a manifest has no
+  `dist-tags.latest` entry. It previously fell back to `versions[0]`, the oldest
+  version, because `semverSort` orders ascending. It now falls back to the highest
+  version, matching `normalizeDistTags`.
+  
+  Closes #6599.
+
 ## 9.0.0-next-9.53
 
 No changes in this release.

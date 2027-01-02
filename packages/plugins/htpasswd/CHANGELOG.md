@@ -1,5 +1,17 @@
 # Change Log
 
+## 14.0.0-next-9.54
+
+### Patch Changes
+
+- ce2504d: Fix the registry process terminating when a login request contains malformed credentials.
+  
+  Web and browser-assisted CLI logins now reject credentials with invalid types with HTTP 400. The htpasswd plugin also rejects invalid credential types and reports unexpected authentication failures through its callback. Valid logins and authentication failures for incorrect passwords retain their existing behavior.
+  
+  This corrects a problem affecting Verdaccio 7.1.0 and the corresponding master packages. No configuration changes are required. Verdaccio 7 installations receive the correction when their bundled packages are updated to a release containing this fix.
+- Updated dependencies [77c62a4]
+  - @verdaccio/core@9.0.0-next-9.54
+
 ## 14.0.0-next-9.53
 
 ### Patch Changes

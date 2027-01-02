@@ -1,5 +1,13 @@
 # @verdaccio/node-api
 
+## 9.0.0-next-9.54
+
+### Patch Changes
+
+- Updated dependencies [c60334b]
+  - @verdaccio/config@9.0.0-next-9.54
+  - @verdaccio/logger@9.0.0-next-9.54
+
 ## 9.0.0-next-9.53
 
 ### Patch Changes
