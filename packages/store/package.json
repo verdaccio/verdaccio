@@ -49,7 +49,7 @@
     "@verdaccio/tarball": "workspace:14.0.0-next-9.53",
     "@verdaccio/url": "workspace:14.0.0-next-9.53",
     "debug": "4.4.3",
-    "lru-cache": "11.6.4",
+    "lru-cache": "11.6.8",
     "semver": "7.8.6"
   },
   "devDependencies": {
