@@ -1,5 +1,24 @@
 # @verdaccio/server
 
+## 9.0.0-next-9.54
+
+### Patch Changes
+
+- Updated dependencies [77c62a4]
+- Updated dependencies [ce2504d]
+- Updated dependencies [c60334b]
+- Updated dependencies [b211277]
+  - @verdaccio/core@9.0.0-next-9.54
+  - @verdaccio/store@9.0.0-next-9.54
+  - @verdaccio/web@9.0.0-next-9.54
+  - @verdaccio/api@9.0.0-next-9.54
+  - @verdaccio/config@9.0.0-next-9.54
+  - @verdaccio/auth@9.0.0-next-9.54
+  - @verdaccio/loaders@9.0.0-next-9.54
+  - @verdaccio/logger@9.0.0-next-9.54
+  - @verdaccio/middleware@9.0.0-next-9.54
+  - verdaccio-audit@14.0.0-next-9.54
+
 ## 9.0.0-next-9.53
 
 ### Patch Changes

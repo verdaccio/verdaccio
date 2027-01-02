@@ -1,6 +1,6 @@
 {
   "name": "verdaccio",
-  "version": "9.0.0-next-9.53",
+  "version": "9.0.0-next-9.54",
   "description": "A lightweight private npm proxy registry",
   "main": "build/index.js",
   "types": "build/index.d.ts",
@@ -38,14 +38,14 @@
   },
   "homepage": "https://verdaccio.org",
   "dependencies": {
-    "@verdaccio/cli": "workspace:9.0.0-next-9.53",
-    "@verdaccio/config": "workspace:9.0.0-next-9.53",
-    "@verdaccio/node-api": "workspace:9.0.0-next-9.53",
-    "@verdaccio/server": "workspace:9.0.0-next-9.53",
-    "@verdaccio/ui-theme": "workspace:9.0.0-next-9.53",
-    "verdaccio-audit": "workspace:14.0.0-next-9.53",
-    "verdaccio-htpasswd": "workspace:14.0.0-next-9.53",
-    "@verdaccio/package-filter": "workspace:14.0.0-next-9.77"
+    "@verdaccio/cli": "workspace:9.0.0-next-9.54",
+    "@verdaccio/config": "workspace:9.0.0-next-9.54",
+    "@verdaccio/node-api": "workspace:9.0.0-next-9.54",
+    "@verdaccio/server": "workspace:9.0.0-next-9.54",
+    "@verdaccio/ui-theme": "workspace:9.0.0-next-9.54",
+    "verdaccio-audit": "workspace:14.0.0-next-9.54",
+    "verdaccio-htpasswd": "workspace:14.0.0-next-9.54",
+    "@verdaccio/package-filter": "workspace:14.0.0-next-9.78"
   },
   "devDependencies": {
     "rimraf": "6.1.3",

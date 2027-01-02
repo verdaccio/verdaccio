@@ -1,5 +1,14 @@
 # @verdaccio/plugin-verifier
 
+## 1.0.0-next-9.50
+
+### Patch Changes
+
+- Updated dependencies [77c62a4]
+  - @verdaccio/core@9.0.0-next-9.54
+  - @verdaccio/loaders@9.0.0-next-9.54
+  - @verdaccio/logger@9.0.0-next-9.54
+
 ## 1.0.0-next-9.49
 
 ### Patch Changes
